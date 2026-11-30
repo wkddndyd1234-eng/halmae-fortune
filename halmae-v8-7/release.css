@@ -223,3 +223,6 @@ footer.footer a{color:#e2c18c}
 .story .dalmyeong-scene img { aspect-ratio:16/9; object-fit:contain; }
 #dalmyeong-prologue { display:block; width:min(100%,360px); max-height:70svh; aspect-ratio:9/16; object-fit:contain; margin:1rem auto; }
 #prologue-end-cta[hidden] { display:none; }
+
+#free-episodes img.prologue-episode-art { aspect-ratio:16/9; object-fit:contain; }
+.chapter-story-art.chapter-manuscript-art { height:auto; object-fit:contain; }

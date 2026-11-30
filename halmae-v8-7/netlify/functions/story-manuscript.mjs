@@ -96,7 +96,7 @@ export function freeManuscript(f,call,heading,graph){
   [long,season,`오래 가는 운을 읽는다고 타고난 힘이 새것으로 바뀌는 건 아니야. ${subject(outward[0])} 앞에 서던 계절 뒤에 네가 평소 감춰 두던 ${subject(inward[0])} 더 쓰이는 때도 있을 수 있단다.`],
   [`2027년을 따로 펼쳐 보니 ${subject(annual[0])} 한 해를 읽을 실마리야. ${annual[1]}`,`그 힘이 네 평소의 ‘${outward[0]}’과 만나면 익숙한 선택도 새롭게 느껴질 수 있어. 어떤 달엔 바깥에서 먼저 알아보고, 어떤 달엔 가까운 사람 앞에서야 알아차릴 수 있는 힘이지.`,'얘야, 지금까지는 네가 어떤 아이로 태어났는지 읽었지. 그런데 세월이 바뀌면 같은 기운도 다른 자리에서 쓰인단다. 그래서 다가오는 열두 달을 따로 헤아려 네 이름을 적은 장부가 있지.'],
  ];
- return pages.map((paragraphs,index)=>({title:index===0?heading:freeTitles[index],art:'episode-'+(index+1),scene:index===0?'타고난 운명':'이야기',paragraphs}));
+ return pages.map((paragraphs,index)=>({title:index===0?heading:freeTitles[index],art:index===0?'dalmyeong-2':'episode-'+(index+1),scene:index===0?'타고난 운명':'이야기',paragraphs}));
 }
 
 const paidScenes=[

@@ -157,7 +157,7 @@ const chapterTitles=['태어난 날에 담긴 이야기', '스스로를 움직�
 
 export function chapterStory(f,index,now){
  const {leadingElement}=context(f);
- const illustration={0:'hanok',2:{목:'gap',화:'jeong',토:'mu',금:'gyeong',수:'im'}[leadingElement],6:'mu',8:'eul',12:'hanok',13:'host'}[index];
+ const illustration={0:'hanok',2:{목:'gap',화:'jeong',토:'mu',금:'gyeong',수:'im'}[leadingElement],6:'mu',8:'eul',12:'hanok',13:'dalmyeong-4'}[index];
  return {title:chapterTitles[index],illustration,...paidManuscript(f,index,now,topicExcerpt(f,index))};
 }
 

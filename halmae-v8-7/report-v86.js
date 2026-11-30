@@ -44,10 +44,12 @@ function renderChapter(chapter,index,total){
   if(story.illustration){
    const image=element('img','chapter-story-art');
    image.src='/art/'+story.illustration+'.webp';
-   image.alt='';
+   const manuscriptArt=story.illustration==='dalmyeong-4';
+   image.alt=manuscriptArt?'촛불 곁에서 2027년 운명장부를 펼치는 달명의 손':'';
+   if(manuscriptArt) image.classList.add('chapter-manuscript-art');
    image.loading='lazy';
    image.width=480;
-   image.height=200;
+   image.height=manuscriptArt?270:200;
    section.append(image);
   }
   for(const text of story.intro) section.append(element('p','chapter-text',text));

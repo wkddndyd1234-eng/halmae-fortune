@@ -179,9 +179,11 @@ form.addEventListener('submit',event=>{
   article.append(label,heading);
   const image=document.createElement('img');
   image.src=`/art/${art}.webp`;
-  image.width=392;
-  image.height=392;
-  image.alt=arcIllustrations[art]??episodeIllustrations[Number(art.slice(8))-1];
+  const sceneArtwork=art==='dalmyeong-2';
+  image.width=sceneArtwork?1024:392;
+  image.height=sceneArtwork?577:392;
+  if(sceneArtwork) image.classList.add('prologue-episode-art');
+  image.alt=sceneArtwork?'오래전 저잣거리를 거니는 달명':arcIllustrations[art]??episodeIllustrations[Number(art.slice(8))-1];
   image.loading='lazy';
   image.decoding='async';
   article.append(image);
