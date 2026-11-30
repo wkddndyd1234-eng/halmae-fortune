@@ -164,7 +164,7 @@ form.addEventListener('submit',event=>{
  byId('greeting').textContent=opening.paragraphs[0];
  byId('reading-next-focus').textContent=opening.paragraphs[1];
  byId('element-meaning').textContent=opening.elementCopy;
- if(paymentEnabled) checkoutLink.textContent='나의 운명장부 열어보기';
+ if(paymentEnabled) checkoutLink.textContent='달명의 운명장부 열어보기';
  byId('resultMeta').textContent=`${input.gender==='male'?'남성':'여성'} · ${input.birthDate} ${input.calendarType==='lunar'?(input.isLeapMonth?'음력 윤달':'음력 평달'):'양력'} · ${input.birthTime||'출생 시각 미상'}`;
  byId('resultHeading').textContent=opening.title;
  const episodes=freeEpisodes(cycles,reading,call);
@@ -198,7 +198,7 @@ form.addEventListener('submit',event=>{
  artwork.src='/art/'+reading.imageId+'.webp';
  shareHeading=reading.headline;
  byId('share-fortune-status').textContent='';
- renderLedgerPreview(byId('reportSample'),saju);
+ renderLedgerPreview(byId('reportSample'),saju,13);
  const notices = [];
  if (!input.birthTime) notices.push('태어난 시간을 모르니 시주는 비워 두었어요.');
  if (saju.warnings.some(w=>w.startsWith('절기'))) notices.push('절기 가까이 태어나 연주나 월주가 출생 시각에 따라 달라질 수 있어요.');
@@ -232,7 +232,7 @@ fetch('/.netlify/functions/payment',{cache:'no-store'})
  .then(({enabled,paymentMode,provider,legal,merchant})=>{
   paymentEnabled=enabled===true;
   checkoutLink.disabled=!paymentEnabled || !draft;
-  checkoutLink.textContent=paymentEnabled?'나의 운명장부 열어보기':'현재 주문할 수 없어요';
+  checkoutLink.textContent=paymentEnabled?'달명의 운명장부 열어보기':'현재 주문할 수 없어요';
   if(enabled===true){
    byId('offerAvailability').textContent=paymentMode==='live'?(provider==='payapp'?'페이앱 카드 결제':'토스페이먼츠 카드 결제'):'토스 테스트 결제 · 실제 청구 없음';
    if(paymentMode==='live'){
@@ -301,3 +301,6 @@ if ('IntersectionObserver' in window) {
  },{threshold:.08});
  document.querySelectorAll('.reveal').forEach(item=>observer.observe(item));
 }
+
+const prologue=document.querySelector('#dalmyeong-prologue');
+prologue?.addEventListener('ended',()=>{document.querySelector('#prologue-end-cta').hidden=false;});

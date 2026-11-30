@@ -1,8 +1,8 @@
 import {isIP} from 'node:net';
 import {policyArchive} from '../lib/contract-archive.mjs';
-export const PRICE = 29900;
-export const validOrderAmount=amount=>amount===PRICE||amount===39900;
-export const ORDER_NAME = '할매의 깊은 장부';
+export const PRICE = 24900;
+export const validOrderAmount=amount=>amount===PRICE||amount===29900||amount===39900;
+export const ORDER_NAME = '달명의 운명장부';
 export const DAY = 24 * 60 * 60 * 1000;
 
 const previewOrigins = new Set([

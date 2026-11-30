@@ -219,3 +219,7 @@ footer.footer a{color:#e2c18c}
 .compact-checkout #recovery-options legend,.compact-checkout #payapp-fields legend { color:inherit; }
 .compact-checkout #recovery-options { margin-block:.25rem; }
 .compact-checkout p:empty { display:none; }
+
+.story .dalmyeong-scene img { aspect-ratio:16/9; object-fit:contain; }
+#dalmyeong-prologue { display:block; width:min(100%,360px); max-height:70svh; aspect-ratio:9/16; object-fit:contain; margin:1rem auto; }
+#prologue-end-cta[hidden] { display:none; }

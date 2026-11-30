@@ -124,7 +124,7 @@ function updatePreview() {
     try { saju=calculateSaju({birthDate:birthDate.value,birthTime:birthTime.value,gender:gender.value,calendarType:calendarType.value,isLeapMonth:leapMonth.value==='true'}); }
     catch { /* Incomplete or unsupported input shows the example. */ }
   }
-  renderLedgerPreview(document.querySelector('#checkout-preview'),saju);
+  renderLedgerPreview(document.querySelector('#checkout-preview'),saju,13);
 }
 form.elements.birthDate.addEventListener('input',updatePreview);
 form.elements.birthTime.addEventListener('input',updatePreview);
@@ -192,7 +192,7 @@ fetch(endpoint+'payment',{cache:'no-store'})
       form.elements.termsAccepted.required=true;
       for(const [id,url] of Object.entries(legal)) for(const link of document.querySelectorAll('a[href="/'+id+'.html"]')) link.href=url;
       document.querySelector('#consent-copy').textContent='을 읽었고 보고서 발급을 위한 정보 처리에 동의합니다.';
-      buy.textContent='29,900원 카드 결제하기';
+      buy.textContent='24,900원 카드 결제하기';
     }
     if(payapp){checkRequired.hidden=false;syncRequired();}
     if(live){

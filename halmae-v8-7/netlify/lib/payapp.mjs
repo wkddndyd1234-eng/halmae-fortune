@@ -1,5 +1,5 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
-import {validOrderAmount,ORDER_NAME} from '../functions/payment-config.mjs';
+import {validOrderAmount,ORDER_NAME,PRICE} from '../functions/payment-config.mjs';
 
 const endpoint='https://api.payapp.kr/oapi/v2';
 const numericId=/^[1-9]\d{0,19}$/;
@@ -35,7 +35,7 @@ export async function requestPayapp(config,order,phone,transport){
  returnUrl.searchParams.set('payapp','1');
  returnUrl.searchParams.set('orderId',order.orderId);
  const result=await call(config,{
-  cmd:'payrequest',goodname:ORDER_NAME,price:String(order.amount),recvphone:phone,
+  cmd:'payrequest',goodname:order.amount===PRICE?ORDER_NAME:'할매의 깊은 장부',price:String(order.amount),recvphone:phone,
   smsuse:'n',feedbackurl:callback.href,returnurl:returnUrl.href,
   var1:order.orderId,var2:order.reference,checkretry:'y',openpaytype:'card',
  },transport);
