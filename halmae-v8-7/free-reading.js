@@ -1,4 +1,4 @@
-import {dialogueEncounter,dialogueFree} from './dalmyeong-dialogue.mjs';
+import {dialogueEncounter,dialogueFarewell,dialogueFree} from './dalmyeong-dialogue.mjs';
 import {elementReading} from './dalmyeong-reading.mjs';
 import {lunarMonthLength} from './lunar-conversion.mjs';
 import {renderLedgerPreview} from './ledger-preview-view.js';
@@ -163,7 +163,8 @@ form.addEventListener('submit',event=>{
  const {call}=readingName(input.name);
  const opening=dialogueEncounter(cycles,call);
  byId('greeting').textContent=opening.paragraphs[0];
- byId('reading-next-focus').textContent=opening.paragraphs.slice(1).join(' ');
+ const copyParagraph=text=>Object.assign(document.createElement('p'),{textContent:text});
+ byId('reading-next-focus').replaceChildren(...opening.paragraphs.slice(1).map(copyParagraph));
  byId('element-meaning').textContent=elementReading(chart.elements);
  if(paymentEnabled) checkoutLink.textContent='나의 운명장부 펼쳐보기';
  byId('resultMeta').textContent=`${input.gender==='male'?'남성':'여성'} · ${input.birthDate} ${input.calendarType==='lunar'?(input.isLeapMonth?'음력 윤달':'음력 평달'):'양력'} · ${input.birthTime||'출생 시각 미상'}`;
@@ -201,6 +202,9 @@ form.addEventListener('submit',event=>{
  artwork.src='/art/'+reading.imageId+'.webp';
  shareHeading=reading.headline;
  byId('share-fortune-status').textContent='';
+ const farewell=dialogueFarewell(cycles);
+ byId('ledger-bridge-heading').textContent=farewell.title;
+ byId('ledger-bridge-copy').replaceChildren(...farewell.paragraphs.map(copyParagraph));
  renderLedgerPreview(byId('reportSample'),saju);
  const notices = [];
  if (!input.birthTime) notices.push('태어난 시간을 모르니 시주는 비워 두었어요.');

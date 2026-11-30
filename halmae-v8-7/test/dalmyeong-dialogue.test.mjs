@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
 import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
-import {DIALOGUE_VERSION,FINAL_DIALOGUE_VERSION,dialogueAnnual,dialogueFree} from '../netlify/functions/dalmyeong-dialogue.mjs';
+import {DIALOGUE_VERSION,FINAL_DIALOGUE_VERSION,dialogueAnnual,dialogueEncounter,dialogueFarewell,dialogueFree} from '../netlify/functions/dalmyeong-dialogue.mjs';
 
 const winter={name:'김가람',birthDate:'1992-01-21',birthTime:'01:30',gender:'male',calendarType:'solar'};
 const book=(input,now)=>buildFortuneReport({...input,manuscriptVersion:DIALOGUE_VERSION},{now});
@@ -115,4 +115,44 @@ test('the same day stem can yield different career and annual readings without a
  assert.equal(fortuneCycles(editorialInput).saju.dayStem,fortuneCycles({...editorialInput,birthDate:'1992-05-20'}).saju.dayStem);
  assert.notEqual(first[7].story.intro[0],second[7].story.intro[0]);
  assert.notDeepEqual(first[13].story.sections,second[13].story.sections);
+});
+
+test('all ten day stems greet with their own symbol and naturally connect to the calculated annual reading',()=>{
+ const expected={甲:'큰 나무',乙:'피어나는 꽃',丙:'커다란 태양',丁:'따뜻한 등불',戊:'큰 산',己:'비옥한 대지',庚:'강인한 쇠',辛:'빛나는 보석',壬:'큰 바다',癸:'단비'};
+ const seen=new Set();
+ const bridges=new Set();
+ for(let i=0;i<10;i++){
+  const f=fortuneCycles({...winter,birthDate:`1992-01-${i+11}`});
+  const greeting=dialogueEncounter(f,'가람아');
+  assert.ok(greeting.title.endsWith(expected[f.saju.dayStem]));
+  assert.equal(greeting.paragraphs[1].includes('넌 태양이구나'),f.saju.dayStem==='丙');
+  assert.match(greeting.paragraphs[0],/가람아/);
+  assert.equal(dialogueFree(f,'가람아').length,5);
+  const bridge=dialogueFarewell(f);
+  assert.match(bridge.paragraphs[1],/2027년/);
+  assert.doesNotMatch(bridge.paragraphs.join(' '),/결제하지 않으면|오늘만|반드시 성공/);
+  seen.add(greeting.title);
+  bridges.add(bridge.paragraphs[1]);
+ }
+ assert.equal(seen.size,10);
+ assert.equal(bridges.size,10);
+});
+
+test('release manuscript keeps the exact excerpt, all calculation evidence and seven topics per month',()=>{
+ const previous=buildFortuneReport(editorialInput);
+ const release=buildFortuneReport({...editorialInput,manuscriptVersion:10});
+ assert.equal(release.chapters.length,26);
+ const chapter=release.chapters[13].story;
+ assert.equal(chapter.intro[0],previous.chapters[13].story.intro[0]);
+ assert.equal(chapter.intro[0],dialogueAnnual(fortuneCycles(editorialInput)).excerpt);
+ assert.equal(chapter.sections.at(-2).paragraphs.length,4);
+ assert.deepEqual(chapter.sections.at(-1).paragraphs.map(p=>p.match(/^\d+/)[0]),Array.from({length:12},(_,i)=>String(i+1)));
+ assert.deepEqual(release.chapters.map(c=>c.story.evidence),previous.chapters.map(c=>c.story.evidence));
+ const months=release.chapters.slice(14).map(c=>c.story);
+ assert.ok(months.every(m=>m.sections.length===7));
+ assert.equal(new Set(months.map(m=>m.sections[0].paragraphs[0])).size,12);
+ assert.equal(new Set(months.map(m=>m.sections[5].paragraphs[0])).size,12);
+ assert.notEqual(release.chapters[1].story.intro.at(-2),release.chapters[5].story.intro[0]);
+ const different=buildFortuneReport({...editorialInput,birthDate:'1992-05-22',manuscriptVersion:10});
+ assert.notDeepEqual(different.chapters[13].story.sections.at(-1),chapter.sections.at(-1));
 });

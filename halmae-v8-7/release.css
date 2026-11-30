@@ -237,3 +237,7 @@ html, body { background-color:#100e0b; color-scheme:dark; }
 .compact-checkout #checkout-withdrawal-notice .notice { margin:.35rem 0; }
 .compact-checkout #checkout-sample { margin:0; }
 .compact-checkout .checkout-order .buy-button { width:100%; }
+
+#reading-next-focus p,
+#ledger-bridge-copy p { margin: .45rem 0 0; }
+#ledger-bridge-copy { max-width: 36rem; margin-inline: auto; }

@@ -1,6 +1,7 @@
 import {monthlyStory} from '../lib/monthly-stories.mjs';
 import {MANUSCRIPT_VERSION} from './dalmyeong-reading.mjs';
 import {DIALOGUE_VERSION,FINAL_DIALOGUE_VERSION} from './dalmyeong-dialogue.mjs';
+import {RELEASE_MANUSCRIPT_VERSION,finishDalmyeong} from './dalmyeong-release-copy.mjs';
 import {EDITORIAL_VERSION,editDalmyeong} from './dalmyeong-editorial-v9.mjs';
 import {DEPTH_VERSION,deepenDialogue} from './dalmyeong-depth.mjs';
 import {dialogueChapter,dialogueMonth,finalDialogueCopy} from './dalmyeong-dialogue-premium.mjs';
@@ -23,15 +24,19 @@ const weekdays=[...'일월화수목금토'];
 const luckText=cycles=>cycles.map(cycle=>
  `근사 대운 ${cycle.pillar}(${cycle.tenGod}) · 운의 두 지지는 ${cycle.relations.join('·')||'직접 합충형해 없음'}`).join(' / ');
 const transitText=items=>items.length?items.map(r=>r.position+'지 '+r.natal+'와 '+r.transit+'의 '+r.type).join(' · '):'직접적인 합충형해 없음';
-function renderDialogue(f,index,chapter,finalDialogue,depthDialogue,editorialDate){
+function renderDialogue(f,index,chapter,finalDialogue,depthDialogue,editorialDate,releaseCopy){
  const story=index<14?dialogueChapter(f,index):dialogueMonth(f,index-14,chapter);
  const edited=finalDialogue?finalDialogueCopy(story):story;
- if(editorialDate!==null)return editDalmyeong(f,index,edited,editorialDate);
+ if(editorialDate!==null){
+  const editorial=editDalmyeong(f,index,edited,editorialDate);
+  return releaseCopy?finishDalmyeong(f,index,editorial):editorial;
+ }
  return depthDialogue?deepenDialogue(f,index,edited):edited;
 }
 export function buildFortuneReport(order,{now=Date.now()}={}){
  const depthDialogue=order.manuscriptVersion===DEPTH_VERSION;
- const editorial=order.manuscriptVersion===EDITORIAL_VERSION;
+ const releaseCopy=order.manuscriptVersion===RELEASE_MANUSCRIPT_VERSION;
+ const editorial=releaseCopy||order.manuscriptVersion===EDITORIAL_VERSION;
  const finalDialogue=editorial||depthDialogue||order.manuscriptVersion===FINAL_DIALOGUE_VERSION;
  const dialogue=finalDialogue||order.manuscriptVersion===DIALOGUE_VERSION;
  const tales=order.manuscriptVersion===TALE_VERSION;
@@ -150,5 +155,5 @@ export function buildFortuneReport(order,{now=Date.now()}={}){
   ...(s.dateBoundaryUncertain?['표의 연주·월주는 정오 참고값이란다. 본문 원국 해석은 확인된 일주만 쓰고, 월운도 일지와 견줘 읽어.']:[]),
   ...(s.isLeapMonth?[`입력한 음력 윤달 ${s.birthDate}를 양력 ${s.solarDate}로 환산해 명식을 계산했단다.`]:[]),
   ...(s.birthTime?.startsWith('23:')?['이 장부는 한국 시간 자정에 일주를 바꾸는 관례를 써. 밤 11시에 날을 바꾸는 관례로 보면 일주와 시주가 달라질 수 있단다.']:[]),'세운은 입춘, 월운은 월별 절입 시각에 바뀌어요. 2027년 소한 전은 2026년 자월에 속해요.',decades.length?f.luck.caveat:f.luck.unavailableReason].filter(Boolean);
- return {meta:{name,birthDate:s.birthDate,solarDate:s.solarDate,calendarType:s.calendarType,isLeapMonth:s.isLeapMonth,gender:s.gender||null,birthTime:s.birthTime||'미상',pillars:s.pillars,elementCounts:s.elements,calculationWarnings:s.warnings,calculationNotes,weekday:weekdays[new Date(s.solarDate+'T00:00:00Z').getUTCDay()]+'요일',edition:'할매의 운명방 · 2027 개인별 전통 명리 해석',chapterCount:chapters.length,...(tales||dialogue?{fictionalAnecdotes:true}:{}),verified:false},chapters:chapters.map((c,i)=>({...c,story:dialogue?renderDialogue(f,i,c,finalDialogue,depthDialogue,editorialDate):tales?(i<14?premiumTale(f,i):monthlyTale(f,i-14,c)):latest?(i<14?newChapter(f,i,now,order.manuscriptVersion):newMonth(f,i-14,c)):(i<14?chapterStory(f,i,now,c,revised):monthlyStory(f,i-14,c,revised)),opening:chapterOpening(i),basis:i<12&&s.dateBoundaryUncertain?'일주의 전통 상징':i<6?'원국의 전통 상징':i<12?'원국·십성의 상징':i===12?(decades.length?'대운 근사 계산':'긴 시간의 전통 상징'):i===13?'2027 세운':'절기 기반 2027 월운'}))};
+ return {meta:{name,birthDate:s.birthDate,solarDate:s.solarDate,calendarType:s.calendarType,isLeapMonth:s.isLeapMonth,gender:s.gender||null,birthTime:s.birthTime||'미상',pillars:s.pillars,elementCounts:s.elements,calculationWarnings:s.warnings,calculationNotes,weekday:weekdays[new Date(s.solarDate+'T00:00:00Z').getUTCDay()]+'요일',edition:'할매의 운명방 · 2027 개인별 전통 명리 해석',chapterCount:chapters.length,...(tales||dialogue?{fictionalAnecdotes:true}:{}),verified:false},chapters:chapters.map((c,i)=>({...c,story:dialogue?renderDialogue(f,i,c,finalDialogue,depthDialogue,editorialDate,releaseCopy):tales?(i<14?premiumTale(f,i):monthlyTale(f,i-14,c)):latest?(i<14?newChapter(f,i,now,order.manuscriptVersion):newMonth(f,i-14,c)):(i<14?chapterStory(f,i,now,c,revised):monthlyStory(f,i-14,c,revised)),opening:chapterOpening(i),basis:i<12&&s.dateBoundaryUncertain?'일주의 전통 상징':i<6?'원국의 전통 상징':i<12?'원국·십성의 상징':i===12?(decades.length?'대운 근사 계산':'긴 시간의 전통 상징'):i===13?'2027 세운':'절기 기반 2027 월운'}))};
 }
