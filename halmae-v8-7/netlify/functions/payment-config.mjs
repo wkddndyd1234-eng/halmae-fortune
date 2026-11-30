@@ -40,13 +40,22 @@ export function paymentConfig(req, selection=process.env.PAYMENT_PROVIDER) {
       PAYMENT_LIVE_APPROVED,PAYMENT_LIVE_SALES_ENABLED,PAYMENT_RUNTIME_TIER,URL,SITE_ID,PAYMENT_LIVE_SITE_ID,TOSS_LIVE_MERCHANT_ID,
       PAYMENT_LIVE_WEBHOOK_KEY,PAYMENT_LIVE_OPERATOR_TOKEN,LIVE_TERMS_URL,LIVE_PRIVACY_URL,LIVE_REFUND_URL}=process.env;
     const payapp=selection==='payapp';
+    const pilot=PAYMENT_RUNTIME_TIER==='payapp-pilot';
+    const pilotSite=process.env.PAYAPP_PILOT_SITE_ID;
+    const pilotOrigin=process.env.PAYAPP_PILOT_ORIGIN;
+    const validBinding=pilot
+      ? payapp && Boolean(PAYMENT_LIVE_SITE_ID && PAYMENT_LIVE_ORIGIN && pilotSite && pilotOrigin) &&
+        SITE_ID===pilotSite && origin===pilotOrigin && pilotSite!==PAYMENT_LIVE_SITE_ID && pilotOrigin!==PAYMENT_LIVE_ORIGIN
+      : PAYMENT_RUNTIME_TIER==='production' && SITE_ID===PAYMENT_LIVE_SITE_ID && origin===PAYMENT_LIVE_ORIGIN;
+    const salesRequested=pilot
+      ? PAYMENT_LIVE_SALES_ENABLED==='false' && process.env.PAYAPP_PILOT_SALES_ENABLED==='true'
+      : PAYMENT_LIVE_SALES_ENABLED==='true';
     const credentials=payapp?{userid:process.env.PAYAPP_USER_ID,linkkey:process.env.PAYAPP_LINK_KEY,
       linkval:process.env.PAYAPP_LINK_VALUE,requestkey:process.env.PAYAPP_REQUEST_KEY}:null;
     const providerReady=payapp?Object.values(credentials).every(Boolean):
       Boolean(TOSS_LIVE_MERCHANT_ID && /^live_(?:gck|ck)_[A-Za-z0-9_]+$/.test(TOSS_LIVE_CLIENT_KEY??'') &&
         /^live_(?:gsk|sk)_[A-Za-z0-9_]+$/.test(TOSS_LIVE_SECRET_KEY??''));
-    if (isPreview(req) || PAYMENT_RUNTIME_TIER!=='production' || !SITE_ID || SITE_ID!==PAYMENT_LIVE_SITE_ID || URL?.replace(/\/$/,'')!==origin ||
-        PAYMENT_LIVE_ORIGIN!==origin || !origin.startsWith('https://') ||
+    if (isPreview(req) || !validBinding || !SITE_ID || URL?.replace(/\/$/,'')!==origin || !origin.startsWith('https://') ||
         PAYMENT_LIVE_APPROVED!=='true' || !providerReady ||
         (LIVE_REPORT_TOKEN_SECRET?.length??0)<32 || LIVE_REPORT_TOKEN_SECRET===REPORT_TOKEN_SECRET) return null;
     const legal={terms:legalUrl(LIVE_TERMS_URL),privacy:legalUrl(LIVE_PRIVACY_URL),refund:legalUrl(LIVE_REFUND_URL)};
@@ -54,7 +63,7 @@ export function paymentConfig(req, selection=process.env.PAYMENT_PROVIDER) {
     const policy=policyArchive(process.env.LIVE_POLICY_ARCHIVE_JSON,policyVersion,legal);
     const merchant=merchantReady()?{phone:process.env.LIVE_SUPPORT_PHONE,
       mailOrderNumber:process.env.LIVE_MAIL_ORDER_NUMBER,privacyOfficer:process.env.LIVE_PRIVACY_OFFICER,...(payapp?{mailOrderAuthority:process.env.LIVE_MAIL_ORDER_AUTHORITY}:{})}:null;
-    const salesEnabled=Boolean(merchant && policy) && process.env.LIVE_POLICY_APPROVED==='true' && PAYMENT_LIVE_SALES_ENABLED==='true' &&
+    const salesEnabled=Boolean(merchant && policy) && process.env.LIVE_POLICY_APPROVED==='true' && salesRequested &&
       (payapp
         ? process.env.PAYAPP_OPERATION_APPROVED==='true' && Boolean(process.env.LIVE_RECOVERY_RESEND_API_KEY) &&
           /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.LIVE_RECOVERY_FROM_EMAIL??'') &&
@@ -64,7 +73,7 @@ export function paymentConfig(req, selection=process.env.PAYMENT_PROVIDER) {
           ? (process.env.PAYMENT_WEBHOOK_ALLOWED_IPS??'').split(',').every(ip=>Boolean(isIP(ip.trim())))
           : (PAYMENT_LIVE_WEBHOOK_KEY?.length??0)>=32) && (PAYMENT_LIVE_OPERATOR_TOKEN?.length??0)>=32 &&
       PAYMENT_LIVE_WEBHOOK_KEY!==PAYMENT_LIVE_OPERATOR_TOKEN;
-    return {origin,mode:'live',salesEnabled,legal,policyVersion,policy,merchant,
+    return {origin,mode:'live',salesEnabled,...(pilot?{pilot:true}:{}),legal,policyVersion,policy,merchant,
       ...(payapp?{provider:'payapp',payapp:{origin,...credentials}}:{}),
       clientKey:TOSS_LIVE_CLIENT_KEY,secretKey:TOSS_LIVE_SECRET_KEY,tokenSecret:LIVE_REPORT_TOKEN_SECRET,identitySecret:process.env.LIVE_IDENTITY_SECRET||LIVE_REPORT_TOKEN_SECRET,merchantId:TOSS_LIVE_MERCHANT_ID};
   }

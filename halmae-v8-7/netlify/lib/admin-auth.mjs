@@ -21,6 +21,13 @@ export function adminConfig(req,context){
  return {provider,hash,ip,mfa,store:adminStore(provider.mode)};
 }
 
+// Pilot checkout reuses the dedicated site's operator login and checks the
+// trusted platform IP allowlist on every request, including a used session.
+export async function pilotOperator(req,context){
+ const config=adminConfig(req,context);
+ return Boolean(config?.provider.pilot && await sessionFor(req,config));
+}
+
 export async function passwordMatches(input,hash){
  if(typeof input!=='string'||input.length>256) return false;
  const [salt,expected]=hash.split(':');

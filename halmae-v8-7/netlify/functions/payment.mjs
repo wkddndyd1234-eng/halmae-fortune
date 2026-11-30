@@ -1,3 +1,4 @@
+import {pilotOperator} from '../lib/admin-auth.mjs';
 import {financeStore,orders,json,parse,verifyProvider,error} from './shared.mjs';
 import {DAY,checkoutScope,isPreview,paymentConfig} from './payment-config.mjs';
 import {mailConfig} from './recovery-mail.mjs';
@@ -5,11 +6,12 @@ import {browserKey,eligibleOrder,fingerprint,orderPattern,recordApproval,reportL
 import {liveRevoked,saveLiveSnapshot} from './live-ledger.mjs';
 import {approvedPayment,confirmPayment} from './toss.mjs';
 
-export default async req => {
+export default async (req,context) => {
   const config = req.method==='POST'?paymentConfig(req,'toss'):paymentConfig(req);
   if (req.method === 'GET') {
     const adminPreview = isPreview(req) && (process.env.DEMO_ACCESS_CODE?.length ?? 0)>=12;
-    return json({enabled:Boolean(config?.salesEnabled),...(config?.mode==='live'?{paymentMode:'live',...(config.provider?{provider:config.provider}:{}),...(config.merchant?{merchant:config.merchant}:{}),...(config.salesEnabled?{legal:config.legal,policyVersion:config.policyVersion,policyDigest:config.policy.digest}:{})}:{}),...(mailConfig(config)?{recoveryEnabled:true}:{}),
+    const enabled=Boolean(config?.salesEnabled && (!config.pilot || await pilotOperator(req,context).catch(()=>false)));
+    return json({enabled,...(config?.mode==='live'?{paymentMode:'live',...(config.provider?{provider:config.provider}:{}),...(config.merchant?{merchant:config.merchant}:{}),...(enabled?{legal:config.legal,policyVersion:config.policyVersion,policyDigest:config.policy.digest}:{})}:{}),...(mailConfig(config)?{recoveryEnabled:true}:{}),
       ...(adminPreview?{adminPreview:true}:{})});
   }
   if (req.method !== 'POST') return json({error:'Method not allowed'},405);

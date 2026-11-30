@@ -1,3 +1,4 @@
+import {pilotOperator} from '../lib/admin-auth.mjs';
 import {RELEASE_MANUSCRIPT_VERSION} from './dalmyeong-release-copy.mjs';
 import {preparePayappCheckout} from '../lib/payapp-flow.mjs';
 import crypto from 'node:crypto';
@@ -12,7 +13,7 @@ import {contractTerms} from '../lib/commerce-contract.mjs';
 import {savePolicy} from '../lib/contract-archive.mjs';
 import {campaign, campaignStore, linkCampaign} from '../lib/campaigns.mjs';
 
-export default async req => {
+export default async (req,context) => {
  if (req.method !== 'POST') return json({error:'Method not allowed'},405);
  try {
   const x = await parse(req);
@@ -25,6 +26,9 @@ export default async req => {
   const config=channel==='admin-demo'?null:paymentConfig(req);
   if (channel!=='admin-demo' && (!config?.salesEnabled || channel!==(config.provider??'toss')+'-'+config.mode)) {
     return json({error:'현재 결제를 시작할 수 없습니다.'},503);
+  }
+  if (config?.pilot && (req.headers.get('origin')!==config.origin || !await pilotOperator(req,context))){
+    return json({error:'허용된 검수 환경에서 운영자로 로그인해 주세요.'},403);
   }
   if (channel==='admin-demo' && process.env.PAYMENT_MODE==='live') return json({error:'관리자 발급은 프리뷰에서만 사용할 수 있습니다.'},403);
  if(config?.mode==='live' && (x.policyVersion!==config.policyVersion || x.policyDigest!==config.policy.digest || x.immediateDelivery!==true)){

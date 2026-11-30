@@ -295,7 +295,9 @@ test('운영 모의 부분 취소는 별도 거래에서 잔액과 무관하게 
  assert.equal((await access(request({orderId,action:'contract'},{cookie}))).status,200);
 });
 
-test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 복구와 부분 취소를 격리 검증한다',async t=>{
+for(const tier of ['production','payapp-pilot']){
+test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취소와 판매 중단을 격리 검증한다`,async t=>{
+ const pilot=tier==='payapp-pilot';
  configure();
  Object.assign(process.env,{PAYMENT_PROVIDER:'payapp',PAYAPP_OPERATION_APPROVED:'true',PAYAPP_USER_ID:'fixture-user',
   PAYAPP_LINK_KEY:'fixture-link',PAYAPP_LINK_VALUE:'fixture-value',PAYAPP_REQUEST_KEY:'fixture-request',
@@ -303,7 +305,7 @@ test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 �
  t.after(()=>{for(const k of ['PAYMENT_PROVIDER','PAYAPP_OPERATION_APPROVED','PAYAPP_USER_ID','PAYAPP_LINK_KEY','PAYAPP_LINK_VALUE',
   'PAYAPP_REQUEST_KEY','PAYAPP_CONTRACT_EMAIL_KEY','LIVE_MAIL_ORDER_AUTHORITY']) delete process.env[k];});
  const {default:feedback}=await import('../netlify/functions/payapp-feedback.mjs');
- const {createHash}=await import('node:crypto');
+ const {createHash,scryptSync}=await import('node:crypto');
  const records=new Map(),mails=[];
  let reference, requests=0, loseResponse=false, limitRecovery=false, acceptContract=false;
  t.mock.method(globalThis,'fetch',async(url,options)=>{
@@ -332,12 +334,60 @@ test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 �
   return mail.subject.includes('계약서면')?(acceptContract?Response.json({id:'mock-contract'}):new Response(null,{status:503})):limitRecovery?new Response(null,{status:429}):Response.json({id:'mock-recovery'});
  });
  const details={...birth,channel:'payapp-live',paymentPhone:'01000000000',contractEmail:'contract@example.test'};
- const created=await order(request(details));
+ const context={ip:'192.0.2.7'};
+ let operatorCookie;
+ const purchaseRequest=(body,{cookie=operatorCookie,source=origin}={})=>new Request(origin,{
+  method:body?'POST':'GET',headers:{...(source?{origin:source}:{}),...(cookie?{cookie}:{}),
+   ...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),
+ });
+ const startPurchase=body=>order(purchaseRequest(body),context);
+ const checkoutState=()=>payment(purchaseRequest(),context);
+ if(pilot){
+  const password='fixture-pilot-password';
+  const salt='18'.repeat(16),mfa='f1'.repeat(20);
+  Object.assign(process.env,{
+   PAYMENT_RUNTIME_TIER:tier,PAYMENT_LIVE_ORIGIN:'https://public.example.test',
+   SITE_ID:'pilot-fixture-site',PAYAPP_PILOT_SITE_ID:'pilot-fixture-site',PAYAPP_PILOT_ORIGIN:origin,
+   PAYMENT_LIVE_SALES_ENABLED:'false',PAYAPP_PILOT_SALES_ENABLED:'true',OPS_ADMIN_ENABLED:'true',
+   OPS_LIVE_PASSWORD_HASH:salt+':'+scryptSync(password,Buffer.from(salt,'hex'),64).toString('hex'),
+   OPS_LIVE_TOTP_SECRET_HEX:mfa,
+  });
+  t.after(()=>{for(const key of ['PAYAPP_PILOT_SITE_ID','PAYAPP_PILOT_ORIGIN','PAYAPP_PILOT_SALES_ENABLED',
+    'OPS_ADMIN_ENABLED','OPS_LIVE_PASSWORD_HASH','OPS_LIVE_TOTP_SECRET_HEX'])delete process.env[key];});
+  const {totpCode}=await import('../netlify/lib/ops-access.mjs');
+  assert.equal((await (await checkoutState()).json()).enabled,false);
+  assert.equal((await startPurchase(details)).status,403);
+  const auth=await admin(purchaseRequest({action:'login',password,
+    code:totpCode(Buffer.from(mfa,'hex'),Math.floor(Date.now()/30_000))}),context);
+  assert.equal(auth.status,200);
+  const header=auth.headers.get('set-cookie');
+  assert.match(header,/Secure; HttpOnly; SameSite=Strict/);
+  operatorCookie=header.split(';')[0];
+  assert.equal((await (await checkoutState()).json()).enabled,true);
+  assert.equal((await order(purchaseRequest(details),{ip:'198.51.100.10'})).status,403);
+  assert.equal((await order(purchaseRequest(details,{source:null}),context)).status,403);
+  assert.equal((await order(purchaseRequest(details,{source:'https://other.example.test'}),context)).status,403);
+  assert.equal((await order(purchaseRequest(details,{cookie:'__Host-halmae-operator='+'1'.repeat(64)}),context)).status,403);
+  for(const [key,value] of [['OPS_LIVE_ALLOWED_IPS',''],['OPS_ADMIN_ENABLED','false'],
+    ['PAYAPP_PILOT_SITE_ID','fixture-site'],['PAYAPP_PILOT_ORIGIN','https://public.example.test'],
+    ['PAYMENT_RUNTIME_TIER','production'],['PAYMENT_LIVE_SALES_ENABLED','true']]){
+   const original=process.env[key];
+   process.env[key]=value;
+   assert.equal((await (await checkoutState()).json()).enabled,false,key);
+   assert.ok([403,503].includes((await startPurchase(details)).status),key);
+   process.env[key]=original;
+  }
+  const expired=t.mock.method(Date,'now',()=>new Date().getTime()+31*60_000);
+  try{assert.equal((await startPurchase(details)).status,403);}
+  finally{expired.mock.restore();}
+  assert.equal(requests,0);
+ }
+ const created=await startPurchase(details);
  assert.equal(created.status,200,await created.clone().text());
  const cookie=created.headers.get('set-cookie').split(';')[0];
  const {orderId,checkoutUrl}=await created.json();
  assert.equal(checkoutUrl,'https://payapp.kr/fixture');
- assert.equal((await order(request(details))).status,200);
+ assert.equal((await startPurchase(details)).status,200);
  assert.equal(requests,1);
  const accessOrder=(cookieValue=cookie)=>access(request({orderId},{cookie:cookieValue}));
  assert.equal((await accessOrder()).status,403);
@@ -363,7 +413,15 @@ test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 �
  const approval=await (await accessOrder()).json();
  assert.equal((await (await report(request(null,{token:approval.token}))).json()).chapters.length,26);
  const doc=await access(request({orderId,action:'contract'},{cookie}));
- assert.equal((await doc.json()).amount,24900);
+ const document=await doc.json();
+ assert.equal(document.amount,24900);
+ assert.equal(document.policyAcceptance.termsAccepted,true);
+ assert.equal(document.policyAcceptance.immediateDelivery,true);
+ assert.equal(document.policyAcceptance.withdrawalAcknowledged,true);
+ assert.equal(document.policyAcceptance.digest,birth.policyDigest);
+ assert.equal(document.policyOriginals.terms.text,'검수용 terms 원문');
+ assert.equal(document.policyOriginals.privacy.text,'검수용 privacy 원문');
+ assert.equal(document.policyOriginals.refund.text,'검수용 refund 원문');
  assert.equal((await recovery(request({orderId,action:'request',email:birth.email}))).status,202);
  assert.equal(mails.at(-1).from,'할매의 운명방 <sender@example.test>');
  assert.equal(mails.at(-1).reply_to,'valueseeker123@naver.com');
@@ -399,26 +457,27 @@ test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 �
  assert.equal((await access(request({orderId,action:'contract'},{cookie}))).status,200);
  loseResponse=true;
  const lost={...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789aa'};
- const uncertain=await order(request(lost));
+ const uncertain=await startPurchase(lost);
  assert.equal(uncertain.status,503);
  const lostId=(await uncertain.json()).orderId;
- assert.equal((await order(request(lost))).status,409);
+ assert.equal((await startPurchase(lost)).status,409);
  assert.equal(requests,2);
  const reconciled=await operations(request({action:'reconcile',orderId:lostId},{token:operator}),{ip:'192.0.2.7'});
  assert.equal((await reconciled.json()).manualReconciliation,true);
  loseResponse=false;
  acceptContract=true;
- const withoutRecovery=await order(request({...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789ac',
-   recoveryConsent:false,contractEmail:'statement-only@example.test'}));
+ const withoutRecovery=await startPurchase({...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789ac',
+   recoveryConsent:false,contractEmail:'statement-only@example.test'});
  assert.equal(withoutRecovery.status,200);
  const ownBrowser=withoutRecovery.headers.get('set-cookie').split(';')[0];
  const secondOrder=(await withoutRecovery.json()).orderId;
  const countBeforeApproval=mails.length;
  const requestsBeforeStop=requests;
- process.env.PAYMENT_LIVE_SALES_ENABLED='false';
- t.after(()=>{delete process.env.PAYMENT_LIVE_SALES_ENABLED;});
- assert.equal((await (await payment(request())).json()).enabled,false);
- assert.equal((await order(request({...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789ad'}))).status,503);
+ const salesSwitch=pilot?'PAYAPP_PILOT_SALES_ENABLED':'PAYMENT_LIVE_SALES_ENABLED';
+ process.env[salesSwitch]='false';
+ t.after(()=>{delete process.env[salesSwitch];});
+ assert.equal((await (await checkoutState()).json()).enabled,false);
+ assert.equal((await startPurchase({...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789ad'})).status,503);
  assert.equal(requests,requestsBeforeStop);
  assert.equal(await (await notify({var1:secondOrder,mul_no:'131'})).text(),'SUCCESS');
  assert.equal(await (await notify({var1:secondOrder,mul_no:'131'})).text(),'SUCCESS');
@@ -441,4 +500,22 @@ test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 �
  assert.equal(restoredBook.chapters.length,26);
  assert.equal(restoredBook.meta.birthDate,birth.birthDate);
  assert.equal((await (await access(request({orderId:secondOrder,action:'contract'},{cookie:ownBrowser}))).json()).amount,24900);
+ if(pilot){
+  const session=await (await admin(purchaseRequest(),context)).json();
+  const archivedCustomer=[...records.keys()].find(key=>key.endsWith('/'+secondOrder) && !key.includes('/payapp/'));
+  assert.ok(archivedCustomer);
+  records.delete(archivedCustomer);
+  assert.equal((await access(request({orderId:secondOrder},{cookie:ownBrowser}))).status,403);
+  const reissue=await admin(new Request(origin,{
+   method:'POST',headers:{origin,cookie:operatorCookie,'x-csrf-token':session.csrf,'content-type':'application/json'},
+   body:JSON.stringify({action:'contract-reissue',orderId:secondOrder,confirmation:secondOrder,identityVerified:true,reference:'CASE-fixture-ops'}),
+  }),context);
+  assert.equal(reissue.status,200);
+  const archivedDocument=await reissue.json();
+  assert.equal(archivedDocument.amount,24900);
+  assert.equal(archivedDocument.policyAcceptance.digest,birth.policyDigest);
+  assert.equal(archivedDocument.policyOriginals.terms.text,'검수용 terms 원문');
+  assert.ok(!Object.hasOwn(archivedDocument,'birthDate'));
+ }
 });
+}
