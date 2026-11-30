@@ -66,7 +66,7 @@ function renderChapter(chapter,index,total){
   evidence.append(element('p','small',[chapter.kicker,chapter.basis].filter(Boolean).join(' · ')));
   section.append(evidence);
  }
- const groups=chapter.groups??[{paragraphs:chapter.paragraphs}];
+ const groups=chapter.story?.evidence??chapter.groups??[{paragraphs:chapter.paragraphs}];
  for(const group of groups){
   const block=element(group.detail?'details':'div','chapter-group');
   if(group.title) block.append(element(group.detail?'summary':'h3','chapter-subtitle',group.title));
@@ -82,7 +82,7 @@ function renderChapter(chapter,index,total){
   }
   evidence.append(block);
  }
- if(chapter.bullets?.length){
+ if(!chapter.story?.evidence&&chapter.bullets?.length){
   const list=element('ul','chapter-points');
   for(const bullet of chapter.bullets) list.append(element('li','',bullet));
   evidence.append(list);

@@ -58,3 +58,61 @@ test('depth edition adds calculated evidence without changing its preview or the
  const unknown=deep({...winter,birthTime:null});
  assert.match(unknown.chapters[12].story.sections[0].paragraphs[0],/출생시각/);
 });
+
+const issuedAt=Date.UTC(2026,10,30);
+const editorialInput={...winter,birthTime:'01:20',approvedAt:new Date(issuedAt).toISOString(),manuscriptVersion:9};
+
+test('editorial edition keeps preview, introduces no jargon in prose, and retains the calculated periods for all ten day stems',()=>{
+ const stems=new Set(), roles=new Set();
+ const jargon=/\p{Script=Han}|일간|십성|지장간|합충형해|비견|겁재|식신|상관(?=는|이야)|편재(?=가|는)|정재|편관|정관|편인(?=의|을|과|이라)|정인(?=의|을|과|이라)/u;
+ const badParticles=/(갑목|을목|병화|정화|무토|기토|경금|신금|임수|계수)(이야|과(?= 맞춰))|환경를|식신는|寅와/;
+ for(let i=0;i<10;i++){
+  const input={...editorialInput,birthDate:`1992-01-${i+11}`};
+  const f=fortuneCycles(input);
+  const {chapters}=buildFortuneReport(input);
+  stems.add(f.saju.dayStem);
+  f.monthly.forEach(m=>roles.add(m.tenGod));
+  assert.equal(chapters.length,26);
+  assert.equal(chapters[13].story.intro[0],dialogueAnnual(f).excerpt);
+  for(const [j,{story}] of chapters.entries()){
+   const prose=[...story.intro,...story.sections.flatMap(s=>s.paragraphs)].join(' ');
+   const evidence=story.evidence.flatMap(s=>s.paragraphs).join(' ');
+   assert.doesNotMatch(prose,jargon,input.birthDate+' '+story.title);
+   assert.doesNotMatch(prose+evidence,badParticles);
+   if(j<13)continue;
+   const transit=j===13?f.annual:f.monthly[j-14];
+   assert.ok(evidence.includes(transit.pillar));
+   assert.ok(evidence.includes(transit.tenGod));
+   if(j>13)assert.equal(story.sections.length,7);
+  }
+ }
+ assert.equal(stems.size,10);
+ assert.equal(roles.size,10);
+});
+
+test('chapter thirteen reads past, present and next at the stored purchase date, including unavailable data',()=>{
+ const built=buildFortuneReport(editorialInput);
+ const chapter=built.chapters[12].story;
+ const f=fortuneCycles(editorialInput);
+ const current=f.luck.decades.findIndex(d=>Date.parse(d.start)<=issuedAt&&Date.parse(d.end)>issuedAt);
+ for(const [i,label] of ['이전','현재','다음'].entries()){
+  const cycle=f.luck.decades[current+i-1];
+  assert.ok(chapter.evidence[0].paragraphs.some(p=>p.startsWith(label)&&p.includes(cycle.pillar)&&p.includes(String(cycle.startAge))));
+ }
+ assert.doesNotMatch(chapter.intro.join(' '),/\d+\.\d+세/);
+ assert.deepEqual(buildFortuneReport(editorialInput,{now:Date.UTC(2040,0)}),built);
+ assert.match(buildFortuneReport({...editorialInput,birthTime:null}).chapters[12].story.intro[0],/출생 정보가 부족해/);
+ const boundaryInput={...editorialInput,birthDate:'1992-02-04',birthTime:null};
+ assert.equal(fortuneCycles(boundaryInput).saju.dateBoundaryUncertain,true);
+ const boundary=buildFortuneReport(boundaryInput);
+ assert.match(boundary.chapters[12].story.intro[0],/태어난 해나 달이 달라지는/);
+ assert.ok(boundary.chapters.slice(13).every(({story})=>story.evidence.flatMap(s=>s.paragraphs).every(p=>!p.includes('태어난 달(')&&!p.includes('태어난 해('))));
+});
+
+test('the same day stem can yield different career and annual readings without a name change',()=>{
+ const {chapters:first}=buildFortuneReport(editorialInput);
+ const {chapters:second}=buildFortuneReport({...editorialInput,birthDate:'1992-05-20'});
+ assert.equal(fortuneCycles(editorialInput).saju.dayStem,fortuneCycles({...editorialInput,birthDate:'1992-05-20'}).saju.dayStem);
+ assert.notEqual(first[7].story.intro[0],second[7].story.intro[0]);
+ assert.notDeepEqual(first[13].story.sections,second[13].story.sections);
+});
