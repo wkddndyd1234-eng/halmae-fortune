@@ -16,7 +16,7 @@ export default async req => {
       return response;
     }
     const config = paymentConfig(req);
-    if (!config) return json({error:'테스트 보고서 열람은 현재 준비 중입니다.'},503);
+    if (!config) return json({error:'현재 장부 열람을 확인할 수 없어요.'},503);
     const key = browserKey(req);
     const orderId = input?.orderId;
     const denied = () => json({error:'이 브라우저에서 유효한 구매를 확인하지 못했습니다. 동의한 이메일이 있다면 복구를 이용해 주세요.'},403);

@@ -1,5 +1,6 @@
 import {monthlyStory} from '../lib/monthly-stories.mjs';
-import {MANUSCRIPT_VERSION,newChapter,newMonth} from './dalmyeong-reading.mjs';
+import {MANUSCRIPT_VERSION} from './dalmyeong-reading.mjs';
+import {newChapter,newMonth} from './dalmyeong-premium.mjs';
 import {chapterStory} from './story-scenes.mjs';
 import {chapterOpening} from './immersion.mjs';
 import {boundaryNatalGroups,monthlyGroups,natalGroups} from '../lib/premium-reading.mjs';

@@ -126,7 +126,7 @@ function updatePreview() {
     try { saju=calculateSaju({birthDate:birthDate.value,birthTime:birthTime.value,gender:gender.value,calendarType:calendarType.value,isLeapMonth:leapMonth.value==='true'}); }
     catch { /* Incomplete or unsupported input shows the example. */ }
   }
-  renderLedgerPreview(document.querySelector('#checkout-preview'),saju,13);
+  renderLedgerPreview(document.querySelector('#checkout-preview'),saju);
 }
 form.elements.birthDate.addEventListener('input',updatePreview);
 form.elements.birthTime.addEventListener('input',updatePreview);

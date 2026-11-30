@@ -200,7 +200,7 @@ form.addEventListener('submit',event=>{
  artwork.src='/art/'+reading.imageId+'.webp';
  shareHeading=reading.headline;
  byId('share-fortune-status').textContent='';
- renderLedgerPreview(byId('reportSample'),saju,13);
+ renderLedgerPreview(byId('reportSample'),saju);
  const notices = [];
  if (!input.birthTime) notices.push('태어난 시간을 모르니 시주는 비워 두었어요.');
  if (saju.dateBoundaryUncertain) notices.push('태어난 시각을 모르는 날에 절기가 바뀌어, 해와 달의 기둥은 정오 기준 참고값이에요.');

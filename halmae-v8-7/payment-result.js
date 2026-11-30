@@ -147,7 +147,7 @@ if(payappReturn || params.get('restore')==='1' && recentOrder()){
 } else if (failure) {
   forgetCheckout();
   const cancelled = ['USER_CANCEL','PAY_PROCESS_CANCELED'].includes(params.get('code'));
-  const label=checkout?.paymentMode==='live'?'결제':'테스트 결제';
+  const label=checkout?.paymentMode==='test'?'테스트 결제':'결제';
   status.textContent = cancelled ? label+'를 취소했습니다.' : label+'가 완료되지 않았습니다. 주문 화면에서 다시 시도해 주세요.';
   recordConversion(cancelled?'test_payment_cancel':'test_payment_failure');
 } else {
@@ -164,7 +164,7 @@ if(payappReturn || params.get('restore')==='1' && recentOrder()){
     catch(error){status.textContent=error.message;}
   } else {
     forgetReport();
-    status.textContent = '결제 완료일부터 365일 동안 웹 열람할 수 있습니다. 같은 브라우저에서 새 링크를 받거나 동의한 이메일로 복구해 주세요.';
+    status.textContent = '결제 완료일부터 365일 동안 웹 열람할 수 있습니다. 이 브라우저에 결제 당시 열람 정보가 남아 있다면 주문번호로 다시 열 수 있어요. 이메일 복구에 동의했다면 브라우저나 기기를 바꿔도 복구를 요청할 수 있어요.';
   }
 }
 

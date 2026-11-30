@@ -40,7 +40,11 @@ test('운영 판매 승인·호스트·키·정책·운영 인증 정보가 모�
   process.env[key]=original;
  }
  assert.equal((await (await payment(request(null,{url:testOrigin}))).json()).enabled,false);
- assert.equal((await (await payment(request())).json()).enabled,true);
+ const runtime=await (await payment(request())).json();
+ assert.equal(runtime.enabled,true);
+ assert.equal(runtime.paymentMode,'live');
+ assert.equal(Object.hasOwn(runtime,'adminPreview'),false);
+ assert.equal((await admin(request(),{ip:'198.51.100.10'})).status,503);
 });
 
 function configure(){
@@ -301,7 +305,7 @@ test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 �
  const {default:feedback}=await import('../netlify/functions/payapp-feedback.mjs');
  const {createHash}=await import('node:crypto');
  const records=new Map(),mails=[];
- let reference, requests=0, loseResponse=false, limitRecovery=false;
+ let reference, requests=0, loseResponse=false, limitRecovery=false, acceptContract=false;
  t.mock.method(globalThis,'fetch',async(url,options)=>{
   const endpoint=new URL(url);
   if(endpoint.hostname==='blob.example.test'){
@@ -320,12 +324,12 @@ test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 �
    reference=options.body.get('var2');
    if(loseResponse) throw Error('fixture lost provider response');
    assert.equal(options.body.get('price'),'24900');
-   return new Response('state=1&mul_no=121&payurl=https%3A%2F%2Fpayapp.kr%2Ffixture');
+   return new Response('state=1&mul_no='+ (requests===1?'121':'131') +'&payurl=https%3A%2F%2Fpayapp.kr%2Ffixture');
   }
   assert.equal(endpoint.hostname,'api.resend.com');
   const mail=JSON.parse(options.body);
   mails.push(mail);
-  return mail.subject.includes('계약서면')?new Response(null,{status:503}):limitRecovery?new Response(null,{status:429}):Response.json({id:'mock-recovery'});
+  return mail.subject.includes('계약서면')?(acceptContract?Response.json({id:'mock-contract'}):new Response(null,{status:503})):limitRecovery?new Response(null,{status:429}):Response.json({id:'mock-recovery'});
  });
  const details={...birth,channel:'payapp-live',paymentPhone:'01000000000',contractEmail:'contract@example.test'};
  const created=await order(request(details));
@@ -402,4 +406,22 @@ test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 �
  assert.equal(requests,2);
  const reconciled=await operations(request({action:'reconcile',orderId:lostId},{token:operator}),{ip:'192.0.2.7'});
  assert.equal((await reconciled.json()).manualReconciliation,true);
+ loseResponse=false;
+ acceptContract=true;
+ const withoutRecovery=await order(request({...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789ac',
+   recoveryConsent:false,contractEmail:'statement-only@example.test'}));
+ assert.equal(withoutRecovery.status,200);
+ const ownBrowser=withoutRecovery.headers.get('set-cookie').split(';')[0];
+ const secondOrder=(await withoutRecovery.json()).orderId;
+ const countBeforeApproval=mails.length;
+ assert.equal(await (await notify({var1:secondOrder,mul_no:'131'})).text(),'SUCCESS');
+ assert.equal(await (await notify({var1:secondOrder,mul_no:'131'})).text(),'SUCCESS');
+ assert.equal(mails.length,countBeforeApproval+1);
+ assert.deepEqual(mails.at(-1).to,['statement-only@example.test']);
+ assert.ok([...records.values()].some(({data})=>data.state==='api-accepted'&&data.receipt==='unverified'));
+ assert.equal((await access(request({orderId:secondOrder},{cookie:ownBrowser}))).status,200);
+ assert.equal((await access(request({orderId:secondOrder}))).status,403);
+ assert.equal((await recovery(request({orderId:secondOrder,action:'request',email:'statement-only@example.test'}))).status,202);
+ assert.equal(mails.length,countBeforeApproval+1);
+
 });

@@ -13,11 +13,11 @@ export default async req => {
       ...(adminPreview?{adminPreview:true}:{})});
   }
   if (req.method !== 'POST') return json({error:'Method not allowed'},405);
-  if (!config) return json({error:'테스트 결제는 현재 준비 중입니다.'},503);
+  if (!config) return json({error:'현재 결제를 확인할 수 없어요.'},503);
   try {
     const {orderId,paymentKey,amount} = await parse(req);
     const claim = verifyProvider((req.headers.get('authorization') ?? '').replace(/^Bearer /,''),config);
-    const denied = () => json({error:'이 브라우저에서 시작한 유효한 테스트 주문이 필요합니다.'},403);
+    const denied = () => json({error:'이 브라우저에서 시작한 유효한 주문이 필요합니다.'},403);
     const signedCheckout = claim?.scope === checkoutScope(config) && claim.orderId === orderId;
     const key = browserKey(req);
     const origin = req.headers.get('origin');
@@ -59,7 +59,7 @@ export default async req => {
     }
     const purchase=await recordApproval(store,order,payment,Date.now(),config);
     const link = purchase && reportLink(purchase,Date.now(),config);
-    return link ? json(link) : json({error:'테스트 보고서 열람 기간이 끝났습니다.'},410);
+    return link ? json(link) : json({error:'장부 열람 기간이 끝났어요.'},410);
   } catch (e) {
     return error(e);
   }

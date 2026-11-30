@@ -13,7 +13,7 @@ await mkdir(output);
 await Promise.all(publicFiles.map(file=>copyFile(new URL(file,import.meta.url),new URL(file,output))));
 
 // Serve the same calculation inputs and implementation used at checkout.
-await Promise.all(['saju.mjs','calendar-data.mjs','lunar-conversion.mjs','fortune-cycles.mjs','ledger-preview.mjs','reading-name.mjs','immersion.mjs','story-scenes.mjs','story-manuscript.mjs','lantern-stories.mjs','story-editions.mjs','dalmyeong-reading.mjs'].map(file=>
+await Promise.all(['saju.mjs','calendar-data.mjs','lunar-conversion.mjs','fortune-cycles.mjs','reading-name.mjs','dalmyeong-reading.mjs'].map(file=>
   copyFile(new URL('./netlify/functions/'+file,import.meta.url),new URL(file,output))));
 
 const artNames = [...Array.from({length:6},(_,i)=>'dalmyeong-'+(i+1)),'gap','eul','byeong','jeong','mu','gi','gyeong','sin','im','gye','story-money','story-work','story-love',...Array.from({length:10},(_,index)=>'episode-'+(index+1))];

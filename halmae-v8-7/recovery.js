@@ -17,9 +17,9 @@ try {
     form.hidden = Boolean(token);
     exchange.hidden = !token;
     status.textContent = token ? '결제 상태를 확인한 후 장부를 열 수 있습니다.' :
-      '이메일을 등록한 주문은 승인 시각부터 365일 동안 다른 기기에서도 복구할 수 있습니다.';
+      '구매 때 이메일 복구에 동의한 주문은 승인 시각부터 365일 동안 다른 기기에서도 복구할 수 있어요. 동의하지 않았다면 결제한 브라우저의 열람 정보가 남아 있을 때 다시 볼 수 있어요.';
   } else {
-    status.textContent = '이 프리뷰에서는 이메일 복구가 제공되지 않습니다.';
+    status.textContent = '현재 이메일 복구를 이용할 수 없어요. 구매한 장부 다시 보기 또는 고객센터를 이용해 주세요.';
   }
 } catch {
   status.textContent = '이메일 복구 가능 여부를 확인하지 못했습니다.';
