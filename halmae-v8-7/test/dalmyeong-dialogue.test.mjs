@@ -38,3 +38,23 @@ test('the frozen copy edit uses a separate version and leaves the paid excerpt u
  assert.deepEqual(current.meta,previous.meta);
  assert.equal(current.chapters[13].story.intro[0],dialogueAnnual(fortuneCycles(winter)).excerpt);
 });
+
+test('depth edition adds calculated evidence without changing its preview or the 12 month structure',async()=>{
+ const {DEPTH_VERSION}=await import('../netlify/functions/dalmyeong-depth.mjs');
+ const deep=input=>buildFortuneReport({...input,manuscriptVersion:DEPTH_VERSION});
+ const f=fortuneCycles(winter);
+ const current=deep(winter);
+ const frozen=buildFortuneReport({...winter,manuscriptVersion:FINAL_DIALOGUE_VERSION});
+ assert.equal(current.chapters.length,26);
+ assert.deepEqual(current.chapters.map(c=>c.story.intro),frozen.chapters.map(c=>c.story.intro));
+ assert.equal(current.chapters[13].story.intro[0],dialogueAnnual(f).excerpt);
+ assert.ok(current.chapters.slice(0,14).every((c,i)=>c.story.sections.length>frozen.chapters[i].story.sections.length));
+ const [cycle]=f.annual.decades;
+ assert.ok(current.chapters[12].story.sections[0].paragraphs[0].includes(cycle.pillar));
+ assert.match(current.chapters[13].story.sections[1].title,/열두 달/);
+ assert.ok(current.chapters.slice(14).every((c,i)=>c.story.sections.length===7 && c.story.sections[0].paragraphs[0].includes(f.monthly[i].pillar)));
+ const other=deep({...winter,birthDate:'1992-05-20'});
+ assert.notDeepEqual(other.chapters[7].story.sections[0],current.chapters[7].story.sections[0]);
+ const unknown=deep({...winter,birthTime:null});
+ assert.match(unknown.chapters[12].story.sections[0].paragraphs[0],/출생시각/);
+});
