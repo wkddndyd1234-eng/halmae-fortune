@@ -241,3 +241,11 @@ html, body { background-color:#100e0b; color-scheme:dark; }
 #reading-next-focus p,
 #ledger-bridge-copy p { margin: .45rem 0 0; }
 #ledger-bridge-copy { max-width: 36rem; margin-inline: auto; }
+
+@media (max-width: 480px) {
+  #result.wrap { padding-inline: 0 !important; }
+  #result > .reading-paper { padding-inline: 0; }
+  #result .ledger-bridge { padding: 1rem .75rem; }
+  #ledger-bridge-heading { font-size: clamp(1.05rem, 4.5vw, 1.22rem); }
+  #ledger-bridge-copy p { line-height: 1.72; }
+}
