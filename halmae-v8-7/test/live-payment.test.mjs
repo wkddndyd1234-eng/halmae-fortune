@@ -298,10 +298,11 @@ test('운영 모의 부분 취소는 별도 거래에서 잔액과 무관하게 
 for(const tier of ['production','payapp-pilot']){
 test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취소와 판매 중단을 격리 검증한다`,async t=>{
  const pilot=tier==='payapp-pilot';
+ const sender=pilot?'notice@halmae.jector.kr':'sender@example.test';
  configure();
  Object.assign(process.env,{PAYMENT_PROVIDER:'payapp',PAYAPP_OPERATION_APPROVED:'true',PAYAPP_USER_ID:'fixture-user',
   PAYAPP_LINK_KEY:'fixture-link',PAYAPP_LINK_VALUE:'fixture-value',PAYAPP_REQUEST_KEY:'fixture-request',
-  PAYAPP_CONTRACT_EMAIL_KEY:'84'.repeat(32),LIVE_MAIL_ORDER_AUTHORITY:'가상시'});
+  PAYAPP_CONTRACT_EMAIL_KEY:'84'.repeat(32),LIVE_MAIL_ORDER_AUTHORITY:'가상시',LIVE_RECOVERY_FROM_EMAIL:sender});
  t.after(()=>{for(const k of ['PAYMENT_PROVIDER','PAYAPP_OPERATION_APPROVED','PAYAPP_USER_ID','PAYAPP_LINK_KEY','PAYAPP_LINK_VALUE',
   'PAYAPP_REQUEST_KEY','PAYAPP_CONTRACT_EMAIL_KEY','LIVE_MAIL_ORDER_AUTHORITY']) delete process.env[k];});
  const {default:feedback}=await import('../netlify/functions/payapp-feedback.mjs');
@@ -330,7 +331,7 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
   }
   assert.equal(endpoint.hostname,'api.resend.com');
   const mail=JSON.parse(options.body);
-  mails.push(mail);
+  mails.push({...mail,idempotencyKey:new Headers(options.headers).get('idempotency-key')});
   return mail.subject.includes('계약서면')?(acceptContract?Response.json({id:'mock-contract'}):new Response(null,{status:503})):limitRecovery?new Response(null,{status:429}):Response.json({id:'mock-recovery'});
  });
  const details={...birth,channel:'payapp-live',paymentPhone:'01000000000',contractEmail:'contract@example.test'};
@@ -404,8 +405,12 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
  assert.equal(await (await notify({})).text(),'SUCCESS');
  assert.equal(mails.length,2);
  assert.deepEqual(mails[0].to,['contract@example.test']);
- assert.equal(mails[0].from,'할매의 운명방 <sender@example.test>');
+ assert.equal(mails[0].from,'할매의 운명방 <'+sender+'>');
  assert.equal(mails[0].reply_to,'valueseeker123@naver.com');
+ assert.equal(mails[0].idempotencyKey,'contract/'+orderId);
+ assert.deepEqual(mails[0],mails[1]);
+ assert.match(mails[0].text,/24,900원/);
+ assert.match(mails[0].text,/검수용 terms 원문/);
  assert.doesNotMatch(mails[0].text,/1988-10-08|01000000000|buyer@example\.test|checkoutToken|recoveryEmailHash/);
  assert.ok([...records.values()].some(({data})=>data.state==='customer-support'&&data.receipt==='unverified'));
  const wrong='__Host-halmae-preview='+'2'.repeat(64);
@@ -423,8 +428,11 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
  assert.equal(document.policyOriginals.privacy.text,'검수용 privacy 원문');
  assert.equal(document.policyOriginals.refund.text,'검수용 refund 원문');
  assert.equal((await recovery(request({orderId,action:'request',email:birth.email}))).status,202);
- assert.equal(mails.at(-1).from,'할매의 운명방 <sender@example.test>');
+ assert.equal(mails.at(-1).from,'할매의 운명방 <'+sender+'>');
  assert.equal(mails.at(-1).reply_to,'valueseeker123@naver.com');
+ assert.deepEqual(mails.at(-1).to,[birth.email]);
+ assert.ok(mails.at(-1).text.includes(origin+'/recovery.html#'));
+ assert.match(mails.at(-1).idempotencyKey,/^recovery\/rate\//);
  assert.doesNotMatch(mails.at(-1).text,/1988-10-08|01000000000|contract@example\.test|checkoutToken|recoveryEmailHash/);
  const token=mails.at(-1).text.split('#').at(-1);
  const recoveryClock=Date.now;
@@ -435,11 +443,14 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
   const count=mails.length;
   assert.equal((await recovery(request({orderId,action:'request',email:birth.email}))).status,202);
   assert.equal(mails.length,count+1);
+  assert.ok([...records.entries()].some(([key,{data}])=>
+   key.endsWith('/recovery/delivery/'+orderId)&&data.state==='retry-needed'&&data.attempt===1));
   assert.equal((await recovery(request({orderId,action:'request',email:birth.email}))).status,202);
   assert.equal(mails.length,count+1);
   assert.equal((await accessOrder()).status,200);
  }finally{clock.mock.restore();limitRecovery=false;}
  assert.equal((await recovery(request({action:'exchange',token}))).status,200);
+ assert.equal((await recovery(request({action:'exchange',token}))).status,403);
  assert.equal(await (await notify({pay_state:'70',orig_mul_no:'121',orig_price:'24900',mul_no:'122',price:'1000'})).text(),'SUCCESS');
  assert.equal((await accessOrder()).status,200);
  assert.equal((await report(request(null,{token:approval.token}))).status,200);
