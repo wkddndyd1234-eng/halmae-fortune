@@ -75,10 +75,14 @@ test('서버 승인과 현재 상태가 확인된 주문만 보고서를 발급�
     [lunarOrder.birthDate,lunarOrder.solarDate,lunarOrder.calendarType,lunarOrder.isLeapMonth,lunarOrder.birthTime],
     ['1995-08-15','1995-10-09','lunar',true,'23:35'],
   );
+  for(const amount of [29900,39900,1,'24900']){
+    assert.equal((await order(request({...birth,amount}))).status,400);
+  }
   const created = await order(request(birth));
   assert.equal(created.status,200);
   const o = await created.json();
   assert.equal(o.amount,24900);
+  assert.equal(orders.get(o.orderId).manuscriptVersion,2);
   assert.equal(o.successUrl,preview+'/payment-result.html');
   assert.equal(orders.get(o.orderId).name,'손님');
   assert.equal(orders.get(o.orderId).gender,'male');

@@ -1,5 +1,4 @@
-import {freeManuscript,paidManuscript,storyFacts} from './story-manuscript.mjs';
-import {pillarElements} from './saju.mjs';
+import {firstEncounter,freeManuscript,paidManuscript,revisedPaidStory,storyFacts} from './story-manuscript.mjs';
 import {daySymbol} from './lantern-stories.mjs';
 import {freeArcs} from './story-editions.mjs';
 
@@ -71,12 +70,6 @@ const elementMeaning={
  금:'금은 무엇을 남기고 덜어 낼지 가르는 쪽으로 읽어. 손에 든 일 중 지금 필요 없는 몫을 골라 내는 그림이야.',
  수:'수는 작은 낌새를 살피거나 다른 길을 찾는 쪽으로 읽어. 정해 둔 길이 막혔을 때 한 걸음 물러나 옆길을 보는 그림이란다.',
 };
-const seasonalLight={
- 봄:'봄에 태어난 바탕은 새 일이 움트는 모습에 빗대지. 가능성을 알아보는 것과 그 일을 오래 키우는 건 따로 살펴볼 대목이야.',
- 여름:'여름에 태어난 바탕에선 안에서 품은 것을 밖으로 꺼내는 장면을 살펴. 사람들 앞에서 쓰는 힘과 혼자 있을 때 돌아오는 힘이 같을 필요는 없지.',
- 가을:'가을에 태어난 바탕은 무엇을 남기고 무엇을 덜어 낼지 가르는 모습에 빗댄단다. 한 가지를 깊이 골라 보면 그제야 보이는 것이 있어.',
- 겨울:'겨울에 태어난 바탕에선 속으로 모아 둔 힘도 살펴본단다. 겉이 잠잠한 동안에 마음까지 아무 일도 안 하는 건 아니거든.',
-};
 export function freeOpening(f,call,choice,elementCounts){
  const {s,outer}=context(f);
  const [title,body]=openings[outer];
@@ -85,28 +78,14 @@ export function freeOpening(f,call,choice,elementCounts){
  const elementCopy=leaders.length===1
   ?`네 그래프에서는 ${leaders[0]} 기운이 ${most}개로 가장 자주 보여. ${elementMeaning[leaders[0]]}`
   :`네 그래프에서는 ${leaders.join('·')} 기운이 각각 ${most}개로 나란히 보여. 태어난 날의 기운을 한 가지 장면으로 먼저 읽어 보자. ${elementMeaning[f.saju.dayElement]}`;
- if(choice===undefined){
-  const [symbol,gift,watch]=daySymbol(f.saju.dayStem);
-  const season=s.dateBoundaryUncertain?'태어난 시각에 따라 달라지는 계절의 이야기는 오늘은 비워 둘게.':seasonalLight[f.season.season];
-  return {title,paragraphs:[
-   `${call}, 넌 ${symbol} 같은 기운을 품고 태어난 아이구나. 할매 눈엔 ${gift}부터 보여. ${body}`,
-   `${season} ${watch}`,
-  ],elementCopy};
- }
+ if(choice===undefined) return {...firstEncounter(f,call,daySymbol(s.dayStem)[0]),elementCopy};
  return {title,paragraphs:[`${call}, ${body}`,Object.hasOwn(nextFocus,choice)?nextFocus[choice]:'이 힘이 사람들 앞에서 어떻게 쓰이고 집에선 어떻게 달라지는지 다음 이야기에서 보자.'],elementCopy};
 }
 
 export function freeEpisodes(f,reading,call,choice){
  const {s,outer,inner}=context(f);
  const route=s.dateBoundaryUncertain?2:storyFamily(outer);
- if(choice===undefined){
-  const chartElements=s.dateBoundaryUncertain
-   ?pillarElements(s.pillars[2]).reduce((counts,key)=>({...counts,[key]:(counts[key]??0)+1}),{})
-   :s.elements;
-  const opening=freeOpening(f,call,undefined,chartElements);
-  const heading=s.dayStem==='丙'?'허허, 넌 큰 태양을 품고 태어난 아이구나.':`넌 ${daySymbol(s.dayStem)[0]} 같은 힘을 품었구나.`;
-  return freeManuscript(f,call,heading,opening.elementCopy);
- }
+ if(choice===undefined) return freeManuscript(f,call);
  const priorities=[
   {money:4,work:3,love:6,people:2,future:8},
   {money:5,work:4,love:7,people:6,future:8},
@@ -155,10 +134,11 @@ const annualScene=f=>{
 
 const chapterTitles=['태어난 날에 담긴 이야기', '스스로를 움직이는 힘', '네가 자주 쓰는 다섯 가지 힘', '밖에서 흔히 맡는 역할', '집에 돌아와 드러나는 마음', '서로 맞물리거나 어긋나는 자리', '손을 떠나도 후회 없는 돈', '혼자 잘할 일, 함께 더 잘할 일', '좋아하는 마음을 건네는 법', '같이 살며 정하는 약속', '손을 내밀어도 괜찮은 관계', '일을 멈추고 쉬는 순서', '긴 시간에 걸친 변화', '2027년 한 해 운세'];
 
-export function chapterStory(f,index,now){
+export function chapterStory(f,index,now,chapter,revised=false){
  const {leadingElement}=context(f);
  const illustration={0:'hanok',2:{목:'gap',화:'jeong',토:'mu',금:'gyeong',수:'im'}[leadingElement],6:'mu',8:'eul',12:'hanok',13:'dalmyeong-4'}[index];
- return {title:chapterTitles[index],illustration,...paidManuscript(f,index,now,topicExcerpt(f,index))};
+ const story={title:chapterTitles[index],illustration,...paidManuscript(f,index,now,topicExcerpt(f,index))};
+ return revised?revisedPaidStory(f,index,now,story):story;
 }
 
 export function chartPreviewChapter(f){

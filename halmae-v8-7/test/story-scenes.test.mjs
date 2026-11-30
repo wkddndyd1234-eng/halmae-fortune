@@ -100,15 +100,15 @@ test('free first impression changes with the chart and describes only the displa
  assert.match(freeOpening(a,'민서야','love',{목:1,화:1,토:0,금:0,수:0}).elementCopy,/각각 1개/);
 });
 
-test('birth-only readings cover ten subjects and select a verbatim paid excerpt',async()=>{
+test('birth-only readings cover five episodes and select a verbatim paid excerpt',async()=>{
  const {chartPreviewChapter,freeOpening}=await import('../netlify/functions/story-scenes.mjs');
  const selected=new Set();
  const openingLines=new Set();
  for(const input of [...samples,{birthDate:'2000-02-04',birthTime:'',gender:'female'}]){
   const f=fortuneCycles(input);
   const episodes=freeEpisodes(f,readPersonalReading(f,f.saju,''),'얘야');
-  assert.equal(episodes.length,10);
-  assert.equal(new Set(episodes.map(e=>e.art)).size,10);
+  assert.equal(episodes.length,5);
+  assert.equal(new Set(episodes.map(e=>e.art)).size,5);
   assert.ok(episodes.every(e=>e.paragraphs.length>=2));
   assert.doesNotMatch(episodes.flatMap(e=>e.paragraphs).join(' '),/고른 주제|undefined/);
   openingLines.add(freeOpening(f,'얘야',undefined,f.saju.elements).paragraphs[0]);
@@ -125,21 +125,35 @@ test('the same narrative family can distinguish season and private temperament',
   const f=fortuneCycles({birthDate,birthTime:'07:15',gender:'female'});
   return freeEpisodes(f,readPersonalReading(f,f.saju,''),'얘야');
  });
- assert.equal(readings[0][1].title,readings[1][1].title);
+ assert.notEqual(readings[0][1].title,readings[1][1].title);
  assert.notEqual(readings[0][0].paragraphs[1],readings[1][0].paragraphs[1]);
- assert.notEqual(readings[0][1].paragraphs.at(-1),readings[1][1].paragraphs.at(-1));
+ assert.notEqual(readings[0][1].paragraphs[0],readings[1][1].paragraphs[0]);
 });
 
-test('the full manuscript keeps the Sun opening specific to the calculated day stem',()=>{
+test('the full manuscript keeps the Sun opening specific to the calculated day stem',async()=>{
  for(const sample of samples){
   const f=fortuneCycles(sample);
   const reading=readPersonalReading(f,f.saju,'');
   const episodes=freeEpisodes(f,reading,'얘야');
-  assert.ok(episodes.every(episode=>episode.paragraphs.length>=3));
-  assert.equal(episodes[0].title.includes('큰 태양'),f.saju.dayStem==='丙');
+  assert.ok(episodes.every(episode=>episode.paragraphs.length>=2));
+  const {freeOpening}=await import('../netlify/functions/story-scenes.mjs');
+  assert.equal(freeOpening(f,'얘야',undefined,f.saju.elements).title.includes('큰 태양'),f.saju.dayStem==='丙');
  }
  const f=Array.from({length:10},(_,i)=>fortuneCycles({birthDate:`1995-07-${10+i}`,birthTime:'14:30',gender:'female'})).find(f=>f.saju.dayStem==='丙');
  const page=freeEpisodes(f,readPersonalReading(f,f.saju,''),'얘야')[0];
- assert.equal(page.title,'허허, 넌 큰 태양을 품고 태어난 아이구나.');
+ assert.equal(page.title,'네가 태어난 날에 남은 자국');
  assert.match(page.paragraphs[0],/스스로 빛을 내는 존재란다/);
+});
+
+test('issued legacy readings keep their edition while new readings retain the actual preview',()=>{
+ const input={name:'가상 민서',birthDate:'1995-07-15',birthTime:'14:30',gender:'female'};
+ const now=Date.UTC(2026,10,30);
+ const prior=buildFortuneReport(input,{now});
+ const current=buildFortuneReport({...input,manuscriptVersion:2},{now});
+ assert.equal(prior.chapters.length,26);
+ assert.equal(current.chapters.length,26);
+ assert.deepEqual(prior.chapters[13].story.intro[0],current.chapters[13].story.intro[0]);
+ assert.equal(current.chapters[0].story.sections.length,prior.chapters[0].story.sections.length+1);
+ assert.notEqual(prior.chapters[14].story.sections[5].paragraphs[0],current.chapters[14].story.sections[5].paragraphs[0]);
+ assert.deepEqual(prior.meta.pillars,current.meta.pillars);
 });

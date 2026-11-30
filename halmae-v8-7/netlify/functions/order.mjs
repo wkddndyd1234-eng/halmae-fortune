@@ -20,6 +20,7 @@ export default async req => {
   if (name.length > 30) return json({error:'이름은 30자 이하로 입력해 주세요.'},400);
   const channel = x.channel ?? 'admin-demo';
   if (!['admin-demo','toss-test','toss-live','payapp-live'].includes(channel)) return json({error:'주문 유형을 확인해 주세요.'},400);
+  if(Object.hasOwn(x,'amount')&&x.amount!==PRICE) return json({error:'현재 상품 금액을 확인해 주세요.'},400);
   const config=channel==='admin-demo'?null:paymentConfig(req);
   if (channel!=='admin-demo' && (!config?.salesEnabled || channel!==(config.provider??'toss')+'-'+config.mode)) {
     return json({error:'현재 결제를 시작할 수 없습니다.'},503);
@@ -59,7 +60,7 @@ export default async req => {
     ...(credential?{browserHash:fingerprint('browser',credential,config)}:{})};
   const store=orders(config);
   let reused=false;
-  let order={...fields,status:'pending',createdAt,...(config?{contractTerms:contractTerms(config)}:{})};
+  let order={...fields,manuscriptVersion:2,status:'pending',createdAt,...(config?{contractTerms:contractTerms(config)}:{})};
   if(live){
     if(!await savePolicy(financeStore(),config.policy)){
       return json({error:'구매 정책을 확인하는 중이에요. 잠시 후 다시 시도해 주세요.'},503);

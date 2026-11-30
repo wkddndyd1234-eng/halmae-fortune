@@ -39,7 +39,7 @@ test('양력 테스트 주문과 관리자 보고서 발급만 허용', async t 
   assert.equal((await createOrder(post({...birth,isLeapMonth:true}))).status,400);
   assert.equal(records.size,0);
 
-  const created = await createOrder(post({...birth,amount:1,status:'paid'}));
+  const created = await createOrder(post({...birth,amount:24900,status:'paid'}));
   assert.equal(created.status,200);
   const {orderId,...summary} = await created.json();
   assert.deepEqual(summary,{amount:24900,status:'pending',paymentEnabled:false});
