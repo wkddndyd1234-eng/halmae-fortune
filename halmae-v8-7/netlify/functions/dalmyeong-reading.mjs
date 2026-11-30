@@ -48,7 +48,8 @@ const relation={
 function facts(f,now){
  const q=storyFacts(f,now);
  const certain=!q.s.dateBoundaryUncertain;
- return {...q,day:nature[q.s.dayStem],outside:roles[q.outer],inside:roles[q.inner],
+ const later=certain?f.stemTenGods[3]:null;
+ return {...q,certain,later,day:nature[q.s.dayStem],outside:roles[q.outer],inside:roles[q.inner],
   season:certain?seasons[f.season.season]:'태어난 시각에 따라 계절 풀이가 달라질 수 있구나. 오늘은 네가 태어난 날에서 확인되는 것부터 보자.',
   visible:certain?elementInterpretation(q.s.elements):`시각이 달라져도 태어난 날에서 확인되는 ${q.s.dayElement}부터 볼게. ${elements[q.s.dayElement]}`,
   bond:q.near?relation[q.near.type]:null,
@@ -82,7 +83,9 @@ export function newEncounter(f,call){
  const q=facts(f);
  return {
   title:q.s.dayStem==='丙'?'허허, 넌 큰 태양을 품고 태어난 아이구나.':`허허, 네 안에 ${q.day[0]}의 기운이 있구나.`,
-  paragraphs:[`${call}, 네 장부를 보니 재미있구나. ${q.outside[1]}`,q.outer===q.inner
+  paragraphs:[`${call}, 네 장부를 보니 재미있구나. ${q.certain?q.outside[1]:q.day[1]}`,!q.certain
+   ?'태어난 날에 적힌 것만으로도 네가 힘을 내는 모습은 들여다볼 수 있어. 시각을 모르는 데까지 할매가 아는 척하면 그건 네 장부가 아니라 내 장부가 되겠지.'
+   :q.outer===q.inner
    ?'겉으로 하는 말에 속도 꽤 묻어나는 아이야. 그래도 누구 앞에서나 똑같이 마음을 열지는 않지. 자, 어디 그 속까지 조금 들여다볼까.'
    :'사람들이 먼저 보는 건 그 얼굴이지. 그런데 네 장부엔 친한 사람 앞에서야 슬쩍 내놓는 다른 얼굴도 있구나. 자, 어디 그 속까지 들여다볼까.'],
  };
@@ -95,7 +98,7 @@ export function newEpisodes(f){
    q.s.dayStem==='丙'?'태양은 말이다. 누가 불을 붙여주지 않아도 스스로 빛을 내는 존재란다. 한양에서 사람들이 밤새 길을 의논하는 동안, 먼저 새벽에 일어나 발을 내딛던 아이가 있었지. 네 장부를 읽으니 문득 그 얼굴이 떠오르는구나.':q.day[1],
    q.season,q.day[2]]],
   [innerTitles[q.inner],'episode-5',[q.inside[2],q.bond??'밖에서는 넘어가는 일이 가까운 사이에서는 마음에 오래 남기도 해. 네가 아끼는 사람이라서 더 제대로 알아주길 바라는 게지.']],
-  [q.outside[0],'episode-6',[q.visible,q.outside[3],'허허, 아무 일이나 여러 몫 맡는다고 그게 다 네 재능은 아니란다. 하고 나서도 다음에 더 잘해 보고 싶은 일이 있으면 그걸 눈여겨보렴.']],
+  [q.certain?q.outside[0]:'네가 막힌 데서 찾아내는 재주','episode-6',[q.visible,q.outside[3],'허허, 아무 일이나 여러 몫 맡는다고 그게 다 네 재능은 아니란다. 하고 나서도 다음에 더 잘해 보고 싶은 일이 있으면 그걸 눈여겨보렴.']],
   ['돈을 버는 재주, 마음을 건네는 재주','episode-7',[
    '허허, 돈 얘기를 꺼내니 장부 넘기는 손이 빨라지는구나. '+wealth(q),
    `${loveReadings[q.inner]}`,
@@ -118,6 +121,13 @@ export function elementReading(counts){
 }
 
 const innerTitles={비견:'기대고 싶어도 결정은 내 몫이야',겁재:'친한 사람이 잘되면 두 마음이 들지',식신:'괜찮다 하고선 알아주길 기다리지',상관:'농담 끝에 하지 못한 말',편재:'욕심은 많은데 몸은 하나로구나',정재:'이번엔 괜찮지만 다음엔 다르지',편관:'괜찮은 척은 참 잘하는구나',정관:'남에겐 너그럽고 네겐 야무지구나',편인:'말이 줄어들면 생각이 늘지',정인:'네가 네게 허락해 줘야 할 때'};
+
+function elementPair(q){
+ const [[first,count],[second,next]]=q.counts;
+ if(count===next) return '한쪽으로만 네 마음을 읽기엔 글자들이 나란히 보여. 일을 막 시작할 때와 여럿의 손을 거친 뒤에 네가 잘하는 일이 다르게 드러날 수 있단다.';
+ const contrast={목:'새로 배운 것을 어디에 써 볼지',화:'사람 앞에서 무엇을 내보일지',토:'끝까지 무엇을 받쳐 줄지',금:'무엇을 남기고 무엇을 덜어 낼지',수:'겉으로 들리지 않는 이야기가 무엇인지'};
+ return `많이 보이는 ${first}만 읽으면 이야기가 반쪽이야. 그다음 ${second}에서도 ${contrast[second]} 살피는 모습이 보여. 한 가지로 일할 때보다 두 재주를 차례로 쓰는 일이 편할 수 있지.`;
+}
 
 const privateReadings={
  비견:'기댈 사람이 없어서 혼자 있고 싶은 게 아니야. 마음이 어지러울 때조차 내 입으로 내 결정을 내리고 싶은 거지.',
@@ -144,15 +154,14 @@ export function newChapter(f,index,now){
   [`${q.day[0]}이라. 할매가 네가 일을 시작하는 자리부터 본 까닭이 있단다. ${q.day[1]}`,q.season,
    '처음 만난 사람 앞에서는 사주에 보이는 재주를 다 쓰지 않지. 오래 보고도 자기 결을 지킬 수 있는 자리에 서면 그때 비로소 무엇을 아끼는지 드러난단다.'],
   [`여럿이 둘러앉아 일을 나눌 때 사람마다 먼저 보는 것이 다르지. 네 장부에서 할매 눈에 먼저 들어오는 건 이거야. ${q.outside[1]}`,
-   q.outer===q.inner?'밖에서 보여 주는 힘과 속에서 귀하게 여기는 것이 가까운 편이야. 억지로 점잖은 척할 일이 줄어들수록 네 한마디에 힘이 실리지.':'남들이 너를 편한 사람이라고 부르는 때와 네가 편안한 때가 꼭 같지는 않아. 밖에서 자주 맡는 몫만 보면 속에서 뭘 기다리는지는 놓치기 쉽지.',
-   q.season],
-  [q.visible,q.outer===q.inner?'마음속 기준이 겉으로도 드러나니 가까운 사람이 네 호불호를 알아보기 쉬워. 잘 아는 사이라고 네 기분을 다 안다고 여기면 말이 어긋날 수도 있어.':'밖에서는 익숙한 방식대로 일을 처리해도, 마음이 편해지는 방법은 따로 있단다. 사람들이 칭찬하는 너와 네가 숨 돌리려고 찾는 너, 둘 다 네 얼굴이야.',
-   '밤에 문을 닫고도 속이 시끄러운 날엔 내가 남한테 한 말보다 삼킨 말을 떠올려 보렴. 요란하게 다 털어놓으라는 게 아니야. 할매는 네가 네 속을 알아듣기부터 했으면 좋겠구나.'],
-  [`사람들이 일을 나눌 때 네가 기꺼이 들고 가는 몫이 있지. ${workReadings[q.outer]}`,q.season,
-   hasHour&&!q.s.dateBoundaryUncertain?'태어난 시각의 글자까지 보태면 밖으로 쉽게 내보이는 힘과 오래 품는 바람을 구분해 볼 수 있어. 장작이 많다고 불이 저절로 고르게 타지는 않지. 어떤 자리에 놓였는지를 함께 읽어야 해.':'태어난 시각을 단정할 수 없어 확인된 자리를 중심으로 볼게. 빈칸으로 남긴 글자가 있다고 네게 없는 성질이라고 읽진 않는단다.'],
+   !q.certain?'태어난 달의 글자는 시각에 따라 달라질 수 있어. 여기서는 태어난 날의 기질로부터 네 모습이 사람들 앞에 어떻게 비칠지 살피는 거야.':q.outer===q.inner?'밖에서 보여 주는 힘과 속에서 귀하게 여기는 것이 가까운 편이야. 억지로 점잖은 척할 일이 줄어들수록 네 한마디에 힘이 실리지.':'남들이 너를 편한 사람이라고 부르는 때와 네가 편안한 때가 꼭 같지는 않아. 밖에서 자주 맡는 몫만 보면 속에서 뭘 기다리는지는 놓치기 쉽지.'],
+  [q.visible,q.certain?elementPair(q):'다른 글자가 어디에 앉는지는 태어난 때에 따라 달라질 수 있단다. 두세 글자만 떼어서 네 사주 전체가 어느 쪽으로 기우는지 정해 두진 않을게.',
+   '같은 재료를 쓰고도 밥상마다 맛이 다르지. 오행도 하나를 더 갖고 있다고 힘이 두 배가 되는 게 아니야. 어느 철에 나왔고 어느 글자 옆에 놓였는지도 함께 읽는단다.'],
+  [`사람들이 일을 나눌 때 네가 기꺼이 들고 가는 몫이 있지. ${workReadings[q.outer]}`,
+   hasHour&&q.later?`오래 품는 바람을 읽는 자리에는 또 다른 쓰임이 있어. ${restReadings[q.later]} 사람들이 너에게 맡기는 일에는 꼭 드러나지 않을 수도 있는 모습이야.`:'태어난 시각으로 읽는 자리는 비워 뒀어. 지금 보이는 기질이 어떤 역할에서 드러날지까지만 살펴볼게.'],
   [privateReadings[q.inner],
-   '처음 배울 때 빨리 익힌 일보다, 남이 어디에서 막힐지 먼저 아는 일이 오래 써먹을 재주일 수 있단다. 남도 다 이쯤은 한다고 여겨서 네가 먼저 그 값을 깎을 때가 있어.',
-   '할매라면 네가 칭찬받을 때 들었던 말보다 남이 어떤 순간에 다시 너를 찾는지 보겠어. 그게 네 손에 익은 솜씨를 알아보기 쉬운 단서란다.'],
+   q.bond??'네가 큰소리 내지 않고도 편한 자리를 먼저 보렴. 그 자리에선 훌륭한 말을 안 해도 네 생각을 끝까지 들려주기 쉽지. 남 앞에서 하는 말과 가까운 사람에게만 하는 말이 달라질 수 있는 까닭이야.',
+   '집에 돌아와 말이 한결 많아지는 사람도 있고, 드디어 조용히 앉고 싶은 사람도 있지. 그 얼굴까지 보여 줄 수 있는 사이가 네게는 오래 남을 게야.'],
   [q.day[2],q.bond??'가까운 관계를 읽는 자리가 다른 글자와 뚜렷하게 맞닿지 않을 때도 있어. 그럴수록 과장된 사건을 붙이기보다 네가 타고난 반응부터 살펴야지.',
    '세게 밀어붙일 때 힘이 생기는 일과 가만히 둬야 마음이 열리는 일이 있지. 한쪽에서 먹힌 방식을 다른 데도 그대로 쓰면 제일 잘하는 일이 도리어 성가셔질 수 있어.'],
   [wealth(q),
@@ -162,7 +171,7 @@ export function newChapter(f,index,now){
    workReadings[q.outer],
    businessReadings[q.outer],
    '직함만으로 네 자리를 고르기엔 아깝구나. 같은 일을 해도 방법까지 정해 주는 곳과 결과를 맡겨 주는 곳은 전혀 다르게 느껴질 수 있어. 누가 네 일을 판단하는지, 끝을 어디로 보는지에 따라 실력이 밖으로 드러나는 모양도 달라지지.',
-   q.outer===q.inner?'직장 밖에서도 쓰는 힘이라면 환경이 바뀌어도 네가 들고 갈 몫이 있어. 다만 잘 맡는 일인 만큼 늘 네 몫으로 굳어질 수 있다는 것도 기억해 두렴.':'밖에서 잘 해내는 일이 속까지 편하게 해 주는 일은 아닐 수 있어. 쉬고 나서도 다시 손대고 싶은 일인지 보면 그 둘을 구분하기 쉬워.'],
+   !q.certain?'태어난 달에 따라 달라질 수 있는 직업 이야기는 여기서 확정하지 않을게. 네가 어떤 자리에서 태어난 날의 재주를 쓰기 쉬운지부터 보렴.':q.outer===q.inner?'직장 밖에서도 쓰는 힘이라면 환경이 바뀌어도 네가 들고 갈 몫이 있어. 다만 잘 맡는 일인 만큼 늘 네 몫으로 굳어질 수 있다는 것도 기억해 두렴.':'밖에서 잘 해내는 일이 속까지 편하게 해 주는 일은 아닐 수 있어. 쉬고 나서도 다시 손대고 싶은 일인지 보면 그 둘을 구분하기 쉬워.'],
   [loveReadings[q.inner],
    '가까워지는 속도는 사람마다 다르지만, 너를 편하게 하는 사람에게는 첫 대화에서 무슨 말을 했는지보다 침묵을 어떻게 견디는지가 더 중요할 수 있어.',
    '반찬을 좋은 쪽으로 돌려 놓았다고 상대가 네 마음을 다 알아주지는 않지. 너한테 자연스러운 애정 표현이 그 사람한테는 아무 일도 아닌 듯 보일 수 있어.'],
@@ -232,7 +241,7 @@ export function newMonth(f,index,chapter){
  const q=facts(f);
  const annual=f.annual.tenGod;
  const [money,work,business]=monthDomains[m.tenGod];
- const outerMatches=m.tenGod===q.outer;
+ const outerMatches=q.certain&&m.tenGod===q.outer;
  const [habit,harmony]=monthlyRelationships[q.inner];
  const [,outlookScene,moneyScene,workScene,businessScene,loveScene,close]=moonScenes[index];
  const natalAngle=tie?intro:outerMatches?'평소 네가 바깥에서 쓰던 힘과 이달에 들어오는 힘이 닮았구나.':'태어난 때의 힘과 이번 달 내미는 손끝이 달라질 수 있어.';
