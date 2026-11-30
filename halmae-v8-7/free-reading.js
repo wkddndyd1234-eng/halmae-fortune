@@ -1,4 +1,4 @@
-import {freeEpisodes,freeOpening} from './story-scenes.mjs';
+import {elementReading,newEncounter,newEpisodes} from './dalmyeong-reading.mjs';
 import {lunarMonthLength} from './lunar-conversion.mjs';
 import {renderLedgerPreview} from './ledger-preview-view.js';
 import {renderReadingChart,renderElementSummary} from './reading-chart.js';
@@ -160,14 +160,14 @@ form.addEventListener('submit',event=>{
  const cycles=cyclesForSaju(saju);
  const reading=readPersonalReading(cycles,chart);
  const {call}=readingName(input.name);
- const opening=freeOpening(cycles,call,undefined,chart.elements);
+ const opening=newEncounter(cycles,call);
  byId('greeting').textContent=opening.paragraphs[0];
  byId('reading-next-focus').textContent=opening.paragraphs[1];
- byId('element-meaning').textContent=opening.elementCopy;
+ byId('element-meaning').textContent=elementReading(chart.elements);
  if(paymentEnabled) checkoutLink.textContent='나의 운명장부 펼쳐보기';
  byId('resultMeta').textContent=`${input.gender==='male'?'남성':'여성'} · ${input.birthDate} ${input.calendarType==='lunar'?(input.isLeapMonth?'음력 윤달':'음력 평달'):'양력'} · ${input.birthTime||'출생 시각 미상'}`;
  byId('resultHeading').textContent=opening.title;
- const episodes=freeEpisodes(cycles,reading,call);
+ const episodes=newEpisodes(cycles);
  const scenes=episodes.map(({title,art,paragraphs},index)=>{
   const article=document.createElement('article');
   article.className='episode-card';
