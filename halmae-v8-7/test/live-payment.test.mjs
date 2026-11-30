@@ -414,6 +414,12 @@ test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 �
  const ownBrowser=withoutRecovery.headers.get('set-cookie').split(';')[0];
  const secondOrder=(await withoutRecovery.json()).orderId;
  const countBeforeApproval=mails.length;
+ const requestsBeforeStop=requests;
+ process.env.PAYMENT_LIVE_SALES_ENABLED='false';
+ t.after(()=>{delete process.env.PAYMENT_LIVE_SALES_ENABLED;});
+ assert.equal((await (await payment(request())).json()).enabled,false);
+ assert.equal((await order(request({...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789ad'}))).status,503);
+ assert.equal(requests,requestsBeforeStop);
  assert.equal(await (await notify({var1:secondOrder,mul_no:'131'})).text(),'SUCCESS');
  assert.equal(await (await notify({var1:secondOrder,mul_no:'131'})).text(),'SUCCESS');
  assert.equal(mails.length,countBeforeApproval+1);
@@ -424,4 +430,15 @@ test('페이앱 서버 주문, 통지, 계약 메일 실패, 새 브라우저 �
  assert.equal((await recovery(request({orderId:secondOrder,action:'request',email:'statement-only@example.test'}))).status,202);
  assert.equal(mails.length,countBeforeApproval+1);
 
+ const purchase=await (await access(request({orderId:secondOrder},{cookie:ownBrowser}))).json();
+ assert.equal((await (await report(request(null,{token:purchase.token}))).json()).chapters.length,26);
+ const savedRecords=structuredClone(records);
+ records.clear();
+ assert.equal((await access(request({orderId:secondOrder},{cookie:ownBrowser}))).status,403);
+ for(const [key,value] of savedRecords) records.set(key,value);
+ const restored=await (await access(request({orderId:secondOrder},{cookie:ownBrowser}))).json();
+ const restoredBook=await (await report(request(null,{token:restored.token}))).json();
+ assert.equal(restoredBook.chapters.length,26);
+ assert.equal(restoredBook.meta.birthDate,birth.birthDate);
+ assert.equal((await (await access(request({orderId:secondOrder,action:'contract'},{cookie:ownBrowser}))).json()).amount,24900);
 });
