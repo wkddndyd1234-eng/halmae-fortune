@@ -221,3 +221,24 @@ export function dialogueMonth(f,index,chapter){
  return {title:`2027년 ${index+1}월 · ${title}`,intro:[scene],
   sections:lines.map((paragraphs,i)=>section(chapter.groups[i].title,...paragraphs)).concat(section('할매의 한마디',caution))};
 }
+
+
+// Apply the final copy edit only to newly issued manuscripts.
+const finalCopyEdits=[
+ ['자기 얼굴에 불을 댔어.','등불을 제 얼굴 앞으로 들어 올렸어.'],
+ ['숫자를 몰라 얼굴을 가까이 대고 있더군.','숫자가 안 보여 종이에 코가 닿을 듯 들여다보고 있더군.'],
+ ['다른 사람이 같은 결론에 닿아도 거기서 보기 시작한 건 다를 수 있어. 첫날 스스로 정했던 일을 떠올려 보렴. 노력해야 해서 애쓰던 일 말고, 다른 사람이 하자지 않았어도 골랐을 일을 말이야.','처음에 무엇이 네 눈을 붙잡았는지 떠올려 보렴. 남들이 하자고 하지 않아도 네가 먼저 골랐을 일에는 그 까닭이 남아 있지.'],
+ ['상대가 없으면 제일 불편해할 대목부터 물어봐.','네가 해 준 일 중 무엇이 빠졌으면 가장 불편했을지 상대에게 물어봐.'],
+ ['같은 때에 같은 온도로 표현해야만 마음이 깊은 건 아니란다.','한 사람은 말부터 나와도, 다른 사람은 곁에 오래 앉아 있는 걸로 마음을 보이기도 하지.'],
+ ['그해 잔치에 기억된 건 옷이 풀리지 않고 아이를 잘 따라다녔다는 것이었지.','그해 잔치에 아이가 뛰어놀고도 옷 한 곳 풀리지 않았어. 사람들이 기억한 건 소매보다 그 편안함이었지.'],
+ ['여러 달 맡은 뒤 없는 줄 알던 일이라고 말하긴 어렵더라.','여러 달이 지나면 애초에 네 몫인 줄 몰랐다고 말하기가 어려워져.'],
+ ['걸음을 맞추기 전에 어디 가는지 한번 물어보렴.','발걸음이 나란해도 목적지까지 같은지 먼저 물어봐야지.'],
+ ['같은 달이어도 네가 평소 마음을 쓰는 몫이 이번에 들어오는 힘과 닮아 있어. 일을 만나면 낯선 방식부터 찾지 않아도 될 수 있겠구나.','이달에는 평소 일할 때 발휘하는 재주를 써 볼 기회가 보이겠구나. 처음부터 새 방식을 배워야 한다고 생각하지는 마렴.'],
+ ['그달을 버티게 한 것에도 네가 자꾸 다듬을 가치가 있지.','그달에도 돈이 들어오던 길이 있었다면, 그 길을 어떻게 지켜 왔는지 돌아보렴.'],
+];
+const finalizeText=text=>finalCopyEdits.reduce((edited,[before,after])=>edited.replace(before,after),text);
+
+export function finalDialogueCopy(story){
+ return {...story,intro:story.intro.map(finalizeText),
+  sections:story.sections.map(group=>({...group,paragraphs:group.paragraphs.map(finalizeText)}))};
+}

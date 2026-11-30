@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
 import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
-import {DIALOGUE_VERSION,dialogueAnnual,dialogueFree} from '../netlify/functions/dalmyeong-dialogue.mjs';
+import {DIALOGUE_VERSION,FINAL_DIALOGUE_VERSION,dialogueAnnual,dialogueFree} from '../netlify/functions/dalmyeong-dialogue.mjs';
 
 const winter={name:'김가람',birthDate:'1992-01-21',birthTime:'01:30',gender:'male',calendarType:'solar'};
 const book=(input,now)=>buildFortuneReport({...input,manuscriptVersion:DIALOGUE_VERSION},{now});
@@ -27,4 +27,14 @@ test('two charts sharing a day stem produce different readings independent of th
  assert.notDeepEqual(dialogueFree(first,'가람아'),dialogueFree(second,'가람아'));
  assert.notDeepEqual(book(winter).chapters.map(c=>c.story),book(other).chapters.map(c=>c.story));
  assert.deepEqual(book(winter).chapters.map(c=>c.story),book({...winter,name:'박하늘'}).chapters.map(c=>c.story));
+});
+
+
+test('the frozen copy edit uses a separate version and leaves the paid excerpt unchanged',()=>{
+ const previous=book(winter);
+ const current=buildFortuneReport({...winter,manuscriptVersion:FINAL_DIALOGUE_VERSION});
+ assert.match(previous.chapters[0].story.intro[0],/자기 얼굴에 불을 댔어/);
+ assert.match(current.chapters[0].story.intro[0],/등불을 제 얼굴 앞으로 들어 올렸어/);
+ assert.deepEqual(current.meta,previous.meta);
+ assert.equal(current.chapters[13].story.intro[0],dialogueAnnual(fortuneCycles(winter)).excerpt);
 });

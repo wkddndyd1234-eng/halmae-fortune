@@ -82,7 +82,7 @@ test('서버 승인과 현재 상태가 확인된 주문만 보고서를 발급�
   assert.equal(created.status,200);
   const o = await created.json();
   assert.equal(o.amount,24900);
-  assert.equal(orders.get(o.orderId).manuscriptVersion,6);
+  assert.equal(orders.get(o.orderId).manuscriptVersion,7);
   assert.equal(o.successUrl,preview+'/payment-result.html');
   assert.equal(orders.get(o.orderId).name,'손님');
   assert.equal(orders.get(o.orderId).gender,'male');

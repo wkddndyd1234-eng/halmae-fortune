@@ -1,6 +1,7 @@
 import {roleGroup,innerRole,knownOuter,closeTie} from './dalmyeong-tales.mjs';
 
 export const DIALOGUE_VERSION=6;
+export const FINAL_DIALOGUE_VERSION=7;
 export const voice=f=>{
  const inner=innerRole(f),outer=knownOuter(f);
  const natalMoney=f.saju.dateBoundaryUncertain?[]:f.stemTenGods.filter(r=>r==='정재'||r==='편재');
@@ -39,7 +40,7 @@ const greetings=[
 export function dialogueEncounter(f,call){
  const v=voice(f);
  const opening=!f.saju.dateBoundaryUncertain&&v.privateRole===2&&f.stemTenGods.some(r=>r==='식신'||r==='상관')
-  ?'넌 하고 싶은 일이 생기면 마음속에서 이미 반쯤 시작했겠어. 아직 첫 일이 끝나지도 않았는데 두 번째 일에 자리가 나더냐?'
+  ?'넌 하고 싶은 일이 생기면 마음속에서 이미 반쯤 시작했겠어. 첫 일도 다 안 끝났는데 새 일을 어디에 끼워 넣으려고 그러니?'
   :greetings[v.publicRole];
  return {title:'허허, 어서 오너라.',paragraphs:[`${call}, 이리 와 앉으렴. 네 장부를 좀 펼쳐 보자꾸나.`,opening,
   `어디 보자… 태어난 날에는 ${portrait[f.saju.dayStem]}의 기운이 있네. ${f.saju.dateBoundaryUncertain?'태어난 시각에 따라 달라지는 글자는 비워 두고, 확실히 보이는 것부터 이야기해 주마.':'어떤 때에 그 재주가 제일 잘 나오는지 할매가 하나씩 이야기해 주마.'}`]};
@@ -62,7 +63,7 @@ const natureAtWork={
 const job=[
  '판단권이 없는 곳에서는 네가 아무리 빨라도 다른 사람이 멈추라면 끝이야. 작아도 처음부터 끝까지 실험해 볼 몫이 있는 일이냐고 먼저 물어보렴.',
  '머릿속 구상만으로 오래 설명해야 하는 자리보다 한 번 만들고, 보여 주고, 다시 고칠 수 있는 자리에서 솜씨가 드러나기 쉬워.',
- '사고 싶은 사람과 팔고 싶은 사람이 같은 말을 쓰진 않지. 무엇을 바라는지 앞뒤를 듣고 실제 물건이나 일로 이어 주는 곳에서 눈이 밝아져.',
+ '사는 사람은 언제 쓸지부터 생각하고, 파는 사람은 뭘 내줄 수 있을지부터 생각하지. 두 사람 말을 다 듣고 서로 원하는 걸 맞춰 주는 데 네 눈이 밝아.',
  '평소에 순서를 잡아 두거나 문제가 생겼을 때 일을 나누는 쪽에서 힘이 날 수 있어. 네가 열 사람 몫을 한다고 열 사람 몫의 돈을 주더냐? 어디까지 네 몫인지도 골라야지.',
  '새 답이 없으면 옛 답을 썼던 조건을 살피는 데 재주가 있어. 가르치거나 고쳐 주거나 남이 놓친 질문을 찾아야 하는 자리가 재미있을 게야.',
 ];
@@ -89,7 +90,7 @@ const years=[
 ];
 const workShift={
  육합:'일하는 자리에서 손발이 맞는 사람이 보여도 잠깐 도울 일과 오래 같이 할 일을 처음부터 같은 것으로 보지는 마렴.',
- 충:'특히 일하는 자리에서는 새로 해 보고 싶은 것과 계속 지켜야 할 약속의 속도가 어긋날 수 있어. 먼저 어느 쪽에 손이 더 필요한지 살펴보렴.',
+ 충:'특히 일하는 자리에서는 새로 해 보고 싶은 것과 계속 지켜야 할 약속의 속도가 어긋날 수 있어. 새 일에 마음이 가도 지금 네가 빠지면 멈출 일이 있는지 살펴보렴.',
  형:'이미 하던 일에서 전에 미뤄 둔 문제가 다시 눈에 들어올 수 있어. 새 일까지 다 벌이기 전에 묵은 일을 어디까지 바꿀지 정하는 게 좋겠다.',
  해:'잘되고 있다고 서로 말해도 마음이 따라가는 속도는 다를 수 있어. 물어볼 때 나오는 대답부터 들어보렴.',
 };
