@@ -195,7 +195,10 @@ form.addEventListener('submit',event=>{
   }
   return article;
  });
- byId('free-episodes').replaceChildren(...scenes);
+ const storyNote=document.createElement('p');
+ storyNote.className='small';
+ storyNote.textContent='달명이 들려주는 옛이야기는 이 세계관의 창작 일화예요.';
+ byId('free-episodes').replaceChildren(storyNote,...scenes);
  const artwork=byId('day-symbol-art');
  artwork.alt=reading.symbol+'의 상징, '+reading.headline;
  artwork.src='/art/'+reading.imageId+'.webp';
