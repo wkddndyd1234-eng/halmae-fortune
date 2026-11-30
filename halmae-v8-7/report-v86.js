@@ -144,7 +144,6 @@ async function readReport(version){
  byId('calculation-notes').replaceChildren();
  byId('chapter-jump').options.length=1;
  byId('cover-name').textContent=report.meta.name+'님의 인생 장부';
- if(report.meta.fictionalAnecdotes) byId('cover-date').after(element('p','small','달명이 들려주는 옛이야기는 사주를 쉽게 풀기 위해 지어낸 이야기예요.'));
  byId('cover-date').textContent=[report.meta.solarDate+' 양력',report.meta.weekday,report.meta.birthTime==='미상'?'출생 시각 미상':report.meta.birthTime].join(' · ');
  report.chapters.forEach((chapter,index)=>renderChapter(chapter,index,report.chapters.length));
  for(const note of report.meta.calculationNotes??[]) byId('calculation-notes').append(element('li','',note));
