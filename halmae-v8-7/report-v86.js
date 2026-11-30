@@ -144,7 +144,7 @@ async function readReport(version){
  byId('calculation-notes').replaceChildren();
  byId('chapter-jump').options.length=1;
  byId('cover-name').textContent=report.meta.name+'님의 인생 장부';
- byId('cover-date').textContent=report.meta.solarDate+' 양력 · '+report.meta.weekday;
+ byId('cover-date').textContent=[report.meta.solarDate+' 양력',report.meta.weekday,report.meta.birthTime==='미상'?'출생 시각 미상':report.meta.birthTime].join(' · ');
  report.chapters.forEach((chapter,index)=>renderChapter(chapter,index,report.chapters.length));
  for(const note of report.meta.calculationNotes??[]) byId('calculation-notes').append(element('li','',note));
  byId('status').textContent=report.demo?'관리자 테스트 발급 · 실제 결제 없음':report.paymentMode==='live'?'승인 시각부터 365일 웹 열람':'카드 결제 테스트 · 승인 시각부터 365일 웹 열람';

@@ -1,7 +1,7 @@
 import {calculateSaju,normalizeBirth} from './saju.mjs';
 import {renderLedgerPreview} from './ledger-preview-view.js';
 import {readBirthDraft,saveBirthDraft,todayInKorea} from './birth-handoff.js';
-import {recordConversion,recordFunnel,post,checkoutKey,forgetCheckout,clearPurchaseStorage,rememberOrder,checkoutAttempt,forgetCheckoutAttempt,visitCampaign} from '/purchase.js';
+import {recordConversion,recordFunnel,post,checkoutKey,forgetCheckout,rememberOrder,checkoutAttempt,forgetCheckoutAttempt,visitCampaign} from '/purchase.js';
 
 const form = document.querySelector('#form');
 const msg = document.querySelector('#msg');
@@ -10,8 +10,6 @@ const admin = document.querySelector('#admin');
 const adminPanel = document.querySelector('#preview-admin');
 const next = document.querySelector('#next');
 const issue = document.querySelector('#issue');
-const resetBirth = document.querySelector('#reset-birth');
-const clearStorage = document.querySelector('#clear-storage');
 const endpoint = '/.netlify/functions/';
 let adminOrderId;
 let busy = false;
@@ -31,7 +29,7 @@ function syncRequired(){
   const all=requiredFields.every(field=>!field.disabled&&field.checked);
   checkRequired.disabled=birthConfirmed.disabled;
   checkRequired.setAttribute('aria-pressed',String(all));
-  checkRequired.textContent=all?'필수 항목 확인 해제':'필수 항목 모두 확인';
+  checkRequired.textContent=all?'필수 항목 전체 해제':'필수 항목 전체 동의';
 }
 checkRequired.addEventListener('click',()=>{
   const checked=checkRequired.getAttribute('aria-pressed')!=='true';
@@ -42,11 +40,6 @@ checkRequired.addEventListener('click',()=>{
   }
 });
 for(const field of requiredFields) field.addEventListener('change',syncRequired);
-document.querySelector('#open-checkout-sample').addEventListener('click',()=>{
-  const sample=document.querySelector('#checkout-sample');
-  sample.open=true;
-  sample.querySelector('summary').focus({preventScroll:true});
-});
 let confirmedBirth;
 function currentBirth(){
   const {name,birthDate,birthTime,gender}=form.elements;
@@ -105,17 +98,26 @@ function updateCalendar(){
 }
 calendarType.addEventListener('change',updateCalendar);
 leapMonth.addEventListener('change',updatePreview);
-const draft = window.opener ? null : readBirthDraft();
+const draft = readBirthDraft();
 const prefill = document.querySelector('#prefill');
 const birthFields = document.querySelector('#checkout-birth-fields');
 birthFields.addEventListener('invalid',()=>{birthFields.open=true;},true);
-if (draft) {
-  calendarType.value=draft.calendarType;updateCalendar();
-  for (const [key,value] of Object.entries(draft)) if(form.elements[key])form.elements[key].value = value;
-  prefill.hidden = false;
-  birthFields.open = false;
+function applyBirthDraft(){
+  if(!draft) return;
+  calendarType.value=draft.calendarType;
+  updateCalendar();
+  for(const [key,value] of Object.entries(draft)) form.elements[key].value=value;
+  prefill.hidden=false;
+  birthFields.open=false;
+  updateCalendar();
 }
-updateCalendar();
+applyBirthDraft();
+if(!draft) updateCalendar();
+// Safari can restore older native input values after checkout loads. Reapply a
+// fresh handoff once on navigation, without overriding subsequent user edits.
+window.addEventListener('pageshow',event=>{
+  if(!event.persisted && draft) applyBirthDraft();
+});
 
 function updatePreview() {
   const {birthDate,birthTime,gender} = form.elements;
@@ -128,6 +130,7 @@ function updatePreview() {
 }
 form.elements.birthDate.addEventListener('input',updatePreview);
 form.elements.birthTime.addEventListener('input',updatePreview);
+form.elements.birthTime.addEventListener('change',updatePreview);
 form.elements.gender.addEventListener('change',updatePreview);
 for(const name of ['name','birthDate','birthTime','gender','isLeapMonth']){
   form.elements[name].addEventListener('input',()=>{
@@ -139,37 +142,8 @@ for(const name of ['name','birthDate','birthTime','gender','isLeapMonth']){
 calendarType.addEventListener('input',forgetCheckoutAttempt);
 updatePreview();
 
-resetBirth.addEventListener('click',()=>{
-  saveBirthDraft(null);
-  forgetCheckoutAttempt();
-  for (const field of ['name','birthDate','birthTime','gender']) form.elements[field].value = '';
-  prefill.hidden = true;
-  birthFields.open = true;
-  calendarType.value='solar';updateCalendar();
-  form.elements.name.focus();
-  msg.textContent = '출생 입력을 지웠어요.';
-});
-
 recordConversion('checkout_view');
 recordFunnel('checkout_view');
-clearStorage.addEventListener('click',async()=>{
-  clearPurchaseStorage();
-  form.reset();
-  birthFields.open = true;
-  updateCalendar();
-  prefill.hidden = true;
-  form.elements.email.disabled = true;
-  form.elements.email.required = false;
-  document.querySelector('#code').value = '';
-  adminOrderId = undefined;
-  next.hidden = true;
-  try {
-    await post('access',{action:'forget'});
-    msg.textContent = '이 브라우저의 테스트 열람 정보를 지웠습니다.';
-  } catch {
-    msg.textContent = '저장 정보를 지웠습니다. 열람 쿠키는 브라우저의 사이트 데이터 설정에서 삭제해 주세요.';
-  }
-});
 let payapp=false;
 fetch(endpoint+'payment',{cache:'no-store'})
   .then(response => response.ok ? response.json() : {enabled:false})
@@ -191,15 +165,14 @@ fetch(endpoint+'payment',{cache:'no-store'})
       form.elements.termsAccepted.disabled=false;
       form.elements.termsAccepted.required=true;
       for(const [id,url] of Object.entries(legal)) for(const link of document.querySelectorAll('a[href="/'+id+'.html"]')) link.href=url;
-      document.querySelector('#consent-copy').textContent='을 읽었고 보고서 발급을 위한 정보 처리에 동의합니다.';
+      document.querySelector('#consent-copy').textContent='을 읽었고 장부 발급을 위한 정보 처리에 동의합니다.';
       buy.textContent='24,900원 카드 결제하기';
     }
     if(payapp){checkRequired.hidden=false;syncRequired();}
     if(live){
       document.querySelector('#recent-preview').hidden=false;
-      document.querySelector('#recent-preview').textContent='주문 확인 및 보고서 다시 보기';
-      document.querySelector('#recover').textContent='이메일로 보고서 복구';
-      clearStorage.textContent='브라우저의 열람 정보 지우기';
+      document.querySelector('#recent-preview').textContent='주문 확인 및 장부 다시 보기';
+      document.querySelector('#recover').textContent='이메일로 장부 복구';
     }
     if (!live && adminPreview) {
       adminPanel.hidden = false;
@@ -219,8 +192,9 @@ fetch(endpoint+'payment',{cache:'no-store'})
       buy.disabled = false;
       document.querySelector('#test-guide').hidden = live;
       document.querySelector('#recent-preview').hidden = false;
-      clearStorage.hidden = false;
-      document.querySelector('#availability').textContent = live?(payapp?'페이앱 카드 결제':'토스페이먼츠 카드 결제'):'토스 테스트 결제 · 실제 청구 없음';
+      const availability=document.querySelector('#availability');
+      availability.hidden=live;
+      if(!live) availability.textContent='토스 테스트 결제 · 실제 청구 없음';
     }
   }).catch(() => {
     document.querySelector('#availability').textContent = '결제 가능 여부를 확인하지 못했어요. 잠시 후 새로고침해 주세요.';
@@ -265,7 +239,7 @@ form.addEventListener('submit', async event => {
   }
   const customer = event.submitter === buy;
   busy = true;
-  buy.disabled = admin.disabled = clearStorage.disabled = resetBirth.disabled = true;
+  buy.disabled = admin.disabled = true;
   next.hidden = true;
   msg.textContent = live?'주문을 준비하고 있습니다…':'테스트 주문을 준비하고 있습니다…';
   try {
@@ -320,7 +294,6 @@ form.addEventListener('submit', async event => {
     busy = false;
     buy.disabled = buy.hidden;
     admin.disabled = adminPanel.hidden;
-    clearStorage.disabled = resetBirth.disabled = false;
   }
 });
 

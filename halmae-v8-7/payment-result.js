@@ -1,5 +1,5 @@
 import {saveBirthDraft} from './birth-handoff.js';
-import {checkoutKey,callbackKey,post,recordConversion,recordFunnel,reportKey,rememberReport,forgetCheckout,forgetReport,recentOrder,forgetCheckoutAttempt} from '/purchase.js';
+import {checkoutKey,callbackKey,post,recordConversion,recordFunnel,reportKey,clearPurchaseStorage,rememberReport,forgetCheckout,forgetReport,recentOrder,forgetCheckoutAttempt} from '/purchase.js';
 
 const status = document.querySelector('#status');
 const retry = document.querySelector('#retry');
@@ -124,7 +124,7 @@ async function showReport({token,orderId,purchaseExpiresAt,paymentMode,contractA
   const ledger = document.querySelector('#opened-ledger');
   ledger.hidden = link.hidden = false;
   if (fresh) ledger.classList.add('ledger-unseal');
-  status.textContent = live?'결제가 완료됐어요. 지금 보고서를 열 수 있어요.':'테스트 결제가 완료됐어요. 지금 보고서를 열 수 있어요. 실제로 청구된 금액은 없어요.';
+  status.textContent = live?'결제가 완료됐어요. 지금 장부를 열 수 있어요.':'테스트 결제가 완료됐어요. 지금 장부를 열 수 있어요. 실제로 청구된 금액은 없어요.';
   if(contractFailed) status.textContent+=' 계약서면을 불러오지 못했어요. 아래에서 다시 확인하거나 고객센터에 문의해 주세요.';
 }
 
@@ -186,3 +186,17 @@ async function confirm() {
     retry.hidden = false;
   }
 }
+
+document.querySelector('#clear-storage').addEventListener('click',async event=>{
+ const button=event.currentTarget;
+ const feedback=document.querySelector('#clear-status');
+ button.disabled=true;
+ try {
+  await post('access',{action:'forget'});
+  clearPurchaseStorage();
+  location.replace('/payment-result.html');
+ } catch {
+  feedback.textContent='열람 정보를 지우지 못했어요. 잠시 후 다시 시도해 주세요.';
+  button.disabled=false;
+ }
+});

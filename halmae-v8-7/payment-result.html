@@ -15,7 +15,7 @@
   <p id="status" role="status">결제가 완료됐는지 확인하고 있어요…</p>
   <button id="retry" type="button" hidden>결제 다시 확인</button>
   <p id="order-number" hidden></p>
-  <p><a id="recover" href="/recovery.html" hidden>이메일로 테스트 보고서 복구</a></p>
+  <p><a id="recover" href="/recovery.html" hidden>이메일로 테스트 장부 복구</a></p>
   <section id="contract" aria-labelledby="contract-heading" hidden>
     <h2 id="contract-heading">구매 계약내용</h2>
     <p>이 화면에서 내용을 확인하고 파일로 보관할 수 있어요.</p>
@@ -34,6 +34,11 @@
     <button type="submit">새 열람 링크 받기</button>
     <button id="read-contract" type="button">구매 계약내용 다시 보기</button>
   </form>
+  <details><summary>브라우저 열람 관리</summary>
+    <p class="small">이 브라우저의 열람 정보를 지우면 이메일 복구에 동의한 주문만 온라인에서 복구할 수 있어요.</p>
+    <button id="clear-storage" class="secondary-button" type="button">이 브라우저의 열람 정보 지우기</button>
+    <p id="clear-status" role="status"></p>
+  </details>
 </main>
 <script type="module" src="/payment-result.js"></script>
 </body>

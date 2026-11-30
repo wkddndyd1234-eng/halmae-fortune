@@ -226,3 +226,14 @@ footer.footer a{color:#e2c18c}
 
 #free-episodes img.prologue-episode-art { aspect-ratio:16/9; object-fit:contain; }
 .chapter-story-art.chapter-manuscript-art { height:auto; object-fit:contain; }
+
+/* Keep the document canvas dark in Safari and embedded browsers. */
+html, body { background-color:#100e0b; color-scheme:dark; }
+.reading-paper #offer { padding:0; margin:0 0 1rem; }
+.compact-checkout .required-checks { border-top:1px solid #59472f; padding-top:.35rem; }
+.compact-checkout #payapp-fields label,
+.compact-checkout #payapp-fields input { margin-bottom:0; }
+.compact-checkout #payapp-fields .small { margin:.15rem 0 .35rem; }
+.compact-checkout #checkout-withdrawal-notice .notice { margin:.35rem 0; }
+.compact-checkout #checkout-sample { margin:0; }
+.compact-checkout .checkout-order .buy-button { width:100%; }

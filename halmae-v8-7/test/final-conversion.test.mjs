@@ -10,7 +10,9 @@ test('both story entries target the free form and only one result bridge is show
  assert.match(html,/<a class="btn home-reading" href="#form">내 사주 무료로 보기/);
  assert.match(html,/<a class="story-cta" href="#form">/);
  assert.match(html,/id="element-summary-values"/);
- assert.match(html,/id="conversionNext"/);
+ assert.equal((html.match(/id="checkoutLink"/g)??[]).length,1);
+ const sections=['free-episodes','ledger-bridge-heading','offerHeading','reportSample','checkoutLink','chart-heading','share-fortune'];
+ assert.ok(sections.every((id,i)=>i===0||html.indexOf(`id="${id}"`)>html.indexOf(`id="${sections[i-1]}"`)));
  assert.doesNotMatch(html,/id="conversionMid"/);
 });
 

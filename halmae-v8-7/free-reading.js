@@ -203,7 +203,7 @@ form.addEventListener('submit',event=>{
  renderLedgerPreview(byId('reportSample'),saju,13);
  const notices = [];
  if (!input.birthTime) notices.push('태어난 시간을 모르니 시주는 비워 두었어요.');
- if (saju.warnings.some(w=>w.startsWith('절기'))) notices.push('절기 가까이 태어나 연주나 월주가 출생 시각에 따라 달라질 수 있어요.');
+ if (saju.dateBoundaryUncertain) notices.push('태어난 시각을 모르는 날에 절기가 바뀌어, 해와 달의 기둥은 정오 기준 참고값이에요.');
  if (input.birthTime.startsWith('23:')) notices.push('밤 11시대는 하루의 경계를 잡는 방식에 따라 일주와 시주가 달라질 수 있어요.');
  byId('calcNotice').textContent=notices.join(' ');
  byId('calcNotice').hidden=!notices.length;
@@ -257,10 +257,6 @@ fetch('/.netlify/functions/payment',{cache:'no-store'})
   checkoutLink.textContent='현재 주문할 수 없어요';
   byId('offerAvailability').textContent='결제 상태를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.';
  });
-byId('conversionNext').addEventListener('click',()=>{
- recordConversion('ledger_preview_end');
- focusHeading('offerHeading');
-});
 checkoutLink.addEventListener('click',()=>{
  if(!draft || !paymentEnabled) return;
  saveBirthDraft(draft);
@@ -271,6 +267,7 @@ checkoutLink.addEventListener('click',()=>{
 if('IntersectionObserver' in window){
  const sampleObserver=new IntersectionObserver(entries=>{
   if(!entries.some(entry=>entry.isIntersecting)) return;
+  recordConversion('ledger_preview_end');
   recordConversion('report_sample_view');
   sampleObserver.disconnect();
  });

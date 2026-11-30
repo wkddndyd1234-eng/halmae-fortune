@@ -2,9 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
+  <meta name="theme-color" content="#100e0b">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&amp;display=swap">
-  <title>할매의 운명방 · 전체 보고서 주문 준비</title>
+  <title>할매의 운명방 · 운명장부 주문</title>
   <link rel="stylesheet" href="/v85.css">
   <link rel="stylesheet" href="/v88.css">
   <link rel="stylesheet" href="/v90.css">
@@ -19,27 +20,11 @@
   </header>
   <div class="ledger-terms">
     <p class="ledger-price" id="checkout-total">24,900원 <small>단건 결제</small></p>
-    <p>심층 14편 + 2027년 월별 12편 · 승인 후 365일</p>
-    <p class="small">승인 즉시 제공 · 자동결제 없음</p>
+    <p>심층 14편 · 2027년 월별 12편</p>
+    <p class="small">승인 즉시 제공 · 365일 열람 · 자동결제 없음</p>
     <p class="notice" id="availability" role="status">현재 주문을 받을 수 없어요.</p>
 
   </div>
-  <details id="checkout-sample" class="checkout-sample"><summary>미리보기와 26편 구성</summary>
-  <section class="checkout-preview sample-page" id="checkout-preview" aria-labelledby="sample-heading">
-    <h2 id="sample-heading">장부의 한 대목</h2>
-    <p class="small" data-preview-label></p>
-    <blockquote></blockquote>
-  </section>
-  <section aria-labelledby="contents-heading">
-    <h2 id="contents-heading">26편의 구성</h2>
-    <ol class="ledger-toc">
-      <li><span>내가 어떤 사람인지</span><small>6편 · 성향, 강점, 관계</small></li>
-      <li><span>삶의 여섯 주제</span><small>6편 · 재물, 일, 연애, 결혼, 인연, 건강</small></li>
-      <li><span>긴 흐름과 2027년</span><small>14편 · 한 해와 열두 달의 운세</small></li>
-    </ol>
-    <p class="small">열두 달의 총운·재물운·직업운·사업운·애정운과 주의할 점을 담았어요. 출생 시각을 몰라도 26장을 모두 읽을 수 있어요.</p>
-  </section>
-  </details>
   <form id="form" method="post" tabindex="-1">
     <span id="prefill" hidden></span>
     <p id="birth-summary" aria-live="polite">생년월일과 성별을 입력해 주세요.</p>
@@ -49,7 +34,7 @@
     <label>생일 기준<select name="calendarType"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
     <label id="checkout-leap" hidden>음력 월 구분<select name="isLeapMonth"><option value="false">평달</option><option value="true">윤달</option></select></label>
     <label>생년월일 <span class="small birth-help" id="birth-help">양력·음력을 선택하고 음력이라면 윤달 여부를 확인해 주세요.</span><input type="date" name="birthDate" aria-describedby="birth-help" required min="1900-01-01"></label>
-    <label>출생 시간 (한국 시간 · 모르면 비워두세요)<input type="time" name="birthTime"></label>
+    <label>출생 시간 (한국 시간 · 모르면 비워두세요)<input type="time" name="birthTime" autocomplete="off"></label>
     </details>
     <fieldset id="payapp-fields" hidden disabled>
       <legend>결제 연락처</legend>
@@ -59,10 +44,7 @@
       <p class="small">구매 계약서를 보내드려요.</p>
     </fieldset>
     <div class="required-checks">
-    <div id="checkout-withdrawal-notice" hidden>
-      <p class="notice">법정 요건을 충족하면 제공이 시작된 부분은 단순 변심으로 청약철회가 제한될 수 있어요. 미제공 부분이나 내용 불일치·하자에 대한 법정 권리는 보장돼요. <a id="open-checkout-sample" href="#checkout-sample">결제 전 장부 미리보기</a></p>
-    </div>
-    <button id="check-required" class="secondary-button" type="button" aria-pressed="false" hidden>필수 항목 모두 확인</button>
+    <button id="check-required" class="secondary-button" type="button" aria-pressed="false" hidden>필수 항목 전체 동의</button>
     <label class="check"><input type="checkbox" name="birthConfirmed" required disabled aria-describedby="birth-summary"> <span>이 출생 정보로 장부를 발급받을게요.</span></label>
     <label class="check"><input type="checkbox" name="consent" required> <span><a href="/privacy.html">개인정보처리방침</a><span id="consent-copy">을 읽었고 장부 발급을 위한 정보 처리에 동의합니다.</span></span></label>
     <p class="small"><a href="/terms.html">이용약관</a> · <a href="/refund.html">취소·환불 안내</a></p>
@@ -73,14 +55,24 @@
       <label class="check"><input type="checkbox" name="withdrawalAcknowledged" disabled> <span>제공 개시 후 청약철회 제한 안내를 확인했습니다.</span></label>
     </div>
     <label class="check" id="immediate-delivery" hidden><input type="checkbox" name="immediateDelivery" disabled> <span>결제 승인 즉시 장부 26편 제공을 요청합니다.</span></label>
-    </div>
     <fieldset id="recovery-options" hidden>
       <legend>기기 변경 시 다시 보기 · 선택</legend>
       <label class="check"><input type="checkbox" name="recoveryConsent"> <span id="recovery-consent-copy">새 기기에서 다시 볼 수 있도록 복구 이메일을 등록할게요.</span></label>
 
       <label id="recovery-email-label">복구 이메일<input type="email" name="email" maxlength="254" autocomplete="email" disabled></label>
-      <p class="small">새 기기에서는 주문 번호와 이메일로 다시 읽을 수 있어요.</p>
+      <p class="small">동의하면 새 기기에서도 주문번호와 이메일로 복구할 수 있어요. 동의하지 않으면 이 브라우저의 열람 정보가 남아 있어야 다시 볼 수 있어요.</p>
     </fieldset>
+    <div id="checkout-withdrawal-notice" hidden>
+      <p class="notice">법정 요건을 충족하면 제공이 시작된 부분은 단순 변심으로 청약철회가 제한될 수 있어요. 미제공 부분이나 내용 불일치·하자에 대한 법정 권리는 보장돼요.</p>
+    </div>
+  <details id="checkout-sample" class="checkout-sample"><summary id="open-checkout-sample">결제 전 장부 미리보기</summary>
+  <section class="checkout-preview sample-page" id="checkout-preview" aria-labelledby="sample-heading">
+    <h2 id="sample-heading">장부의 한 대목</h2>
+    <p class="small" data-preview-label></p>
+    <blockquote></blockquote>
+  </section>
+  </details>
+    </div>
     <div class="checkout-order">
       <button class="buy-button" type="submit" id="buy" aria-describedby="checkout-total" hidden disabled>24,900원 카드 결제하기</button>
     </div>
@@ -94,10 +86,8 @@
       </div>
     </details>
   </form>
-  <p><a id="recent-preview" href="/payment-result.html" hidden>최근 테스트 보고서</a></p>
-  <p><a id="recover" href="/recovery.html" hidden>이메일로 테스트 보고서 복구</a></p>
-  <p><button class="secondary-button" id="reset-birth" type="button" hidden>출생 입력 다시 쓰기</button>
-    <button class="secondary-button" id="clear-storage" type="button" hidden>브라우저의 테스트 열람 정보 지우기</button></p>
+  <p><a id="recent-preview" href="/payment-result.html" hidden>최근 테스트 장부</a></p>
+  <p><a id="recover" href="/recovery.html" hidden>이메일로 테스트 장부 복구</a></p>
   <p id="msg" role="status"></p>
   <p class="small"><a href="/merchant.html">사업자 정보와 고객 문의</a></p>
 </main>
