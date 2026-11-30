@@ -163,7 +163,7 @@ form.addEventListener('submit',event=>{
  const {call}=readingName(input.name);
  const opening=dialogueEncounter(cycles,call);
  byId('greeting').textContent=opening.paragraphs[0];
- byId('reading-next-focus').textContent=opening.paragraphs[1];
+ byId('reading-next-focus').textContent=opening.paragraphs.slice(1).join(' ');
  byId('element-meaning').textContent=elementReading(chart.elements);
  if(paymentEnabled) checkoutLink.textContent='나의 운명장부 펼쳐보기';
  byId('resultMeta').textContent=`${input.gender==='male'?'남성':'여성'} · ${input.birthDate} ${input.calendarType==='lunar'?(input.isLeapMonth?'음력 윤달':'음력 평달'):'양력'} · ${input.birthTime||'출생 시각 미상'}`;
@@ -195,10 +195,7 @@ form.addEventListener('submit',event=>{
   }
   return article;
  });
- const storyNote=document.createElement('p');
- storyNote.className='small';
- storyNote.textContent='달명이 들려주는 옛이야기는 이 세계관의 창작 일화예요.';
- byId('free-episodes').replaceChildren(storyNote,...scenes);
+ byId('free-episodes').replaceChildren(...scenes);
  const artwork=byId('day-symbol-art');
  artwork.alt=reading.symbol+'의 상징, '+reading.headline;
  artwork.src='/art/'+reading.imageId+'.webp';
