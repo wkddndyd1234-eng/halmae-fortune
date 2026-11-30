@@ -30,7 +30,7 @@ const exposed=f=>f.saju.dateBoundaryUncertain?[]:f.stemTenGods.flatMap((ten,i)=>
 const observed=(f,set)=>exposed(f).filter(({ten})=>set.includes(ten));
 const describe=list=>list.map(({ten,position})=>locationNames[position]+'의 '+ten).join('·');
 const visibleRelations=(f,relations)=>f.saju.dateBoundaryUncertain?relations.filter(r=>r.position==='일'):relations;
-const transitionText=({position,natal,transit,type})=>`들어오는 ${transit}와 ${locationNames[position]}의 ${natal}가 만나는 ‘${type} 관계’는 ${dynamics[type]}이야.`;
+const transitionText=({position,natal,transit,type})=>`들어오는 ${transit}와 ${locationNames[position]}의 ${natal}의 ‘${type} 관계’는 ${dynamics[type]}이야.`;
 const visibilityNote='태어난 날은 확인되지만 태어난 달과 해가 절기 경계에 걸려 있어. 그 두 자리는 빼고 읽을게.';
 
 function nativeBalance(f,outer){
@@ -47,7 +47,7 @@ function livelihood(f,inner){
  const skill=observed(f,['식신','상관']);
  const visible=money.length?`${describe(money)}에서 ${[...new Set(money.map(({ten})=>role(ten)))].join('와 ')}을 읽어.`:
   f.saju.dateBoundaryUncertain?'출생 달과 해의 재물 표시는 참고값이라 풀이에서 뺐어.':'확인한 겉글자에 정재·편재가 드러나지 않아. 그걸 수입 부족으로 읽지는 않아.';
- const hidden=dayMoney.length?`태어난 날의 안쪽에도 ${dayMoney.join('·')}가 보여. 밖으로 보이는 거래 방식과 속으로 무엇을 안정적이라고 여기는지는 따로 살필 대목이야.`:
+ const hidden=dayMoney.length?`태어난 날의 안쪽에서도 ${dayMoney.join('·')} 관계를 확인했어. 밖으로 보이는 거래 방식과 속으로 무엇을 안정적이라고 여기는지는 따로 살필 대목이야.`:
   `돈으로 바꿀 수 있는 성향은 태어난 날에서 보이는 ${role(inner)}과 함께 읽어 볼 만해.`;
  return visible+' '+hidden+' '+(skill.length?`${describe(skill)}도 보여. 그 재주가 실제 결과물로 연결되는지까지 보는 게 재물 풀이란다.`:'명식은 일의 방식과 자원에 접근하는 태도를 읽는 것이지, 수입 액수를 말해 주지는 않아.');
 }
@@ -58,7 +58,7 @@ function currentDecade(f){
  if(!first)return ['계산한 대운 중 2027년 입춘부터 이듬해 입춘 사이와 겹치는 구간은 없어. 그해 세운과 달마다 들어오는 기운은 따로 읽을 수 있단다.'];
  const previous=f.luck.decades.find(d=>d.order===first.order-1);
  return [
-  `2027년과 겹치는 ${first.pillar} 대운에는 ${first.tenGod}가 들어. 그 긴 흐름에서 살필 주제는 ‘${role(first.tenGod)}’이야. 계산상 약 ${first.startAge}세부터 이어지는 구간이야.`,
+  `2027년과 겹치는 ${first.pillar} 대운에서는 먼저 ‘${first.tenGod}’의 뜻을 살펴보렴. 그 긴 흐름에서 살필 주제는 ‘${role(first.tenGod)}’이야. 계산상 약 ${first.startAge}세부터 이어지는 구간이야.`,
   ...(next?[`계산상 ${date(next.start)} 전후에는 ${next.pillar} 대운의 ${next.tenGod}로 넘어가. 먼저 읽은 주제에 ‘${role(next.tenGod)}’이 새로 중심에 오는 차이를 살펴보렴.`]:
    [`이 대운은 근사 계산으로 ${date(first.end)} 전후까지야. ${previous?`앞 구간의 ${previous.tenGod}는 ‘${role(previous.tenGod)}’을 앞세웠고, 지금은 어떤 방식으로 힘을 쓰는지를 바꾸어 읽을 수 있어.`:'대운을 막 지나기 시작하는 구간이라 앞의 대운과 비교하지 않았단다.'}`]),
   '대운은 절기까지의 간격을 환산한 근사값이야. 날짜를 들어 사건이 일어난다고 단정하지 않아.',
@@ -69,7 +69,7 @@ function annualLayers(f){
  const {annual:a,saju}=f;
  const yearLinks=visibleRelations(f,a.relations);
  const annual=group('정미년과 네 명식이 만나는 자리',
-  `입춘(${date(a.start)})부터 보는 2027년 정미년의 윗글자 丁은 ${stemNames[saju.dayStem]}인 네게 ${a.tenGod}야. 그래서 올해 바라볼 주제는 ‘${role(a.tenGod)}’이란다.`,
+  `입춘(${date(a.start)})부터 보는 2027년 정미년의 윗글자 丁을 ${stemNames[saju.dayStem]}인 너와 견주어 ‘${a.tenGod}’의 뜻으로 읽어. 그래서 올해 바라볼 주제는 ‘${role(a.tenGod)}’이란다.`,
   ...(yearLinks.length?[yearLinks.map(transitionText).join(' ')]:
    ['확인한 원국 자리와 이 해의 아랫글자 사이에 합·충·형·해가 겹치는 곳은 없었어. 해가 던지는 주제를 읽되, 큰 변화가 반드시 생긴다고 보지는 않아.']),
   ...a.decades.map(d=>`${d.tenGod} 대운(${role(d.tenGod)})에 그해 주제가 들어와. ${d.tenGod===a.tenGod?'대운과 세운의 같은 주제를 함께 읽어. 강해진다고 무조건 길하다는 뜻은 아니야.':d.relations.length?`대운과 세운의 아랫글자에는 ${d.relations.join('·')}도 보여. ${d.relations.map(t=>dynamics[t]).join(', ')}으로 함께 봐.`:'대운은 긴 배경, 세운은 입춘부터 들어오는 한 해의 주제로 나눠 봐야 해.'}`));
@@ -104,11 +104,11 @@ function natalLayer(f,index){
   [outerTen?`태어난 달 ${outer}에서는 ${outerTen}의 ‘${role(outerTen)}’이 먼저 눈에 띄어. 가까워진 뒤에는 ${inner}의 ‘${role(inner)}’도 쓰이는구나.`:visibilityNote,
    `두 자리의 뜻이 다르다고 성격이 둘이라는 말은 아니야. 책임을 맡았을 때와 네가 편한 사람 앞에서 먼저 챙기는 것이 어떻게 다른지 비교해 보는 자리란다.`],
   [visible,...(outerTen?[`태어난 달 ${outer}는 ${f.season.season}${f.season.transition?'에서 다음 계절로 넘어가는 길목':'에 놓여 있어'}. 각 기운은 어디에 놓였는지도 중요해. 예를 들어 가장 많이 보이는 글자라도 태어난 날의 기운과 같다고 해서 성격을 한 가지로 고를 수는 없단다.`]:[])],
-  [`재능을 써 볼 자리는 ${outward}를 생각해 보렴. ${outerTen?`태어난 달의 ${outerTen}를 밖에서 자주 맡게 되는 역할로 읽었어.`:`확인한 태어난 날 안쪽의 ${inner}에서 꺼낸 해석이야.`} 같은 업종에서도 누구에게 결정권이 있는지에 따라 재주가 쓰이기 쉬운 정도는 달라져.`],
+  [`재능을 써 볼 자리는 ${outward}를 생각해 보렴. ${outerTen?`태어난 달의 십성 ${outerTen}의 뜻을 밖에서 자주 맡게 되는 역할로 읽었어.`:`확인한 태어난 날 안쪽의 ${inner}에서 꺼낸 해석이야.`} 같은 업종에서도 누구에게 결정권이 있는지에 따라 재주가 쓰이기 쉬운 정도는 달라져.`],
   [`겉으로 차분해 보여도, 가까운 이에게는 ${inner}의 ‘${role(inner)}’이 중요할 수 있어. 애써 상대 기대를 맞추다가 스스로 편한 방식을 뒤늦게 말하는 상황이 있는지 보는 대목이지.`],
   [close.length?`태어난 날의 아랫글자 ${s.dayBranch}와 ${close.map(r=>`${r.a==='일'?locationNames[r.b]:locationNames[r.a]}의 ${r.type}`).join('·')}을 함께 읽었어. ${[...new Set(close.map(r=>dynamics[r.type]))].join(', ')}이 관계에서 장면마다 다르게 나타날 수 있단다.`:'확인한 날 자리와 다른 글자 사이에 직접 맞물리는 관계가 확인되지 않았어. 관계가 반드시 평탄하거나 갈등이 없다는 판단은 여기서 할 수 없단다.'],
   [livelihood(f,inner)],
-  [`직장과 사업 모두 ${outward}를 비교해 보렴. ${outerTen?`네 달의 ${outerTen}에서 본 강점은 ‘${role(outerTen)}’이야.`:`날 자리의 ${inner}에서 ‘${role(inner)}’을 읽은 것이 출발점이야.`} 직장이라면 그 재주를 맡아 쓸 권한, 사업이라면 그 재주에 손님이 값을 내는 지점을 살펴야 해.`],
+  [`직장과 사업을 비교할 때는 ‘${outward}’부터 떠올려 보렴. ${outerTen?`네 달의 ${outerTen}에서 본 강점은 ‘${role(outerTen)}’이야.`:`날 자리의 ${inner}에서 ‘${role(inner)}’을 읽은 것이 출발점이야.`} 직장이라면 그 재주를 맡아 쓸 권한, 사업이라면 그 재주에 손님이 값을 내는 지점을 살펴야 해.`],
   [`${day}의 안쪽 ${inner}에서 ${roles[inner][2]}을 편하게 여길 단서가 보여. 만남이나 결혼 시기를 정하는 자리가 아니라, 너와 상대가 가까워질 때 무엇을 편안해하는지 돌아보는 풀이란다.`],
   [close.length?`가까운 생활을 보는 날의 자리에 ${[...new Set(close.map(r=>r.type))].join('·')}이 보여. ${dynamics[close[0].type]}이므로 마음이 잘 맞느냐보다 실제 생활을 어떻게 나누는지가 차이를 만들 수 있어.`:`날 안쪽의 ${inner}에서 드러나는 ‘${role(inner)}’이 집 안에서는 어느 쪽에게 쏠리는지 보렴. 확인된 명식으로 혼인 시점이나 상대의 행동을 정할 수는 없어.`],
   [`일을 거들어 줄 사람을 볼 때는 ${outerTen?'태어난 달의 '+outerTen:'확인된 날 안쪽의 '+inner}에서 ‘${role(outerTen??inner)}’을 먼저 읽어. ${roles[outerTen??inner][1]}이 필요할 때, 네 일을 대신 가져가기보다 그 환경을 마련해 주는 사람이 실제로 도움이 되는 쪽이야.`],
