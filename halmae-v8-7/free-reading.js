@@ -1,4 +1,4 @@
-import {taleEncounter,freeTales} from './dalmyeong-tales.mjs';
+import {dialogueEncounter,dialogueFree} from './dalmyeong-dialogue.mjs';
 import {elementReading} from './dalmyeong-reading.mjs';
 import {lunarMonthLength} from './lunar-conversion.mjs';
 import {renderLedgerPreview} from './ledger-preview-view.js';
@@ -161,14 +161,14 @@ form.addEventListener('submit',event=>{
  const cycles=cyclesForSaju(saju);
  const reading=readPersonalReading(cycles,chart);
  const {call}=readingName(input.name);
- const opening=taleEncounter(cycles,call);
+ const opening=dialogueEncounter(cycles,call);
  byId('greeting').textContent=opening.paragraphs[0];
  byId('reading-next-focus').textContent=opening.paragraphs[1];
  byId('element-meaning').textContent=elementReading(chart.elements);
  if(paymentEnabled) checkoutLink.textContent='나의 운명장부 펼쳐보기';
  byId('resultMeta').textContent=`${input.gender==='male'?'남성':'여성'} · ${input.birthDate} ${input.calendarType==='lunar'?(input.isLeapMonth?'음력 윤달':'음력 평달'):'양력'} · ${input.birthTime||'출생 시각 미상'}`;
  byId('resultHeading').textContent=opening.title;
- const episodes=freeTales(cycles);
+ const episodes=dialogueFree(cycles,call);
  const scenes=episodes.map(({title,art,paragraphs},index)=>{
   const article=document.createElement('article');
   article.className='episode-card';
