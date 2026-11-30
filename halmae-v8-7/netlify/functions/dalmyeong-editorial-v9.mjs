@@ -48,7 +48,7 @@ const readings={
   '한 번 얻은 몫을 반복해서 손에 남기는 법을 익히는 때',
  ],
  편재:[
-  '눈앞의 물건부터 보지 않고 그걸 필요로 할 사람을 찾아. 남이 아직 손 못 댄 자리가 재미있겠구나. 새 일마다 장날처럼 반가워하면 네 장 바구니가 먼저 터지지.',
+  '눈앞의 물건부터 보지 않고 그걸 필요로 할 사람을 찾아. 남이 아직 손 못 댄 자리가 재미있겠구나. 새 일마다 장날처럼 반가워하면 네 장바구니가 먼저 터지지.',
   '가까이 있어도 숨통이 트여야 마음이 놓여. 같이 처음 가는 곳이 있는 사이를 좋아하지만, 늘 새 일을 좇으면 상대는 네가 자리를 비우는 쪽만 보게 될 수 있어.',
   '새로운 수요나 거래처를 발견할 때 감이 살아. 영업·제휴·유통처럼 사람의 요구를 듣고 서로 가진 물건이나 능력을 이어 주는 쪽을 살펴보렴.',
   '새 얼굴이 있는 자리에서 거래의 물꼬를 트는 눈이 있어. 한 번 크게 들어오는 돈이 재밌어도 다시 찾을 이유가 없는 거래면 판이 커진 만큼 네가 바빠지는 데서 끝날 수 있지.',
@@ -167,7 +167,7 @@ const newTask={
  식신:'손에 익힌 것을 한 번에 크게 벌이기보다 써 본 사람이 다시 찾을 만하게 만드는 쪽에 힘이 실려',
  상관:'지금까지 문제없이 넘어간 곳이라도 불편을 짚어 고칠 일이 또렷해져',
  정재:'새로운 물건이나 거래보다 계속 돌볼 수 있는 것의 값어치가 더 분명해져',
- 편재:'하던 방식에서보다 밖에서 처음 듣는 요구에 재미가 붙기 쉬워',
+ 편재:'늘 하던 방식으로 밀고 가기보다 새로 만난 사람이 무엇을 바라는지 궁금해질 수 있어',
  정관:'얼마나 많이 맡았는지보다 어느 일에 네 이름을 걸 수 있는지가 또렷해져',
  편관:'모두 잘하려는 마음보다 무엇부터 풀어야 할지 고르는 눈이 더 필요해져',
  정인:'누가 먼저 움직였느냐보다 먼저 배운 것을 어디 써먹을 수 있느냐가 중요해져',
@@ -241,16 +241,16 @@ function annualReading(f){
  const first=year.decades[0],last=year.decades.at(-1);
  const tie=qualified(f,year.relations).find(r=>r.position==='일')??qualified(f,year.relations).find(r=>r.position==='월');
  const selected=f.monthly.slice(1).find(m=>m.tenGod===year.tenGod);
- const nearby=f.monthly.find(m=>m!==selected&&qualified(f,m.relations).some(r=>r.position==='일'&&['충','형','해'].includes(r.type)));
+ const nearby=f.monthly.slice(1).find(m=>m!==selected&&qualified(f,m.relations).some(r=>r.position==='일'&&['충','형','해'].includes(r.type)));
  const openings=[
   `입춘 뒤에는 ${themes[year.tenGod]} 일이 한 해의 줄기가 돼. 네가 힘을 쓰는 방향을 잡는 얘기부터 해 보자꾸나.`,
   yearMoney[year.tenGod],
   ...(tie?[relationVoice[tie.position][tie.type]]:[]),
   ...(first?[first.tenGod===year.tenGod
    ?'오래 이어지는 흐름도 올해와 같은 일을 눈여겨보게 해. 갑자기 찾아온 관심처럼 보이더라도 네가 전부터 힘을 들였던 일에서 먼저 실마리를 찾아 보렴.'
-   :`올해 큰 배경에는 ${role(first.tenGod,6)}도 겹쳐. 올해의 주제와는 결이 다르니, 오래 하려던 일과 이번에 눈에 띈 일을 한 덩어리로 보지 마렴.`]:[]),
+   :`해가 바뀌어도 오래 이어 온 흐름은 남아 있어. 그 흐름은 ${role(first.tenGod,6)}야. 새로 반가운 일과 오래 힘을 들인 일은 서로 다른 까닭으로 마음이 간단다.`]:[]),
   ...(first&&last!==first?[`한 해 안에서 긴 흐름도 넘어가. 새 구간은 ${role(last.tenGod,6)}이니, 같은 일을 맡아도 해의 앞뒤에 네가 재미를 느끼는 대목이 바뀔 수 있단다.`]:[]),
-  ...(selected?[`이 주제가 어떻게 살아나는지 보려면 ${selected.month}월을 펼쳐 보렴. 1월은 앞 해 끝에 걸쳐 있으니 입춘 뒤 이야기와 따로 읽어야 한단다.`]:[]),
+  ...(selected?[`이 주제가 어떻게 살아나는지 보려면 ${selected.month}월을 펼쳐 보렴. 1월은 지난해 끝에 걸쳐 있으니 입춘 뒤 이야기와 따로 읽어야 한단다.`]:[]),
   ...(nearby?[`가까운 이와 보조를 맞출 이야기는 ${nearby.month}월에 따로 담아 두었어. ${monthlyFocus[nearby.month-1]} 마음이 가는 방향과 실제로 내어줄 수 있는 시간은 따로 살펴볼 만하단다.`]:[]),
  ];
  return openings;
@@ -268,7 +268,7 @@ function natalReadings(f,index,asOf){
  const timelineReading=index===12?timeline(f,asOf):null;
  const lines=[
   [role(inner,0),...(s.dateBoundaryUncertain?[]:[environment[f.season.chiefElement]])],
-  [outside[outer],outer===inner?'밖에서 익숙하게 쓰는 방식이 집에 돌아와도 쉽게 꺼지지 않아. 밖에서 잘하던 몫을 편한 사람 앞에서도 다 맡을 이유는 없단다.':`그래도 밖에서 보이던 모습이 네 전부는 아니야. ${quiet[inner]}`],
+  [outside[outer],outer===inner?'밖에서 익숙하게 쓰는 방식이 집에 돌아와도 쉽게 꺼지지 않아. 밖에서 잘하던 몫을 편한 사람 앞에서도 다 맡을 이유는 없단다.':`집에 오면 얘기가 달라져. ${quiet[inner]}`],
   s.dateBoundaryUncertain?['태어난 해와 달이 달라질 수 있어. 여러 기운의 개수로 성격을 고르기보다 확인되는 태어난 날의 뜻부터 읽어 보자.']:
    [tied.length>1?`눈에 보이는 글자에는 ${tied.join('·')} 기운이 나란히 많아. 한 가지가 네 사주를 다 끌고 간다고 보기 어려운 모양이지.`:`눈에 보이는 글자에서 ${elements[lead]} 기운이 가장 자주 보여. 많이 보인다고 어느 자리에서나 힘이 세다는 뜻은 아니란다.`,
     s.dayElement===f.season.chiefElement?'태어난 날과 계절의 기운이 같은 쪽이야. 네게 자연스러운 방식이 주변과 잘 맞으면 솜씨를 바로 드러내기 쉽지만, 다른 리듬을 가진 사람과는 서로 움직이는 때를 맞춰야 해.':
