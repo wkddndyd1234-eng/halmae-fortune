@@ -54,7 +54,8 @@ function livelihood(f,inner){
 
 function currentDecade(f){
  const [first,next]=f.annual.decades;
- if(f.saju.dateBoundaryUncertain||!first)return ['출생시각이나 절기 정보가 충분하지 않아 대운의 시작 나이와 전환 시점을 읽지 않을게. 확인되는 2027년 세운과 각 달의 관계를 따로 보렴.'];
+ if(f.saju.dateBoundaryUncertain||!f.luck.decades.length)return ['출생시각이나 절기 정보가 충분하지 않아 대운의 시작 나이와 전환 시점을 읽지 않을게. 확인되는 2027년 세운과 각 달의 관계를 따로 보렴.'];
+ if(!first)return ['계산한 대운 중 2027년 입춘부터 이듬해 입춘 사이와 겹치는 구간은 없어. 그해 세운과 달마다 들어오는 기운은 따로 읽을 수 있단다.'];
  const previous=f.luck.decades.find(d=>d.order===first.order-1);
  return [
   `2027년과 겹치는 ${first.pillar} 대운에는 ${first.tenGod}가 들어. 그 긴 흐름에서 살필 주제는 ‘${role(first.tenGod)}’이야. 계산상 약 ${first.startAge}세부터 이어지는 구간이야.`,
