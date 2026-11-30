@@ -1,4 +1,4 @@
-import {MANUSCRIPT_VERSION} from './dalmyeong-reading.mjs';
+import {TALE_VERSION} from './dalmyeong-tales.mjs';
 import {preparePayappCheckout} from '../lib/payapp-flow.mjs';
 import crypto from 'node:crypto';
 import {financeStore,orders,json,parse,sign,error} from './shared.mjs';
@@ -61,7 +61,7 @@ export default async req => {
     ...(credential?{browserHash:fingerprint('browser',credential,config)}:{})};
   const store=orders(config);
   let reused=false;
-  let order={...fields,manuscriptVersion:MANUSCRIPT_VERSION,status:'pending',createdAt,...(config?{contractTerms:contractTerms(config)}:{})};
+  let order={...fields,manuscriptVersion:TALE_VERSION,status:'pending',createdAt,...(config?{contractTerms:contractTerms(config)}:{})};
   if(live){
     if(!await savePolicy(financeStore(),config.policy)){
       return json({error:'구매 정책을 확인하는 중이에요. 잠시 후 다시 시도해 주세요.'},503);

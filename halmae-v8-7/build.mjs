@@ -1,4 +1,4 @@
-import {access,copyFile,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {copyFile,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
 
 const output = new URL('./dist/',import.meta.url);
 const publicFiles = [
@@ -13,7 +13,7 @@ await mkdir(output);
 await Promise.all(publicFiles.map(file=>copyFile(new URL(file,import.meta.url),new URL(file,output))));
 
 // Serve the same calculation inputs and implementation used at checkout.
-await Promise.all(['saju.mjs','calendar-data.mjs','lunar-conversion.mjs','fortune-cycles.mjs','reading-name.mjs','dalmyeong-reading.mjs'].map(file=>
+await Promise.all(['saju.mjs','calendar-data.mjs','lunar-conversion.mjs','fortune-cycles.mjs','reading-name.mjs','dalmyeong-reading.mjs','dalmyeong-tales.mjs'].map(file=>
   copyFile(new URL('./netlify/functions/'+file,import.meta.url),new URL(file,output))));
 
 const artNames = [...Array.from({length:6},(_,i)=>'dalmyeong-'+(i+1)),'gap','eul','byeong','jeong','mu','gi','gyeong','sin','im','gye','story-money','story-work','story-love',...Array.from({length:10},(_,index)=>'episode-'+(index+1))];
@@ -46,14 +46,4 @@ if(supportPhone){
   const html=await readFile(path,'utf8');
   await writeFile(path,html.replace('<!-- support-phone -->',phoneLink));
  }));
-}
-
-// Include the final prologue when the approved local master is present.
-const prologue=new URL('./art/dalmyeong-prologue.mp4',import.meta.url);
-if(await access(prologue).then(()=>true,error=>{if(error.code==='ENOENT') return false;throw error;})){
- await copyFile(prologue,new URL('art/dalmyeong-prologue.mp4',output));
- const index=new URL('index.html',output);
- const html=await readFile(index,'utf8');
- await writeFile(index,html.replace('<!-- dalmyeong-prologue-video -->',
- '<video id="dalmyeong-prologue" controls playsinline preload="none" poster="/art/dalmyeong-6.webp" aria-label="달명 프롤로그" src="/art/dalmyeong-prologue.mp4"></video><a id="prologue-end-cta" class="btn" href="#form" hidden>내 사주 무료로 보기</a>'));
 }
