@@ -5,7 +5,7 @@ export function monthlyStory(f,index,chapter,revised=false){
  return {
   title:chapter.displayTitle,
   intro:[story.opening,story.prelude],
-  sections:[story.outlook,story.money,story.work,story.business,story.connection,revised?revisedMonthlyClosing(f,index):story.closing]
+  sections:[story.outlook,story.money,story.work,story.business,story.connection,revised?revisedMonthlyClosing(index):story.closing]
    .map((paragraph,i)=>({title:chapter.groups[i].title,paragraphs:[paragraph]})),
  };
 }
