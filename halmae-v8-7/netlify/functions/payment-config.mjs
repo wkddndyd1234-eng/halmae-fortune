@@ -21,6 +21,16 @@ function legalUrl(value){
   } catch { return null; }
 }
 
+export function payappFeedbackUrl(origin, override) {
+  if (override === undefined) return new URL('/.netlify/functions/payapp-feedback',origin).href;
+  if (typeof override !== 'string' || !/^https:\/\//.test(override) || /[\s?#\\]/.test(override)) return null;
+  try {
+    const url=new URL(override);
+    if (url.protocol!=='https:' || url.username || url.password || url.port || url.pathname==='/') return null;
+    return url.href;
+  } catch { return null; }
+}
+
 export function merchantReady(env=process.env){
   const phone=env.LIVE_SUPPORT_PHONE??'';
   const mailOrder=env.LIVE_MAIL_ORDER_NUMBER??'';
@@ -47,6 +57,7 @@ export function paymentConfig(req, selection=process.env.PAYMENT_PROVIDER) {
       ? payapp && Boolean(PAYMENT_LIVE_SITE_ID && PAYMENT_LIVE_ORIGIN && pilotSite && pilotOrigin) &&
         SITE_ID===pilotSite && origin===pilotOrigin && pilotSite!==PAYMENT_LIVE_SITE_ID && pilotOrigin!==PAYMENT_LIVE_ORIGIN
       : PAYMENT_RUNTIME_TIER==='production' && SITE_ID===PAYMENT_LIVE_SITE_ID && origin===PAYMENT_LIVE_ORIGIN;
+    const feedbackUrl=payapp?payappFeedbackUrl(origin,pilot?process.env.PAYAPP_PILOT_FEEDBACK_URL:undefined):null;
     const salesRequested=pilot
       ? PAYMENT_LIVE_SALES_ENABLED==='false' && process.env.PAYAPP_PILOT_SALES_ENABLED==='true'
       : PAYMENT_LIVE_SALES_ENABLED==='true';
@@ -65,7 +76,7 @@ export function paymentConfig(req, selection=process.env.PAYMENT_PROVIDER) {
       mailOrderNumber:process.env.LIVE_MAIL_ORDER_NUMBER,privacyOfficer:process.env.LIVE_PRIVACY_OFFICER,...(payapp?{mailOrderAuthority:process.env.LIVE_MAIL_ORDER_AUTHORITY}:{})}:null;
     const salesEnabled=Boolean(merchant && policy) && process.env.LIVE_POLICY_APPROVED==='true' && salesRequested &&
       (payapp
-        ? process.env.PAYAPP_OPERATION_APPROVED==='true' && Boolean(process.env.LIVE_RECOVERY_RESEND_API_KEY) &&
+        ? Boolean(feedbackUrl) && process.env.PAYAPP_OPERATION_APPROVED==='true' && Boolean(process.env.LIVE_RECOVERY_RESEND_API_KEY) &&
           /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.LIVE_RECOVERY_FROM_EMAIL??'') &&
           /^[a-f0-9]{64}$/i.test(process.env.PAYAPP_CONTRACT_EMAIL_KEY??'') &&
           Boolean(process.env.LIVE_MAIL_ORDER_AUTHORITY?.trim())
@@ -74,7 +85,7 @@ export function paymentConfig(req, selection=process.env.PAYMENT_PROVIDER) {
           : (PAYMENT_LIVE_WEBHOOK_KEY?.length??0)>=32) && (PAYMENT_LIVE_OPERATOR_TOKEN?.length??0)>=32 &&
       PAYMENT_LIVE_WEBHOOK_KEY!==PAYMENT_LIVE_OPERATOR_TOKEN;
     return {origin,mode:'live',salesEnabled,...(pilot?{pilot:true}:{}),legal,policyVersion,policy,merchant,
-      ...(payapp?{provider:'payapp',payapp:{origin,...credentials}}:{}),
+      ...(payapp?{provider:'payapp',payapp:{origin,feedbackUrl,...credentials}}:{}),
       clientKey:TOSS_LIVE_CLIENT_KEY,secretKey:TOSS_LIVE_SECRET_KEY,tokenSecret:LIVE_REPORT_TOKEN_SECRET,identitySecret:process.env.LIVE_IDENTITY_SECRET||LIVE_REPORT_TOKEN_SECRET,merchantId:TOSS_LIVE_MERCHANT_ID};
   }
   if (PAYMENT_MODE !== 'test' || !isPreview(req) ||

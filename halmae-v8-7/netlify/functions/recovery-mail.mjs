@@ -13,21 +13,21 @@ export function recoveryEmail(value) {
   return email.slice(0,at+1)+email.slice(at+1).toLowerCase();
 }
 
-export function mailConfig(config) {
-  const {RECOVERY_RESEND_API_KEY,RECOVERY_FROM_EMAIL} = process.env;
+export function mailConfig(config,env=process.env) {
+  const {RECOVERY_RESEND_API_KEY,RECOVERY_FROM_EMAIL} = env;
   const live=config?.mode==='live';
-  const from = recoveryEmail(live?process.env.LIVE_RECOVERY_FROM_EMAIL:RECOVERY_FROM_EMAIL);
-  const key=live?process.env.LIVE_RECOVERY_RESEND_API_KEY:RECOVERY_RESEND_API_KEY;
+  const from = recoveryEmail(live?env.LIVE_RECOVERY_FROM_EMAIL:RECOVERY_FROM_EMAIL);
+  const key=live?env.LIVE_RECOVERY_RESEND_API_KEY:RECOVERY_RESEND_API_KEY;
   if (!config || !key || !from) return null;
   return {origin:config.origin,from,key,mode:config.mode,tokenSecret:config.tokenSecret};
 }
 
-export async function sendRecovery(config,order,email,rateKey,now=Date.now()) {
+export async function sendRecovery(config,order,email,rateKey,now=Date.now(),transport=fetch) {
   const expires = Math.min(order.purchaseExpiresAt,now+lifetime);
   if (expires<=now) return;
   const token = sign({orderId:order.orderId,scope:recoveryScope(config),exp:expires,nonce:config.mode==='live'?createHmac('sha256',config.tokenSecret).update(rateKey).digest('hex'):randomBytes(16).toString('hex')},config.tokenSecret);
   const url = config.origin+'/recovery.html#'+token;
-  const response = await fetch('https://api.resend.com/emails',{
+  const response = await transport('https://api.resend.com/emails',{
     method:'POST',
     headers:{
       'Authorization':'Bearer '+config.key,

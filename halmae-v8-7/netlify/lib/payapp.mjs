@@ -1,5 +1,5 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
-import {validOrderAmount,ORDER_NAME,PRICE} from '../functions/payment-config.mjs';
+import {validOrderAmount,ORDER_NAME,PRICE,payappFeedbackUrl} from '../functions/payment-config.mjs';
 
 const endpoint='https://api.payapp.kr/oapi/v2';
 const numericId=/^[1-9]\d{0,19}$/;
@@ -30,13 +30,14 @@ async function call(config,fields,transport){
 
 export async function requestPayapp(config,order,phone,transport){
  if(!validOrderAmount(order.amount) || !/^010\d{8}$/.test(phone)) throw Error('Invalid PayApp order');
- const callback=new URL('/.netlify/functions/payapp-feedback',config.origin);
+ const callback=payappFeedbackUrl(config.origin,config.feedbackUrl);
+ if(!callback) throw Error('Invalid PayApp notification URL');
  const returnUrl=new URL('/payment-result.html',config.origin);
  returnUrl.searchParams.set('payapp','1');
  returnUrl.searchParams.set('orderId',order.orderId);
  const result=await call(config,{
   cmd:'payrequest',goodname:order.amount===PRICE?ORDER_NAME:'할매의 깊은 장부',price:String(order.amount),recvphone:phone,
-  smsuse:'n',feedbackurl:callback.href,returnurl:returnUrl.href,
+  smsuse:'n',feedbackurl:callback,returnurl:returnUrl.href,
   var1:order.orderId,var2:order.reference,checkretry:'y',openpaytype:'card',
  },transport);
  const transactionId=result.get('mul_no');
