@@ -1,6 +1,6 @@
 import {fingerprint,paidStatus,eligibleOrder,orderPattern,recordApproval} from './entitlement.mjs';
 import {matchesCredential,matchesLivePayment,saveLiveSnapshot,liveRevoked} from './live-ledger.mjs';
-import {paymentConfig} from './payment-config.mjs';
+import {paymentConfig} from '../lib/payment-config.mjs';
 import {adminStore,json,orders} from './shared.mjs';
 import {allowedOperatorIp,boundedJson} from '../lib/ops-access.mjs';
 import {rateAllowed} from '../lib/admin-auth.mjs';

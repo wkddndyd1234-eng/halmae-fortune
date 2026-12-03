@@ -1,4 +1,4 @@
-import {paymentConfig} from './payment-config.mjs';
+import {paymentConfig} from '../lib/payment-config.mjs';
 import {financeStore,orders} from './shared.mjs';
 import {acceptPayappFeedback} from '../lib/payapp.mjs';
 import {verifiedPurchase} from './entitlement.mjs';

@@ -1,5 +1,5 @@
 import {error,json,orders,parse,verifyProvider} from './shared.mjs';
-import {paymentConfig,recoveryScope} from './payment-config.mjs';
+import {paymentConfig,recoveryScope} from '../lib/payment-config.mjs';
 import {eligibleOrder,fingerprint,orderPattern,reportLink,verifiedPurchase} from './entitlement.mjs';
 import {mailConfig,recoveryEmail,sendRecovery} from './recovery-mail.mjs';
 

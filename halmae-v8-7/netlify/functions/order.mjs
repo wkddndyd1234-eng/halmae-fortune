@@ -8,7 +8,7 @@ import {browserCredential,browserHeader,fingerprint,verifiedPurchase} from './en
 import {findPayment} from './toss.mjs';
 import {liveRevoked} from './live-ledger.mjs';
 import {normalizeBirth} from './saju.mjs';
-import {DAY,ORDER_NAME,PRICE,checkoutScope,paymentConfig} from './payment-config.mjs';
+import {DAY,ORDER_NAME,PRICE,checkoutScope,paymentConfig} from '../lib/payment-config.mjs';
 import {contractTerms} from '../lib/commerce-contract.mjs';
 import {savePolicy} from '../lib/contract-archive.mjs';
 import {campaign, campaignStore, linkCampaign} from '../lib/campaigns.mjs';

@@ -1,6 +1,6 @@
 import {createHmac,randomBytes} from 'node:crypto';
 import {financeStore,secret,sign} from './shared.mjs';
-import {DAY,paymentConfig,validOrderAmount} from './payment-config.mjs';
+import {DAY,paymentConfig,validOrderAmount} from '../lib/payment-config.mjs';
 import {liveRevoked,saveLiveSnapshot} from './live-ledger.mjs';
 import {approvedPayment,findPayment} from './toss.mjs';
 import {payappEntitled} from '../lib/payapp.mjs';

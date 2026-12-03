@@ -1,5 +1,5 @@
 import {json,orders} from './shared.mjs';
-import {DAY,paymentConfig} from './payment-config.mjs';
+import {DAY,paymentConfig} from '../lib/payment-config.mjs';
 import {eligibleOrder,orderPattern,storedExpiry,verifiedPurchase} from './entitlement.mjs';
 
 export const config = {schedule:'@daily'};

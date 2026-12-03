@@ -1,6 +1,6 @@
 import {pilotOperator} from '../lib/admin-auth.mjs';
 import {financeStore,orders,json,parse,verifyProvider,error} from './shared.mjs';
-import {DAY,checkoutScope,isPreview,paymentConfig} from './payment-config.mjs';
+import {DAY,checkoutScope,isPreview,paymentConfig} from '../lib/payment-config.mjs';
 import {mailConfig} from './recovery-mail.mjs';
 import {browserKey,eligibleOrder,fingerprint,orderPattern,recordApproval,reportLink,verifiedPurchase} from './entitlement.mjs';
 import {liveRevoked,saveLiveSnapshot} from './live-ledger.mjs';

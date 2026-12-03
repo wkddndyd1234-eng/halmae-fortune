@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {runPilotMailCheck} from '../netlify/functions/pilot-mail-check.mjs';
-import {payappFeedbackUrl} from '../netlify/functions/payment-config.mjs';
+import {payappFeedbackUrl} from '../netlify/lib/payment-config.mjs';
 
 const now=Date.parse('2026-12-01T02:00:00Z');
 const env={

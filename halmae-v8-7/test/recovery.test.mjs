@@ -7,7 +7,7 @@ import report from '../netlify/functions/report.mjs';
 import {sign} from '../netlify/functions/shared.mjs';
 import access from '../netlify/functions/access.mjs';
 import {PURCHASE_DURATION,REPORT_SCOPE,reportLink} from '../netlify/functions/entitlement.mjs';
-import {DAY} from '../netlify/functions/payment-config.mjs';
+import {DAY} from '../netlify/lib/payment-config.mjs';
 import {checkoutKey,callbackKey,reportKey,clearPurchaseStorage} from '../purchase.js';
 
 const preview = 'https://test-v87--halmae-fortune-v87-preview.netlify.app';

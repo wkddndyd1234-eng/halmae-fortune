@@ -1,7 +1,7 @@
 import {createHmac} from 'node:crypto';
 import {mailConfig, recoveryEmail, sendRecovery} from './recovery-mail.mjs';
 import {sendContractCopy} from '../lib/contract-delivery.mjs';
-import {DAY, PRICE} from './payment-config.mjs';
+import {DAY, PRICE} from '../lib/payment-config.mjs';
 
 const blocked = () => new Response(null,{status:403});
 const recoveryExample = 'https://example.invalid/recovery';

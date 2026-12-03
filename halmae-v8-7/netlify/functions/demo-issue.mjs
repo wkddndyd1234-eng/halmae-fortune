@@ -1,6 +1,6 @@
 import {timingSafeEqual} from 'node:crypto';
 import {orders,json,parse,sign,error} from './shared.mjs';
-import {DAY,isPreview} from './payment-config.mjs';
+import {DAY,isPreview} from '../lib/payment-config.mjs';
 
 export default async req=>{
  if(req.method!=='POST') return json({error:'Method not allowed'},405);

@@ -1,5 +1,5 @@
 import {adminStore,financeStore,json,orders} from './shared.mjs';
-import {DAY,paymentConfig} from './payment-config.mjs';
+import {DAY,paymentConfig} from '../lib/payment-config.mjs';
 import {orderPattern,storedExpiry} from './entitlement.mjs';
 import {findPayment} from './toss.mjs';
 import {matchesLivePayment,saveLiveSnapshot} from './live-ledger.mjs';

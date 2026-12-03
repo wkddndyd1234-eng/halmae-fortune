@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {PRICE} from './payment-config.mjs';
+import {PRICE} from '../lib/payment-config.mjs';
 
 const base = 'https://api.tosspayments.com/v1/payments';
 const validKey = /^[!-~]{1,200}$/;
