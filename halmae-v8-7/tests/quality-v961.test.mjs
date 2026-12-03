@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
 import {financeCases,workCases} from '../netlify/lib/interpretive-lenses.mjs';
 
 const profile={birthDate:'1992-01-21',birthTime:'02:00',gender:'male'};

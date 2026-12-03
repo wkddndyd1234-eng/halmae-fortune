@@ -1,7 +1,7 @@
 import {paymentConfig} from '../lib/payment-config.mjs';
-import {financeStore,orders} from './shared.mjs';
+import {financeStore,orders} from '../lib/shared.mjs';
 import {acceptPayappFeedback} from '../lib/payapp.mjs';
-import {verifiedPurchase} from './entitlement.mjs';
+import {verifiedPurchase} from '../lib/entitlement.mjs';
 import {deliverPayappContract} from '../lib/payapp-flow.mjs';
 
 export default async (req,context)=>{

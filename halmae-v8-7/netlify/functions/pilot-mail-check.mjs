@@ -1,5 +1,5 @@
 import {createHmac} from 'node:crypto';
-import {mailConfig, recoveryEmail, sendRecovery} from './recovery-mail.mjs';
+import {mailConfig, recoveryEmail, sendRecovery} from '../lib/recovery-mail.mjs';
 import {sendContractCopy} from '../lib/contract-delivery.mjs';
 import {DAY, PRICE} from '../lib/payment-config.mjs';
 

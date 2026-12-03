@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calculateSaju,normalizeBirth} from '../netlify/functions/saju.mjs';
+import {calculateSaju,normalizeBirth} from '../netlify/lib/saju.mjs';
 for(const [date,expected] of [['1900-01-01','甲戌'],['1992-01-21','丙申'],['2000-01-01','戊午'],['2026-11-14','壬辰']]){
  test(`일주 기준 예시 ${date}`,()=>assert.equal(calculateSaju({birthDate:date}).pillars[2],expected));
 }

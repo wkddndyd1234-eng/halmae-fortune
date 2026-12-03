@@ -1,8 +1,8 @@
 import {materializeReport} from '../lib/report-delivery.mjs';
-import {buildFortuneReport} from './fortune-report.mjs';
-import {financeStore,orders,json,verifyProvider,error} from './shared.mjs';
+import {buildFortuneReport} from '../lib/fortune-report.mjs';
+import {financeStore,orders,json,verifyProvider,error} from '../lib/shared.mjs';
 import {paymentConfig} from '../lib/payment-config.mjs';
-import {eligibleOrder,paidStatus,reportScope,verifiedPurchase} from './entitlement.mjs';
+import {eligibleOrder,paidStatus,reportScope,verifiedPurchase} from '../lib/entitlement.mjs';
 export const buildReport = buildFortuneReport;
 export default async req => {
  if (req.method !== 'GET') return json({error:'Method not allowed'},405);

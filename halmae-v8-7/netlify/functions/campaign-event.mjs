@@ -1,5 +1,5 @@
 import {campaignContext, campaignEnabled, campaignStore, recordStage} from '../lib/campaigns.mjs';
-import {json, parse} from './shared.mjs';
+import {json, parse} from '../lib/shared.mjs';
 
 export default async req => {
  if(req.method!=='POST') return json({},405);

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
-import {ledgerPreview} from '../netlify/functions/ledger-preview.mjs';
-import {calculateSaju} from '../netlify/functions/saju.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
+import {ledgerPreview} from '../netlify/lib/ledger-preview.mjs';
+import {calculateSaju} from '../netlify/lib/saju.mjs';
 
 test('both story entries target the free form and only one result bridge is shown',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');

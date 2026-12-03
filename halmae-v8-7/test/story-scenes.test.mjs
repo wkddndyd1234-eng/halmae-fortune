@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readPersonalReading} from '../free-insights.js';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
-import {freeEpisodes,concernChapter,topicExcerpt} from '../netlify/functions/story-scenes.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
+import {freeEpisodes,concernChapter,topicExcerpt} from '../netlify/lib/story-scenes.mjs';
 
 const samples=Array.from({length:10},(_,i)=>({
  name:'김민지',birthDate:new Date(Date.UTC(1980+i*2,i,12+i)).toISOString().slice(0,10),
@@ -89,7 +89,7 @@ test('birth changes a scene and asset while concern changes emphasis without cha
 });
 
 test('free first impression changes with the chart and describes only the displayed element counts',async()=>{
- const {freeOpening}=await import('../netlify/functions/story-scenes.mjs');
+ const {freeOpening}=await import('../netlify/lib/story-scenes.mjs');
  const a=fortuneCycles({birthDate:'1995-07-15',birthTime:'14:30',gender:'female'});
  const b=fortuneCycles({birthDate:'1988-10-21',birthTime:'08:30',gender:'female'});
  const first=freeOpening(a,'민서야','money',a.saju.elements);
@@ -101,7 +101,7 @@ test('free first impression changes with the chart and describes only the displa
 });
 
 test('birth-only readings cover five episodes and select a verbatim paid excerpt',async()=>{
- const {chartPreviewChapter,freeOpening}=await import('../netlify/functions/story-scenes.mjs');
+ const {chartPreviewChapter,freeOpening}=await import('../netlify/lib/story-scenes.mjs');
  const selected=new Set();
  const openingLines=new Set();
  for(const input of [...samples,{birthDate:'2000-02-04',birthTime:'',gender:'female'}]){
@@ -136,7 +136,7 @@ test('the full manuscript keeps the Sun opening specific to the calculated day s
   const reading=readPersonalReading(f,f.saju,'');
   const episodes=freeEpisodes(f,reading,'얘야');
   assert.ok(episodes.every(episode=>episode.paragraphs.length>=2));
-  const {freeOpening}=await import('../netlify/functions/story-scenes.mjs');
+  const {freeOpening}=await import('../netlify/lib/story-scenes.mjs');
   assert.equal(freeOpening(f,'얘야',undefined,f.saju.elements).title.includes('큰 태양'),f.saju.dayStem==='丙');
  }
  const f=Array.from({length:10},(_,i)=>fortuneCycles({birthDate:`1995-07-${10+i}`,birthTime:'14:30',gender:'female'})).find(f=>f.saju.dayStem==='丙');

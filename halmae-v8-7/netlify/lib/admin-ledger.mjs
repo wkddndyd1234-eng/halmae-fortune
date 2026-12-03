@@ -1,5 +1,5 @@
-import {orderPattern} from '../functions/entitlement.mjs';
-import {financeStore,orders} from '../functions/shared.mjs';
+import {orderPattern} from './entitlement.mjs';
+import {financeStore,orders} from './shared.mjs';
 
 export async function scan(store,prefix='',limit=1000){
  const records=[];

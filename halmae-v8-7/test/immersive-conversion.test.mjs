@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
-import {ledgerPreview} from '../netlify/functions/ledger-preview.mjs';
-import {concernReading} from '../netlify/functions/immersion.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
+import {ledgerPreview} from '../netlify/lib/ledger-preview.mjs';
+import {concernReading} from '../netlify/lib/immersion.mjs';
 import {readPersonalReading} from '../free-insights.js';
-import {approvedPayment} from '../netlify/functions/toss.mjs';
+import {approvedPayment} from '../netlify/lib/toss.mjs';
 
 test('ten synthetic charts retain 26 distinct openers and actual excerpts for all concern choices',()=>{
  const personalities=new Set();

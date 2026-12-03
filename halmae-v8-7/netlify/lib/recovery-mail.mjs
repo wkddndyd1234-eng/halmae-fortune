@@ -1,5 +1,5 @@
-import {merchantIdentity} from '../lib/commerce-contract.mjs';
-import {recoveryScope} from '../lib/payment-config.mjs';
+import {merchantIdentity} from './commerce-contract.mjs';
+import {recoveryScope} from './payment-config.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
 import {sign} from './shared.mjs';
 

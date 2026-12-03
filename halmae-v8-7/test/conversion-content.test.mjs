@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFreeInsights} from '../free-insights.js';
-import {calculateSaju} from '../netlify/functions/saju.mjs';
-import {ledgerPreview} from '../netlify/functions/ledger-preview.mjs';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
+import {calculateSaju} from '../netlify/lib/saju.mjs';
+import {ledgerPreview} from '../netlify/lib/ledger-preview.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
 
 test('20 different profiles keep personalized reading, monthly chapters and exact previews',()=>{
  const introductions=new Set(),excerpts=new Set(),workProfiles=new Set();

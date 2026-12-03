@@ -1,6 +1,6 @@
-import {error,financeStore,json,orders,parse} from './shared.mjs';
+import {error,financeStore,json,orders,parse} from '../lib/shared.mjs';
 import {paymentConfig} from '../lib/payment-config.mjs';
-import {browserHeader,browserKey,eligibleOrder,fingerprint,orderPattern,reportLink,verifiedPurchase} from './entitlement.mjs';
+import {browserHeader,browserKey,eligibleOrder,fingerprint,orderPattern,reportLink,verifiedPurchase} from '../lib/entitlement.mjs';
 import {contractDocument} from '../lib/commerce-contract.mjs';
 import {withPolicyOriginals} from '../lib/contract-archive.mjs';
 

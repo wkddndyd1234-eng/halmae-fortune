@@ -1,4 +1,4 @@
-import {monthlyStory} from '../lib/monthly-stories.mjs';
+import {monthlyStory} from './monthly-stories.mjs';
 import {MANUSCRIPT_VERSION} from './dalmyeong-reading.mjs';
 import {DIALOGUE_VERSION,FINAL_DIALOGUE_VERSION} from './dalmyeong-dialogue.mjs';
 import {RELEASE_MANUSCRIPT_VERSION,finishDalmyeong} from './dalmyeong-release-copy.mjs';
@@ -10,10 +10,10 @@ import {premiumTale,monthlyTale} from './dalmyeong-tales-premium.mjs';
 import {newChapter,newMonth} from './dalmyeong-premium.mjs';
 import {chapterStory} from './story-scenes.mjs';
 import {chapterOpening} from './immersion.mjs';
-import {boundaryNatalGroups,monthlyGroups,natalGroups} from '../lib/premium-reading.mjs';
+import {boundaryNatalGroups,monthlyGroups,natalGroups} from './premium-reading.mjs';
 import {annualReflection,fortuneCycles} from './fortune-cycles.mjs';
 import {readingName} from './reading-name.mjs';
-import {roleLenses,relationalLenses} from '../lib/interpretive-lenses.mjs';
+import {roleLenses,relationalLenses} from './interpretive-lenses.mjs';
 const names={甲:'곧게 뻗는 큰 나무',乙:'바람을 타는 풀과 덩굴',丙:'먼 곳까지 비추는 태양',丁:'어둠 속을 밝히는 등불',戊:'흔들리지 않는 산',己:'생명을 기르는 밭',庚:'단단한 쇠',辛:'정교하게 빛나는 보석',壬:'넓게 흐르는 강과 바다',癸:'스며드는 이슬과 비'};
 const ten={비견:'나와 비슷한 힘을 가진 동료와 자립',겁재:'경쟁과 나눔 사이의 긴장',식신:'꾸준한 생산과 표현',상관:'틀을 바꾸려는 표현과 문제 제기',편재:'움직이는 자원과 외부 기회',정재:'관리하는 재물과 책임',편관:'압박과 돌파의 과제',정관:'규칙과 공적인 역할',편인:'독특한 배움과 직관',정인:'보호와 축적된 배움'};
 const elements={목:'성장과 시작',화:'표현과 확산',토:'중심과 조율',금:'선택과 정리',수:'관찰과 흐름'};

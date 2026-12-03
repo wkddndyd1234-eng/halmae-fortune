@@ -1,4 +1,4 @@
-import {mailConfig,recoveryEmail} from '../functions/recovery-mail.mjs';
+import {mailConfig,recoveryEmail} from './recovery-mail.mjs';
 
 export async function notifyRetention(provider,counts,now=Date.now()){
  const mail=mailConfig(provider);

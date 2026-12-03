@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
-import {ledgerPreview} from '../netlify/functions/ledger-preview.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
+import {ledgerPreview} from '../netlify/lib/ledger-preview.mjs';
 
 const now=Date.parse('2026-11-27T01:00:00Z');
 const build=input=>buildFortuneReport(input,{now});

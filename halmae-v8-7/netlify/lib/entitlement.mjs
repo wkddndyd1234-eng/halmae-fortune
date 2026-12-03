@@ -1,10 +1,10 @@
 import {createHmac,randomBytes} from 'node:crypto';
 import {financeStore,secret,sign} from './shared.mjs';
-import {DAY,paymentConfig,validOrderAmount} from '../lib/payment-config.mjs';
+import {DAY,paymentConfig,validOrderAmount} from './payment-config.mjs';
 import {liveRevoked,saveLiveSnapshot} from './live-ledger.mjs';
 import {approvedPayment,findPayment} from './toss.mjs';
-import {payappEntitled} from '../lib/payapp.mjs';
-import {saveContract} from '../lib/contract-archive.mjs';
+import {payappEntitled} from './payapp.mjs';
+import {saveContract} from './contract-archive.mjs';
 
 export const orderPattern = /^HM-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 export const PURCHASE_DURATION = 365*DAY;

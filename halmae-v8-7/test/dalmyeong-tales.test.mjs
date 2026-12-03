@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {TALE_VERSION,freeTales,taleExcerpt} from '../netlify/functions/dalmyeong-tales.mjs';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
+import {TALE_VERSION,freeTales,taleExcerpt} from '../netlify/lib/dalmyeong-tales.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
 
 const chart={name:'김민서',birthDate:'1995-07-15',birthTime:'14:30',gender:'female'};
 const edition=input=>buildFortuneReport({...input,manuscriptVersion:TALE_VERSION});

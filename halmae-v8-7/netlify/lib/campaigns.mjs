@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {getStore} from '@netlify/blobs';
-import {financeStore,orders} from '../functions/shared.mjs';
+import {financeStore,orders} from './shared.mjs';
 import {paymentConfig,validOrderAmount} from './payment-config.mjs';
 import {scan,summarize} from './admin-ledger.mjs';
 

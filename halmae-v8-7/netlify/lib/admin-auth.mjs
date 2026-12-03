@@ -1,7 +1,7 @@
 import {createHash,randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
 import {allowedOperatorIp} from './ops-access.mjs';
-import {adminStore} from '../functions/shared.mjs';
+import {adminStore} from './shared.mjs';
 import {paymentConfig} from './payment-config.mjs';
 
 const derive=promisify(scrypt);

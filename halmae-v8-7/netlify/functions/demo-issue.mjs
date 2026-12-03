@@ -1,5 +1,5 @@
 import {timingSafeEqual} from 'node:crypto';
-import {orders,json,parse,sign,error} from './shared.mjs';
+import {orders,json,parse,sign,error} from '../lib/shared.mjs';
 import {DAY,isPreview} from '../lib/payment-config.mjs';
 
 export default async req=>{
