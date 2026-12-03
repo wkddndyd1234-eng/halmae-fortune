@@ -38,6 +38,9 @@ export default async (req,context) => {
    return json({error:'이용약관과 구매 조건을 확인해 주세요.'},400);
  }
   const isPayapp=config?.provider==='payapp';
+  if(isPayapp && x.payappProvisionAccepted!==true){
+    return json({error:'페이앱 카드결제를 위한 개인정보 제3자 제공에 동의해 주세요.'},400);
+  }
   const contractEmail=isPayapp?recoveryEmail(x.contractEmail):'';
   const paymentPhone=isPayapp&&typeof x.paymentPhone==='string'?x.paymentPhone.replaceAll('-',''):'';
   if(isPayapp && (!contractEmail || !/^010\d{8}$/.test(paymentPhone))) return json({error:'계약서면 이메일과 결제용 휴대전화 번호를 확인해 주세요.'},400);
@@ -76,7 +79,8 @@ export default async (req,context) => {
     order.inputHash=inputHash;
     if(isPayapp) order.payappContractIdentity=fingerprint('contract-email',contractEmail,config);
     order.policyAcceptance={version:config.policyVersion,acceptedAt:new Date(createdAt).toISOString(),
-      digest:config.policy.digest,withdrawalAcknowledged:true,immediateDelivery:true,termsAccepted:true};
+      digest:config.policy.digest,withdrawalAcknowledged:true,immediateDelivery:true,termsAccepted:true,
+      ...(isPayapp?{payappProvisionAccepted:true}:{})};
     const inserted=await store.setJSON(orderId,order,{onlyIfNew:true});
     if(!inserted.modified){
       reused=true;
@@ -87,6 +91,9 @@ export default async (req,context) => {
     }
   }else await store.setJSON(orderId,order);
   if(isPayapp){
+    if(order.policyAcceptance?.payappProvisionAccepted!==true || order.policyAcceptance.digest!==config.policy.digest){
+      return json({error:'현재 제3자 제공 안내를 확인한 뒤 새 주문을 시작해 주세요.',restartCheckout:true},409);
+    }
     if(order.payappContractIdentity!==fingerprint('contract-email',contractEmail,config)) return json({error:'기존 주문의 계약서면 이메일을 확인해 주세요.'},409);
     const checkout=await preparePayappCheckout(store,config,order,paymentPhone,contractEmail);
     const response=json(checkout.body,checkout.status);

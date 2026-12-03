@@ -333,7 +333,7 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
   mails.push(mail);
   return mail.subject.includes('계약서면')?(acceptContract?Response.json({id:'mock-contract'}):new Response(null,{status:503})):limitRecovery?new Response(null,{status:429}):Response.json({id:'mock-recovery'});
  });
- const details={...birth,channel:'payapp-live',paymentPhone:'01000000000',contractEmail:'contract@example.test'};
+ const details={...birth,channel:'payapp-live',paymentPhone:'01000000000',contractEmail:'contract@example.test',payappProvisionAccepted:true};
  const context={ip:'192.0.2.7'};
  let operatorCookie;
  const purchaseRequest=(body,{cookie=operatorCookie,source=origin}={})=>new Request(origin,{
@@ -382,6 +382,11 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
   finally{expired.mock.restore();}
   assert.equal(requests,0);
  }
+ const recordsBeforeConsent=records.size;
+ assert.equal((await startPurchase({...details,payappProvisionAccepted:undefined})).status,400);
+ assert.equal((await startPurchase({...details,payappProvisionAccepted:false})).status,400);
+ assert.equal(records.size,recordsBeforeConsent);
+ assert.equal(requests,0);
  const created=await startPurchase(details);
  assert.equal(created.status,200,await created.clone().text());
  const cookie=created.headers.get('set-cookie').split(';')[0];
@@ -416,6 +421,7 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
  const document=await doc.json();
  assert.equal(document.amount,24900);
  assert.equal(document.policyAcceptance.termsAccepted,true);
+ assert.equal(document.policyAcceptance.payappProvisionAccepted,true);
  assert.equal(document.policyAcceptance.immediateDelivery,true);
  assert.equal(document.policyAcceptance.withdrawalAcknowledged,true);
  assert.equal(document.policyAcceptance.digest,birth.policyDigest);
@@ -514,6 +520,7 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
   const archivedDocument=await reissue.json();
   assert.equal(archivedDocument.amount,24900);
   assert.equal(archivedDocument.policyAcceptance.digest,birth.policyDigest);
+  assert.equal(archivedDocument.policyAcceptance.payappProvisionAccepted,true);
   assert.equal(archivedDocument.policyOriginals.terms.text,policyDocument.terms.text);
   assert.ok(!Object.hasOwn(archivedDocument,'birthDate'));
  }
