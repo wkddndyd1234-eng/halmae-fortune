@@ -1,4 +1,4 @@
-import {buildFortuneReport} from '../functions/fortune-report.mjs';
+import {buildFortuneReport} from './fortune-report.mjs';
 
 import {retentionEnd} from './legal-records.mjs';
 

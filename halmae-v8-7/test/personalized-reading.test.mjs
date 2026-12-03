@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readPersonalReading} from '../free-insights.js';
-import {readingName} from '../netlify/functions/reading-name.mjs';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
-import {ledgerPreview} from '../netlify/functions/ledger-preview.mjs';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
+import {readingName} from '../netlify/lib/reading-name.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
+import {ledgerPreview} from '../netlify/lib/ledger-preview.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
 
 test('Korean vocatives follow the ending sound and ambiguous names use a safe address',()=>{
  for(const [name,call,possessive] of [

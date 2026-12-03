@@ -1,10 +1,10 @@
 import {pilotOperator} from '../lib/admin-auth.mjs';
-import {financeStore,orders,json,parse,verifyProvider,error} from './shared.mjs';
-import {DAY,checkoutScope,isPreview,paymentConfig} from './payment-config.mjs';
-import {mailConfig} from './recovery-mail.mjs';
-import {browserKey,eligibleOrder,fingerprint,orderPattern,recordApproval,reportLink,verifiedPurchase} from './entitlement.mjs';
-import {liveRevoked,saveLiveSnapshot} from './live-ledger.mjs';
-import {approvedPayment,confirmPayment} from './toss.mjs';
+import {financeStore,orders,json,parse,verifyProvider,error} from '../lib/shared.mjs';
+import {DAY,checkoutScope,isPreview,paymentConfig} from '../lib/payment-config.mjs';
+import {mailConfig} from '../lib/recovery-mail.mjs';
+import {browserKey,eligibleOrder,fingerprint,orderPattern,recordApproval,reportLink,verifiedPurchase} from '../lib/entitlement.mjs';
+import {liveRevoked,saveLiveSnapshot} from '../lib/live-ledger.mjs';
+import {approvedPayment,confirmPayment} from '../lib/toss.mjs';
 
 export default async (req,context) => {
   const config = req.method==='POST'?paymentConfig(req,'toss'):paymentConfig(req);

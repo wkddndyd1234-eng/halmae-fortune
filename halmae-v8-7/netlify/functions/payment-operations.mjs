@@ -2,11 +2,11 @@ import {cancelPayapp} from '../lib/payapp.mjs';
 import {deliverPayappContract} from '../lib/payapp-flow.mjs';
 import {allowedOperatorIp} from '../lib/ops-access.mjs';
 import {createHash} from 'node:crypto';
-import {eligibleOrder,orderPattern,recordApproval} from './entitlement.mjs';
-import {matchesCredential,isCancelled,liveRevoked,matchesLivePayment,saveLiveSnapshot} from './live-ledger.mjs';
-import {paymentConfig} from './payment-config.mjs';
-import {financeStore,json,orders,parse} from './shared.mjs';
-import {approvedPayment,cancelPayment,findPayment} from './toss.mjs';
+import {eligibleOrder,orderPattern,recordApproval} from '../lib/entitlement.mjs';
+import {matchesCredential,isCancelled,liveRevoked,matchesLivePayment,saveLiveSnapshot} from '../lib/live-ledger.mjs';
+import {paymentConfig} from '../lib/payment-config.mjs';
+import {financeStore,json,orders,parse} from '../lib/shared.mjs';
+import {approvedPayment,cancelPayment,findPayment} from '../lib/toss.mjs';
 
 export default async (req,context)=>{
  if(req.method!=='POST') return json({error:'Method not allowed'},405);

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
-import {ledgerPreview} from '../netlify/functions/ledger-preview.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
+import {ledgerPreview} from '../netlify/lib/ledger-preview.mjs';
 import {readPersonalReading} from '../free-insights.js';
 
 const birth={name:'김서린',birthDate:'2002-04-23',birthTime:'14:30',gender:'female'};

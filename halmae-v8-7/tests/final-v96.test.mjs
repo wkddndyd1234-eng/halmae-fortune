@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
-import {merchantReady} from '../netlify/functions/payment-config.mjs';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
+import {merchantReady} from '../netlify/lib/payment-config.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
 
 const fixture={LIVE_MERCHANT_DISCLOSURES_APPROVED:'true',LIVE_SUPPORT_PHONE:'02-0000-0000',
  LIVE_MAIL_ORDER_NUMBER:'2026-가상구-0000',LIVE_PRIVACY_OFFICER:'가상 검증'};

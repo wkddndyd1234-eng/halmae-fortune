@@ -9,9 +9,9 @@ import webhook from '../netlify/functions/payment-webhook.mjs';
 import operations from '../netlify/functions/payment-operations.mjs';
 import admin from '../netlify/functions/admin.mjs';
 import {createSession} from '../netlify/lib/admin-auth.mjs';
-import {adminStore} from '../netlify/functions/shared.mjs';
+import {adminStore} from '../netlify/lib/shared.mjs';
 import {policyArchive} from '../netlify/lib/contract-archive.mjs';
-import {sign} from '../netlify/functions/shared.mjs';
+import {sign} from '../netlify/lib/shared.mjs';
 
 const origin='https://commerce.example.test';
 const testOrigin='https://test-v87--halmae-fortune-v87-preview.netlify.app';

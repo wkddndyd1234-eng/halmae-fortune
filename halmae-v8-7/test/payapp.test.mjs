@@ -128,7 +128,7 @@ test('legacy PayApp orders remain bound to 39,900 won through approval and cumul
 });
 
 test('new Dalmyeong orders use 24,900 KRW while historical amounts remain valid',async()=>{
- const {PRICE,validOrderAmount,ORDER_NAME}=await import('../netlify/functions/payment-config.mjs');
+ const {PRICE,validOrderAmount,ORDER_NAME}=await import('../netlify/lib/payment-config.mjs');
  assert.equal(PRICE,24900);
  assert.equal(ORDER_NAME,'달명의 운명장부');
  for(const price of [24900,29900,39900]){

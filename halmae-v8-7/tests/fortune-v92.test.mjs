@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calculateSaju,normalizeBirth} from '../netlify/functions/saju.mjs';
-import {lunarToSolar,solarToLunar} from '../netlify/functions/lunar-conversion.mjs';
-import {fortuneCycles,tenGod,pairRelations} from '../netlify/functions/fortune-cycles.mjs';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
+import {calculateSaju,normalizeBirth} from '../netlify/lib/saju.mjs';
+import {lunarToSolar,solarToLunar} from '../netlify/lib/lunar-conversion.mjs';
+import {fortuneCycles,tenGod,pairRelations} from '../netlify/lib/fortune-cycles.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
 const base={name:'테스트',birthDate:'1992-01-21',birthTime:'01:30',gender:'male'};
 test('known lunar new year dates',()=>{
  for(const [lunar,solar] of [['2024-01-01','2024-02-10'],['2023-01-01','2023-01-22'],['2025-01-01','2025-01-29']]){

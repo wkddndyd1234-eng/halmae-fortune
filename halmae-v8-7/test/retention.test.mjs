@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler,{purgePreviewRecords} from '../netlify/functions/preview-retention.mjs';
-import {DAY} from '../netlify/functions/payment-config.mjs';
+import {DAY} from '../netlify/lib/payment-config.mjs';
 
 const id = n => 'HM-00000000-0000-0000-0000-'+String(n).padStart(12,'0');
 
