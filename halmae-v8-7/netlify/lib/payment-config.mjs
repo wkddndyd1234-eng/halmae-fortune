@@ -1,5 +1,8 @@
 import {isIP} from 'node:net';
 import {policyArchive} from './contract-archive.mjs';
+import policyDocument from './policies/2026-12-04-v1.json' with {type:'json'};
+
+const policySource=JSON.stringify(policyDocument);
 export const PRICE = 24900;
 export const validOrderAmount=amount=>amount===PRICE||amount===29900||amount===39900;
 export const ORDER_NAME = '달명의 운명장부';
@@ -60,7 +63,7 @@ export function paymentConfig(req, selection=process.env.PAYMENT_PROVIDER) {
         (LIVE_REPORT_TOKEN_SECRET?.length??0)<32 || LIVE_REPORT_TOKEN_SECRET===REPORT_TOKEN_SECRET) return null;
     const legal={terms:legalUrl(LIVE_TERMS_URL),privacy:legalUrl(LIVE_PRIVACY_URL),refund:legalUrl(LIVE_REFUND_URL)};
     const policyVersion=process.env.LIVE_POLICY_VERSION;
-    const policy=policyArchive(process.env.LIVE_POLICY_ARCHIVE_JSON,policyVersion,legal);
+    const policy=policyArchive(policySource,policyVersion,legal);
     const merchant=merchantReady()?{phone:process.env.LIVE_SUPPORT_PHONE,
       mailOrderNumber:process.env.LIVE_MAIL_ORDER_NUMBER,privacyOfficer:process.env.LIVE_PRIVACY_OFFICER,...(payapp?{mailOrderAuthority:process.env.LIVE_MAIL_ORDER_AUTHORITY}:{})}:null;
     const salesEnabled=Boolean(merchant && policy) && process.env.LIVE_POLICY_APPROVED==='true' && salesRequested &&
