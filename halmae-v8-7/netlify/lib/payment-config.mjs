@@ -2,6 +2,8 @@ import {isIP} from 'node:net';
 import {policyArchive} from './contract-archive.mjs';
 import policyDocument from './policies/2026-12-04-v1.json' with {type:'json'};
 
+import pilotPrivacy from './policies/pilot-privacy.json' with {type:'json'};
+
 const policySource=JSON.stringify(policyDocument);
 export const PRICE = 24900;
 export const validOrderAmount=amount=>amount===PRICE||amount===29900||amount===39900;
@@ -62,11 +64,24 @@ export function paymentConfig(req, selection=process.env.PAYMENT_PROVIDER) {
         PAYMENT_LIVE_APPROVED!=='true' || !providerReady ||
         (LIVE_REPORT_TOKEN_SECRET?.length??0)<32 || LIVE_REPORT_TOKEN_SECRET===REPORT_TOKEN_SECRET) return null;
     const legal={terms:legalUrl(LIVE_TERMS_URL),privacy:legalUrl(LIVE_PRIVACY_URL),refund:legalUrl(LIVE_REFUND_URL)};
-    const policyVersion=process.env.LIVE_POLICY_VERSION;
-    const policy=policyArchive(policySource,policyVersion,legal);
+    const configuredVersion=process.env.LIVE_POLICY_VERSION;
+    const salesPolicyApproved=pilot
+      ? pilotPrivacy.status==='approved' && process.env.PAYAPP_PILOT_POLICY_APPROVED==='true'
+      : process.env.LIVE_POLICY_APPROVED==='true';
+    const policyVersion=pilot ? pilotPrivacy.version : configuredVersion;
+    const pilotDocument=pilot && configuredVersion===policyDocument.version
+      ? {version:policyVersion,
+          terms:{...policyDocument.terms,url:origin+'/terms.html'},
+          privacy:{url:origin+'/pilot-privacy.html',text:pilotPrivacy.text},
+          refund:{...policyDocument.refund,url:origin+'/refund.html'}}
+      : null;
+    if(pilotDocument) Object.assign(legal,{
+      terms:pilotDocument.terms.url,privacy:pilotDocument.privacy.url,refund:pilotDocument.refund.url,
+    });
+    const policy=policyArchive(pilot ? JSON.stringify(pilotDocument ?? {}) : policySource,policyVersion,legal);
     const merchant=merchantReady()?{phone:process.env.LIVE_SUPPORT_PHONE,
       mailOrderNumber:process.env.LIVE_MAIL_ORDER_NUMBER,privacyOfficer:process.env.LIVE_PRIVACY_OFFICER,...(payapp?{mailOrderAuthority:process.env.LIVE_MAIL_ORDER_AUTHORITY}:{})}:null;
-    const salesEnabled=Boolean(merchant && policy) && process.env.LIVE_POLICY_APPROVED==='true' && salesRequested &&
+    const salesEnabled=Boolean(merchant && policy) && salesPolicyApproved && salesRequested &&
       (payapp
         ? process.env.PAYAPP_OPERATION_APPROVED==='true' && Boolean(process.env.LIVE_RECOVERY_RESEND_API_KEY) &&
           /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.LIVE_RECOVERY_FROM_EMAIL??'') &&

@@ -81,6 +81,13 @@ export default async (req,context) => {
     order.policyAcceptance={version:config.policyVersion,acceptedAt:new Date(createdAt).toISOString(),
       digest:config.policy.digest,withdrawalAcknowledged:true,immediateDelivery:true,termsAccepted:true,
       ...(isPayapp?{payappProvisionAccepted:true}:{})};
+    if(config.pilot){
+      const slot='payapp-pilot/single-order';
+      const reservation=await store.setJSON(slot,{orderId},{onlyIfNew:true});
+      if(!reservation.modified && (await store.get(slot,{type:'json'}))?.orderId!==orderId){
+        return json({error:'이 파일럿은 검수 주문 한 건만 허용합니다. 처음 만든 주문을 이용해 주세요.'},409);
+      }
+    }
     const inserted=await store.setJSON(orderId,order,{onlyIfNew:true});
     if(!inserted.modified){
       reused=true;

@@ -11,6 +11,7 @@ import admin from '../netlify/functions/admin.mjs';
 import {createSession} from '../netlify/lib/admin-auth.mjs';
 import {adminStore} from '../netlify/lib/shared.mjs';
 import {policyArchive} from '../netlify/lib/contract-archive.mjs';
+import pilotPrivacy from '../netlify/lib/policies/pilot-privacy.json' with {type:'json'};
 import policyDocument from '../netlify/lib/policies/2026-12-04-v1.json' with {type:'json'};
 import {sign} from '../netlify/lib/shared.mjs';
 
@@ -355,6 +356,12 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
   t.after(()=>{for(const key of ['PAYAPP_PILOT_SITE_ID','PAYAPP_PILOT_ORIGIN','PAYAPP_PILOT_SALES_ENABLED',
     'OPS_ADMIN_ENABLED','OPS_LIVE_PASSWORD_HASH','OPS_LIVE_TOTP_SECRET_HEX'])delete process.env[key];});
   const {totpCode}=await import('../netlify/lib/ops-access.mjs');
+  const originalStatus=pilotPrivacy.status;
+  t.after(()=>{pilotPrivacy.status=originalStatus; delete process.env.PAYAPP_PILOT_POLICY_APPROVED;});
+  process.env.PAYAPP_PILOT_POLICY_APPROVED='true';
+  pilotPrivacy.status='draft';
+  assert.equal((await startPurchase(details)).status,503);
+  pilotPrivacy.status='approved';
   assert.equal((await (await checkoutState()).json()).enabled,false);
   assert.equal((await startPurchase(details)).status,403);
   const auth=await admin(purchaseRequest({action:'login',password,
@@ -363,7 +370,15 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
   const header=auth.headers.get('set-cookie');
   assert.match(header,/Secure; HttpOnly; SameSite=Strict/);
   operatorCookie=header.split(';')[0];
-  assert.equal((await (await checkoutState()).json()).enabled,true);
+  process.env.PAYAPP_PILOT_POLICY_APPROVED='false';
+  assert.equal((await (await checkoutState()).json()).enabled,false);
+  process.env.PAYAPP_PILOT_POLICY_APPROVED='true';
+  process.env.LIVE_POLICY_APPROVED='false';
+  const pilotState=await (await checkoutState()).json();
+  assert.equal(pilotState.enabled,true);
+  assert.equal(pilotState.legal.privacy,origin+'/pilot-privacy.html');
+  assert.equal(pilotState.policyVersion,pilotPrivacy.version);
+  Object.assign(details,{policyVersion:pilotState.policyVersion,policyDigest:pilotState.policyDigest});
   assert.equal((await order(purchaseRequest(details),{ip:'198.51.100.10'})).status,403);
   assert.equal((await order(purchaseRequest(details,{source:null}),context)).status,403);
   assert.equal((await order(purchaseRequest(details,{source:'https://other.example.test'}),context)).status,403);
@@ -424,9 +439,9 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
  assert.equal(document.policyAcceptance.payappProvisionAccepted,true);
  assert.equal(document.policyAcceptance.immediateDelivery,true);
  assert.equal(document.policyAcceptance.withdrawalAcknowledged,true);
- assert.equal(document.policyAcceptance.digest,birth.policyDigest);
+ assert.equal(document.policyAcceptance.digest,details.policyDigest);
  assert.equal(document.policyOriginals.terms.text,policyDocument.terms.text);
- assert.equal(document.policyOriginals.privacy.text,policyDocument.privacy.text);
+ assert.equal(document.policyOriginals.privacy.text,pilot?pilotPrivacy.text:policyDocument.privacy.text);
  assert.equal(document.policyOriginals.refund.text,policyDocument.refund.text);
  assert.equal((await recovery(request({orderId,action:'request',email:birth.email}))).status,202);
  assert.equal(mails.at(-1).from,'할매의 운명방 <sender@example.test>');
@@ -461,6 +476,27 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
  assert.equal((await accessOrder()).status,403);
  assert.equal((await report(request(null,{token:approval.token}))).status,403);
  assert.equal((await access(request({orderId,action:'contract'},{cookie}))).status,200);
+ if(pilot){
+  assert.equal((await startPurchase({...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789aa'})).status,409);
+  assert.equal(requests,1);
+  const session=await (await admin(purchaseRequest(),context)).json();
+  const archivedCustomer=[...records.keys()].find(key=>key.endsWith('/'+orderId) && !key.includes('/payapp/'));
+  assert.ok(archivedCustomer);
+  records.delete(archivedCustomer);
+  assert.equal((await access(request({orderId:orderId},{cookie:cookie}))).status,403);
+  const reissue=await admin(new Request(origin,{
+   method:'POST',headers:{origin,cookie:operatorCookie,'x-csrf-token':session.csrf,'content-type':'application/json'},
+   body:JSON.stringify({action:'contract-reissue',orderId:orderId,confirmation:orderId,identityVerified:true,reference:'CASE-fixture-ops'}),
+  }),context);
+  assert.equal(reissue.status,200);
+  const archivedDocument=await reissue.json();
+  assert.equal(archivedDocument.amount,24900);
+  assert.equal(archivedDocument.policyAcceptance.digest,details.policyDigest);
+  assert.equal(archivedDocument.policyAcceptance.payappProvisionAccepted,true);
+  assert.equal(archivedDocument.policyOriginals.terms.text,policyDocument.terms.text);
+  assert.ok(!Object.hasOwn(archivedDocument,'birthDate'));
+  return;
+ }
  loseResponse=true;
  const lost={...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789aa'};
  const uncertain=await startPurchase(lost);
@@ -506,23 +542,6 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
  assert.equal(restoredBook.chapters.length,26);
  assert.equal(restoredBook.meta.birthDate,birth.birthDate);
  assert.equal((await (await access(request({orderId:secondOrder,action:'contract'},{cookie:ownBrowser}))).json()).amount,24900);
- if(pilot){
-  const session=await (await admin(purchaseRequest(),context)).json();
-  const archivedCustomer=[...records.keys()].find(key=>key.endsWith('/'+secondOrder) && !key.includes('/payapp/'));
-  assert.ok(archivedCustomer);
-  records.delete(archivedCustomer);
-  assert.equal((await access(request({orderId:secondOrder},{cookie:ownBrowser}))).status,403);
-  const reissue=await admin(new Request(origin,{
-   method:'POST',headers:{origin,cookie:operatorCookie,'x-csrf-token':session.csrf,'content-type':'application/json'},
-   body:JSON.stringify({action:'contract-reissue',orderId:secondOrder,confirmation:secondOrder,identityVerified:true,reference:'CASE-fixture-ops'}),
-  }),context);
-  assert.equal(reissue.status,200);
-  const archivedDocument=await reissue.json();
-  assert.equal(archivedDocument.amount,24900);
-  assert.equal(archivedDocument.policyAcceptance.digest,birth.policyDigest);
-  assert.equal(archivedDocument.policyAcceptance.payappProvisionAccepted,true);
-  assert.equal(archivedDocument.policyOriginals.terms.text,policyDocument.terms.text);
-  assert.ok(!Object.hasOwn(archivedDocument,'birthDate'));
- }
+
 });
 }
