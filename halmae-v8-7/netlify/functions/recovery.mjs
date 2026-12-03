@@ -1,7 +1,7 @@
-import {error,json,orders,parse,verifyProvider} from './shared.mjs';
-import {paymentConfig,recoveryScope} from './payment-config.mjs';
-import {eligibleOrder,fingerprint,orderPattern,reportLink,verifiedPurchase} from './entitlement.mjs';
-import {mailConfig,recoveryEmail,sendRecovery} from './recovery-mail.mjs';
+import {error,json,orders,parse,verifyProvider} from '../lib/shared.mjs';
+import {paymentConfig,recoveryScope} from '../lib/payment-config.mjs';
+import {eligibleOrder,fingerprint,orderPattern,reportLink,verifiedPurchase} from '../lib/entitlement.mjs';
+import {mailConfig,recoveryEmail,sendRecovery} from '../lib/recovery-mail.mjs';
 
 const accepted = () => json({accepted:true},202);
 const denied = () => json({error:'유효한 구매 또는 복구 링크를 확인하지 못했습니다. 필요하면 새 링크를 요청해 주세요.'},403);

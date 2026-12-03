@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {paidAnnualExcerpt, MANUSCRIPT_VERSION, newEncounter, newEpisodes} from '../netlify/functions/dalmyeong-reading.mjs';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
-import {topicExcerpt} from '../netlify/functions/story-scenes.mjs';
+import {paidAnnualExcerpt, MANUSCRIPT_VERSION, newEncounter, newEpisodes} from '../netlify/lib/dalmyeong-reading.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
+import {topicExcerpt} from '../netlify/lib/story-scenes.mjs';
 
 const now=Date.UTC(2026,10,30);
 const customer={name:'김민지',birthDate:'1995-07-15',birthTime:'14:30',gender:'female'};

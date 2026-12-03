@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
-import {ledgerPreview} from '../netlify/functions/ledger-preview.mjs';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
+import {ledgerPreview} from '../netlify/lib/ledger-preview.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
 
 const now=Date.UTC(2026,10,24);
 const base={name:'예시',gender:'female',calendarType:'solar',birthTime:'06:30'};

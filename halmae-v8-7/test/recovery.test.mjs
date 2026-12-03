@@ -4,10 +4,10 @@ import order from '../netlify/functions/order.mjs';
 import recovery from '../netlify/functions/recovery.mjs';
 import payment from '../netlify/functions/payment.mjs';
 import report from '../netlify/functions/report.mjs';
-import {sign} from '../netlify/functions/shared.mjs';
+import {sign} from '../netlify/lib/shared.mjs';
 import access from '../netlify/functions/access.mjs';
-import {PURCHASE_DURATION,REPORT_SCOPE,reportLink} from '../netlify/functions/entitlement.mjs';
-import {DAY} from '../netlify/functions/payment-config.mjs';
+import {PURCHASE_DURATION,REPORT_SCOPE,reportLink} from '../netlify/lib/entitlement.mjs';
+import {DAY} from '../netlify/lib/payment-config.mjs';
 import {checkoutKey,callbackKey,reportKey,clearPurchaseStorage} from '../purchase.js';
 
 const preview = 'https://test-v87--halmae-fortune-v87-preview.netlify.app';

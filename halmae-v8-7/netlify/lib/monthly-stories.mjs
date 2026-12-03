@@ -1,4 +1,4 @@
-import {moonManuscript,revisedMonthlyClosing} from '../functions/story-manuscript.mjs';
+import {moonManuscript,revisedMonthlyClosing} from './story-manuscript.mjs';
 
 export function monthlyStory(f,index,chapter,revised=false){
  const story=moonManuscript(f,index);

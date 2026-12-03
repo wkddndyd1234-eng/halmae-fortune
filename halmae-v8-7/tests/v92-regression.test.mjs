@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lunarToSolar,solarToLunar} from '../netlify/functions/lunar-conversion.mjs';
-import {lunarMonthStarts} from '../netlify/functions/calendar-data.mjs';
-import {calculateSaju} from '../netlify/functions/saju.mjs';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
+import {lunarToSolar,solarToLunar} from '../netlify/lib/lunar-conversion.mjs';
+import {lunarMonthStarts} from '../netlify/lib/calendar-data.mjs';
+import {calculateSaju} from '../netlify/lib/saju.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
 const birth={birthDate:'1992-01-21',birthTime:'02:00',gender:'male',name:'검증'};
 test('2023 윤2월은 평2월과 다르다',()=>{
  assert.equal(lunarToSolar({birthDate:'2023-02-01'}).solarDate,'2023-02-20');

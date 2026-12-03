@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import createOrder from '../netlify/functions/order.mjs';
 import issueDemo from '../netlify/functions/demo-issue.mjs';
 import getReport from '../netlify/functions/report.mjs';
-import {sign} from '../netlify/functions/shared.mjs';
+import {sign} from '../netlify/lib/shared.mjs';
 
 const birth = {name:'테스트', consent:true, birthDate:'2000-01-01', gender:'female'};
 const demoCode = 'local-demo-code';

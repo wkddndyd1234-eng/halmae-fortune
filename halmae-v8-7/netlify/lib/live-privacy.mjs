@@ -1,4 +1,4 @@
-import {financeStore} from '../functions/shared.mjs';
+import {financeStore} from './shared.mjs';
 
 export async function eraseCustomerOrder(store,orderId,kind){
  // Independent tombstones stop a concurrent payment or mail retry from restoring access.

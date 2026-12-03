@@ -1,4 +1,4 @@
-import {pairRelations,tenGod} from '../functions/fortune-cycles.mjs';
+import {pairRelations,tenGod} from './fortune-cycles.mjs';
 import {financeCases,workCases,positionLabel,relationalLenses,roleLenses} from './interpretive-lenses.mjs';
 import {businessScenes,branchPortraits,chapterEditorial,monthEditorial,monthScenes,rolePortraits,stemPortraits} from './premium-copy.mjs';
 

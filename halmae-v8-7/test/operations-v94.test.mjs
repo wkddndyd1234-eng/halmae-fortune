@@ -4,7 +4,7 @@ import {scryptSync} from 'node:crypto';
 import admin from '../netlify/functions/admin.mjs';
 import {compareSettlements,summarize} from '../netlify/lib/admin-ledger.mjs';
 import {materializeReport} from '../netlify/lib/report-delivery.mjs';
-import {verifyProvider,sign} from '../netlify/functions/shared.mjs';
+import {verifyProvider,sign} from '../netlify/lib/shared.mjs';
 
 test('운영 콘솔은 올바른 출처와 서버 세션 및 CSRF를 요구한다',async t=>{
  const origin='https://test-v87--halmae-fortune-v87-preview.netlify.app';

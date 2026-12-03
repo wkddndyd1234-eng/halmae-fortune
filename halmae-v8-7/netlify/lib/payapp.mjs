@@ -1,5 +1,5 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
-import {validOrderAmount,ORDER_NAME,PRICE} from '../functions/payment-config.mjs';
+import {validOrderAmount,ORDER_NAME,PRICE} from './payment-config.mjs';
 
 const endpoint='https://api.payapp.kr/oapi/v2';
 const numericId=/^[1-9]\d{0,19}$/;

@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {fortuneCycles} from '../netlify/functions/fortune-cycles.mjs';
-import {buildFortuneReport} from '../netlify/functions/fortune-report.mjs';
-import {DIALOGUE_VERSION,FINAL_DIALOGUE_VERSION,dialogueAnnual,dialogueEncounter,dialogueFarewell,dialogueFree} from '../netlify/functions/dalmyeong-dialogue.mjs';
+import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
+import {buildFortuneReport} from '../netlify/lib/fortune-report.mjs';
+import {DIALOGUE_VERSION,FINAL_DIALOGUE_VERSION,dialogueAnnual,dialogueEncounter,dialogueFarewell,dialogueFree} from '../netlify/lib/dalmyeong-dialogue.mjs';
 
 const winter={name:'김가람',birthDate:'1992-01-21',birthTime:'01:30',gender:'male',calendarType:'solar'};
 const book=(input,now)=>buildFortuneReport({...input,manuscriptVersion:DIALOGUE_VERSION},{now});
@@ -40,7 +40,7 @@ test('the frozen copy edit uses a separate version and leaves the paid excerpt u
 });
 
 test('depth edition adds calculated evidence without changing its preview or the 12 month structure',async()=>{
- const {DEPTH_VERSION}=await import('../netlify/functions/dalmyeong-depth.mjs');
+ const {DEPTH_VERSION}=await import('../netlify/lib/dalmyeong-depth.mjs');
  const deep=input=>buildFortuneReport({...input,manuscriptVersion:DEPTH_VERSION});
  const f=fortuneCycles(winter);
  const current=deep(winter);
