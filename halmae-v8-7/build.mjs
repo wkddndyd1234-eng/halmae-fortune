@@ -47,3 +47,14 @@ if(supportPhone){
   await writeFile(path,html.replace('<!-- support-phone -->',phoneLink));
  }));
 }
+
+// Publish the archived notice verbatim, and only on the bound pilot build.
+if(process.env.PAYMENT_RUNTIME_TIER==='payapp-pilot' && process.env.SITE_ID &&
+   process.env.SITE_ID===process.env.PAYAPP_PILOT_SITE_ID && process.env.SITE_ID!==process.env.PAYMENT_LIVE_SITE_ID){
+  const {text}=JSON.parse(await readFile(new URL('./netlify/lib/policies/pilot-privacy.json',import.meta.url),'utf8'));
+  const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  await writeFile(new URL('pilot-privacy.html',output),
+    '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>운영자 결제 검수 개인정보 안내</title><main>'+
+    text.split('\n\n').map((paragraph,index)=>index===0?'<h1>'+escape(paragraph)+'</h1>':'<p>'+escape(paragraph)+'</p>').join('')+
+    '</main></html>');
+}
