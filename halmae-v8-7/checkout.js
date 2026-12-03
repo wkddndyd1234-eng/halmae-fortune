@@ -151,6 +151,8 @@ fetch(endpoint+'payment',{cache:'no-store'})
     live=paymentMode==='live';
     payapp=live&&enabled&&provider==='payapp';
     document.querySelector('#payapp-fields').hidden=document.querySelector('#payapp-fields').disabled=!payapp;
+    const provision=document.querySelector('#payapp-provision');
+    provision.hidden=provision.disabled=!payapp;
     if(live && enabled){
       approvedPolicyVersion=policyVersion;
       approvedPolicyDigest=policyDigest;
@@ -248,7 +250,7 @@ form.addEventListener('submit', async event => {
     const order = await post('order',{
       name:birth.name,birthDate:birth.birthDate,birthTime:birth.birthTime,gender:birth.gender,calendarType:birth.calendarType,isLeapMonth:birth.isLeapMonth,
       consent:form.elements.consent.checked,channel:customer?(payapp?'payapp-live':live?'toss-live':'toss-test'):'admin-demo',
-      ...(customer&&payapp?{paymentPhone:data.paymentPhone,contractEmail:data.contractEmail}:{}),
+      ...(customer&&payapp?{paymentPhone:data.paymentPhone,contractEmail:data.contractEmail,payappProvisionAccepted:form.elements.payappProvisionAccepted.checked}:{}),
       ...(customer&&live?{attribution:visitCampaign()?.attribution,checkoutAttempt:checkoutAttempt(),policyVersion:approvedPolicyVersion,policyDigest:approvedPolicyDigest,
         withdrawalAcknowledged:form.elements.withdrawalAcknowledged.checked,immediateDelivery:form.elements.immediateDelivery.checked,termsAccepted:form.elements.termsAccepted.checked}:{}),
       ...(customer && form.elements.recoveryConsent.checked ?
