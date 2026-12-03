@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFile} from 'node:fs/promises';
+import releasePolicy from '../netlify/lib/policies/2026-12-04-v1.json' with {type:'json'};
 import {policyArchive,savePolicy,saveContract,withPolicyOriginals} from '../netlify/lib/contract-archive.mjs';
 import {previewContractEmail} from '../netlify/lib/contract-mail-preview.mjs';
 import {purgeArchive} from '../netlify/lib/legal-records.mjs';
@@ -14,6 +16,23 @@ const archiveStore=()=>{
   async delete(key){rows.delete(key);},
   async *list({prefix}){yield {blobs:[...rows.keys()].filter(key=>key.startsWith(prefix)).map(key=>({key}))};}};
 };
+
+test('정식 정책 파일에는 공개 HTML의 정책 원문과 고객센터가 모두 포함된다', async () => {
+ const host='https://halmae.jector.kr';
+ const supportPhone='010-2058-3344';
+ const policyUrls=Object.fromEntries(Object.keys(urls).map(key=>[key,host+'/'+key+'.html']));
+ const policy=policyArchive(JSON.stringify(releasePolicy),releasePolicy.version,policyUrls);
+ assert.ok(policy);
+ for(const [key,document] of Object.entries(policy.documents)){
+  const html=await readFile(new URL('../'+key+'.html',import.meta.url),'utf8');
+  const body=html.match(/<h1>.*?<\/footer>/s)?.[0];
+  assert.ok(body?.includes('<!-- support-phone -->'));
+  const lines=body.replace('<!-- support-phone -->',' · 전화 '+supportPhone)
+   .replace(/<\/(?:h1|h2|div|p|footer)>/g,'\n').replace(/<[^>]+>/g,'')
+   .split('\n').map(line=>line.trim()).filter(Boolean);
+  assert.equal(document.text,lines.join('\n'),key);
+ }
+});
 
 test('같은 버전 원문 변경을 거절하고 계약 사본은 구매 당시 원문을 검증한다',async()=>{
  const store=archiveStore();

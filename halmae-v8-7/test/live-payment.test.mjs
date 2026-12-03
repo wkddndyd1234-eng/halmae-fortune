@@ -11,6 +11,7 @@ import admin from '../netlify/functions/admin.mjs';
 import {createSession} from '../netlify/lib/admin-auth.mjs';
 import {adminStore} from '../netlify/lib/shared.mjs';
 import {policyArchive} from '../netlify/lib/contract-archive.mjs';
+import policyDocument from '../netlify/lib/policies/2026-12-04-v1.json' with {type:'json'};
 import {sign} from '../netlify/lib/shared.mjs';
 
 const origin='https://commerce.example.test';
@@ -22,14 +23,14 @@ const request=(body,{url=origin,token,cookie}={})=>new Request(url,{
  method:body?'POST':'GET',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(cookie?{Cookie:cookie}:{})},
  ...(body?{body:JSON.stringify(body)}:{}),
 });
-const birth={channel:'toss-live',policyVersion:'2026.11-fixture',immediateDelivery:true,withdrawalAcknowledged:true,termsAccepted:true,gender:'male',birthDate:'1988-10-08',consent:true,
+const birth={channel:'toss-live',policyVersion:policyDocument.version,immediateDelivery:true,withdrawalAcknowledged:true,termsAccepted:true,gender:'male',birthDate:'1988-10-08',consent:true,
  email:'buyer@example.test',recoveryConsent:true,checkoutAttempt:'12345678-abcd-4123-9123-0123456789ab'};
 
 test('운영 판매 승인·호스트·키·정책·운영 인증 정보가 모두 필요하다',async()=>{
  configure();
  for(const [key,value] of [
   ['PAYMENT_RUNTIME_TIER','deploy-preview'],['PAYMENT_LIVE_SITE_ID','wrong-site'],['URL',testOrigin],['PAYMENT_LIVE_APPROVED','false'],
-  ['PAYMENT_LIVE_SALES_ENABLED','false'],['TOSS_LIVE_SECRET_KEY','test_sk_dummy'],['LIVE_POLICY_ARCHIVE_JSON','{}'],
+  ['PAYMENT_LIVE_SALES_ENABLED','false'],['TOSS_LIVE_SECRET_KEY','test_sk_dummy'],['LIVE_POLICY_VERSION','missing-version'],
   ['LIVE_REPORT_TOKEN_SECRET','short'],['LIVE_PRIVACY_URL','javascript:alert(0)'],
   ['PAYMENT_LIVE_WEBHOOK_KEY',operator],['LIVE_POLICY_APPROVED','false'],['LIVE_MAIL_ORDER_NUMBER','주소 변경 중'],['LIVE_SUPPORT_PHONE',''],['LIVE_PRIVACY_OFFICER','지정 대기'],
  ]){
@@ -50,18 +51,17 @@ test('운영 판매 승인·호스트·키·정책·운영 인증 정보가 모�
 function configure(){
  Object.assign(process.env,{
   OPS_LIVE_ALLOWED_IPS:'192.0.2.7',PAYMENT_REFUNDS_APPROVED:'true',LIVE_MERCHANT_DISCLOSURES_APPROVED:'true',LIVE_SUPPORT_PHONE:'02-0000-0000',
-  LIVE_MAIL_ORDER_NUMBER:'2026-가상시-0000',LIVE_PRIVACY_OFFICER:'가상 검증',LIVE_POLICY_APPROVED:'true',LIVE_POLICY_VERSION:'2026.11-fixture',PAYMENT_MODE:'live',PAYMENT_RUNTIME_TIER:'production',SITE_ID:'fixture-site',PAYMENT_LIVE_SITE_ID:'fixture-site',TOSS_LIVE_MERCHANT_ID:'merchant-fixture',URL:origin,PAYMENT_LIVE_ORIGIN:origin,
+  LIVE_MAIL_ORDER_NUMBER:'2026-가상시-0000',LIVE_PRIVACY_OFFICER:'가상 검증',LIVE_POLICY_APPROVED:'true',LIVE_POLICY_VERSION:policyDocument.version,PAYMENT_MODE:'live',PAYMENT_RUNTIME_TIER:'production',SITE_ID:'fixture-site',PAYMENT_LIVE_SITE_ID:'fixture-site',TOSS_LIVE_MERCHANT_ID:'merchant-fixture',URL:origin,PAYMENT_LIVE_ORIGIN:origin,
   PAYMENT_LIVE_APPROVED:'true',PAYMENT_LIVE_SALES_ENABLED:'true',
   TOSS_LIVE_CLIENT_KEY:'live_ck_dummy',TOSS_LIVE_SECRET_KEY:'live_sk_dummy',
   LIVE_RECOVERY_RESEND_API_KEY:'mock-live-mail',LIVE_RECOVERY_FROM_EMAIL:'sender@example.test',
   LIVE_REPORT_TOKEN_SECRET:secret,REPORT_TOKEN_SECRET:'test-local-fixture-separate-signing-key',
   PAYMENT_LIVE_WEBHOOK_KEY:hookKey,PAYMENT_LIVE_OPERATOR_TOKEN:operator,
-  LIVE_TERMS_URL:origin+'/legal/terms',LIVE_PRIVACY_URL:origin+'/legal/privacy',LIVE_REFUND_URL:origin+'/legal/refund',
-  LIVE_POLICY_ARCHIVE_JSON:JSON.stringify({version:'2026.11-fixture',...Object.fromEntries(
-   ['terms','privacy','refund'].map(key=>[key,{url:origin+'/legal/'+key,text:'검수용 '+key+' 원문'}]))}),
+  LIVE_TERMS_URL:policyDocument.terms.url,LIVE_PRIVACY_URL:policyDocument.privacy.url,LIVE_REFUND_URL:policyDocument.refund.url,
+  LIVE_POLICY_ARCHIVE_JSON:'invalid legacy value',
   NETLIFY_BLOBS_CONTEXT:Buffer.from(JSON.stringify({siteID:'local',edgeURL:'https://blob.example.test',uncachedEdgeURL:'https://blob.example.test',token:'fixture'})).toString('base64'),
  });
- birth.policyDigest=policyArchive(process.env.LIVE_POLICY_ARCHIVE_JSON,birth.policyVersion,{
+ birth.policyDigest=policyArchive(JSON.stringify(policyDocument),birth.policyVersion,{
   terms:process.env.LIVE_TERMS_URL,privacy:process.env.LIVE_PRIVACY_URL,refund:process.env.LIVE_REFUND_URL,
  }).digest;
 }
@@ -184,11 +184,11 @@ test('운영 주문 재시도, 승인 응답 유실, 정산 기록, 결제 취�
  const open=await report(request(null,{token:paid.token}));
  assert.equal(open.status,200);
  assert.equal((await open.json()).chapters.length,26);
- const archiveConfig=process.env.LIVE_POLICY_ARCHIVE_JSON;
- delete process.env.LIVE_POLICY_ARCHIVE_JSON;
+ const archiveVersion=process.env.LIVE_POLICY_VERSION;
+ process.env.LIVE_POLICY_VERSION='unavailable-version';
  assert.equal((await report(request(null,{token:paid.token}))).status,200);
  assert.equal((await access(request(contractInput,{cookie}))).status,200);
- process.env.LIVE_POLICY_ARCHIVE_JSON=archiveConfig;
+ process.env.LIVE_POLICY_VERSION=archiveVersion;
  const disclosure=process.env.LIVE_MAIL_ORDER_NUMBER;
  delete process.env.LIVE_MAIL_ORDER_NUMBER;
  assert.equal((await report(request(null,{token:paid.token}))).status,200);
@@ -254,7 +254,7 @@ test('운영 주문 재시도, 승인 응답 유실, 정산 기록, 결제 취�
  assert.ok(records.delete(orderRecord));
  assert.equal((await access(request(contractInput,{cookie}))).status,403);
  assert.deepEqual(await (await sendReissue(reissue)).json(),contract);
- assert.equal(contract.policyOriginals.terms.text,'검수용 terms 원문');
+ assert.equal(contract.policyOriginals.terms.text,policyDocument.terms.text);
  const reissueAudit=[...records.values()].find(record=>record.action==='contract-reissue');
  assert.equal(reissueAudit.reference,reissue.reference);
  assert.doesNotMatch(JSON.stringify(reissueAudit),/buyer@example|live-fixture-payment/);
@@ -419,9 +419,9 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
  assert.equal(document.policyAcceptance.immediateDelivery,true);
  assert.equal(document.policyAcceptance.withdrawalAcknowledged,true);
  assert.equal(document.policyAcceptance.digest,birth.policyDigest);
- assert.equal(document.policyOriginals.terms.text,'검수용 terms 원문');
- assert.equal(document.policyOriginals.privacy.text,'검수용 privacy 원문');
- assert.equal(document.policyOriginals.refund.text,'검수용 refund 원문');
+ assert.equal(document.policyOriginals.terms.text,policyDocument.terms.text);
+ assert.equal(document.policyOriginals.privacy.text,policyDocument.privacy.text);
+ assert.equal(document.policyOriginals.refund.text,policyDocument.refund.text);
  assert.equal((await recovery(request({orderId,action:'request',email:birth.email}))).status,202);
  assert.equal(mails.at(-1).from,'할매의 운명방 <sender@example.test>');
  assert.equal(mails.at(-1).reply_to,'valueseeker123@naver.com');
@@ -514,7 +514,7 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
   const archivedDocument=await reissue.json();
   assert.equal(archivedDocument.amount,24900);
   assert.equal(archivedDocument.policyAcceptance.digest,birth.policyDigest);
-  assert.equal(archivedDocument.policyOriginals.terms.text,'검수용 terms 원문');
+  assert.equal(archivedDocument.policyOriginals.terms.text,policyDocument.terms.text);
   assert.ok(!Object.hasOwn(archivedDocument,'birthDate'));
  }
 });
