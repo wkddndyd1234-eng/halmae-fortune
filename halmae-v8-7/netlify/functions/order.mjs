@@ -84,8 +84,21 @@ export default async (req,context) => {
     if(config.pilot){
       const slot='payapp-pilot/single-order';
       const reservation=await store.setJSON(slot,{orderId},{onlyIfNew:true});
-      if(!reservation.modified && (await store.get(slot,{type:'json'}))?.orderId!==orderId){
-        return json({error:'이 파일럿은 검수 주문 한 건만 허용합니다. 처음 만든 주문을 이용해 주세요.'},409);
+      if(!reservation.modified){
+        const current=await store.getWithMetadata(slot,{type:'json'});
+        if(current?.data?.orderId!==orderId){
+          const priorId=current?.data?.orderId;
+          const prior=priorId?await store.get('payapp/order/'+priorId,{type:'json'}):null;
+          // Only a verified provider request cancellation before approval can free this slot.
+          const replaceable=prior?.status==='request-canceled' && prior.orderId===priorId &&
+            prior.amount===PRICE && Boolean(prior.transactionId) &&
+            !prior.approvedAt && !prior.purchaseExpiresAt;
+          const replaced=replaceable && current?.etag &&
+            (await store.setJSON(slot,{orderId},{onlyIfMatch:current.etag})).modified;
+          if(!replaced && (await store.get(slot,{type:'json'}))?.orderId!==orderId){
+            return json({error:'이 파일럿은 검수 주문 한 건만 허용합니다. 처음 만든 주문을 이용해 주세요.'},409);
+          }
+        }
       }
     }
     const inserted=await store.setJSON(orderId,order,{onlyIfNew:true});
