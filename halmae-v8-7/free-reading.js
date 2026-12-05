@@ -231,20 +231,38 @@ byId('editBirth').addEventListener('click',()=>{
  showInterviewStep(0,true);
  form.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 });
-fetch('/.netlify/functions/payment',{cache:'no-store'})
- .then(response=>{
+const retryPaymentStatus=byId('retryPaymentStatus');
+async function readPaymentStatus(){
+ paymentEnabled=false;
+ checkoutLink.disabled=true;
+ checkoutLink.textContent='결제 가능 여부 확인 중';
+ byId('offerAvailability').textContent='결제 가능 여부를 확인하고 있어요.';
+ retryPaymentStatus.hidden=true;
+ let status;
+ try{
+  const response=await fetch('/.netlify/functions/payment',{cache:'no-store'});
   if(!response.ok) throw Error('Payment status unavailable');
-  return response.json();
- })
- .then(({enabled,paymentMode,provider,legal,merchant})=>{
+  status=await response.json();
+  if(typeof status?.enabled!=='boolean') throw Error('Invalid payment status');
+ }catch{
+  checkoutLink.textContent='현재 주문할 수 없어요';
+  byId('offerAvailability').textContent='결제 상태를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.';
+  retryPaymentStatus.hidden=false;
+  return;
+ }
+ const {enabled,paymentMode,provider,legal,merchant}=status;
   paymentEnabled=enabled===true;
   checkoutLink.disabled=!paymentEnabled || !draft;
+  retryPaymentStatus.hidden=true;
   checkoutLink.textContent=paymentEnabled?'나의 운명장부 펼쳐보기':'현재 주문할 수 없어요';
   if(enabled===true){
    byId('offerAvailability').textContent=paymentMode==='live'?(provider==='payapp'?'페이앱 카드 결제':'토스페이먼츠 카드 결제'):'토스 테스트 결제 · 실제 청구 없음';
    if(paymentMode==='live'){
     for(const notice of document.querySelectorAll('.deploy-preview-ribbon,.preview-footer')) notice.hidden=true;
-    for(const [name,url] of Object.entries(legal)) document.querySelector('a[href="/'+name+'.html"]').href=url;
+    for(const link of document.querySelectorAll('[data-policy-link]')){
+     const url=legal?.[link.dataset.policyLink];
+     if(typeof url==='string') link.href=url;
+    }
     if(merchant?.phone && merchant.mailOrderNumber){
      const disclosure=byId('footer-merchant-disclosures');
      disclosure.textContent=[
@@ -257,10 +275,10 @@ fetch('/.netlify/functions/payment',{cache:'no-store'})
    }
   }
   if(!paymentEnabled) byId('offerAvailability').textContent='현재 결제를 받을 수 없어요.';
- }).catch(()=>{
-  checkoutLink.textContent='현재 주문할 수 없어요';
-  byId('offerAvailability').textContent='결제 상태를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.';
- });
+}
+retryPaymentStatus.addEventListener('click',readPaymentStatus);
+addEventListener('pageshow',event=>{if(event.persisted) readPaymentStatus();});
+readPaymentStatus();
 checkoutLink.addEventListener('click',()=>{
  if(!draft || !paymentEnabled) return;
  saveBirthDraft(draft);

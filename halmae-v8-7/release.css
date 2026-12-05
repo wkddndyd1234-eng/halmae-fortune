@@ -252,6 +252,30 @@ html, body { background-color:#100e0b; color-scheme:dark; }
 
 .checkout-product { font-weight:700; font-size:clamp(.95rem, 3.7vw, 1.12rem); }
 .checkout-product strong { color:#f0ce8c; }
-.ledger-quick-link,.home-reopen { display:inline-flex; align-items:center; min-height:44px; color:#eac889; text-underline-offset:.2em; }
-.home-reopen { display:flex; width:fit-content; margin-inline:auto; font-size:.88rem; }
+.ledger-quick-link { display:inline-flex; align-items:center; min-height:44px; color:#eac889; text-underline-offset:.2em; }
 #offerHeading { scroll-margin-top:1rem; }
+
+.birth-time-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.5rem; }
+.birth-time-pair:has(#minute[hidden]) { grid-template-columns:minmax(0,1fr); }
+.birth-time-pair select { width:100%; min-width:0; }
+.birth-time-pair #minute[hidden] { display:none; }
+.ledger-quick-link { padding:.35rem .8rem; border:1px solid #a98853; border-radius:.45rem; background:#382b1b; text-decoration:none; font-weight:700; }
+.compact-checkout { line-height:1.4; }
+.compact-checkout .checkout-product strong { font-size:1.35rem; margin-right:.35rem; }
+.compact-checkout > a:first-child { font-size:.83rem; }
+.compact-checkout .checkout-cover,.compact-checkout .checkout-cover h1 { margin-block:.18rem; }
+.compact-checkout #birth-summary { margin:.25rem 0 0; }
+.compact-checkout #checkout-birth-fields { margin:.15rem 0 .4rem; }
+.compact-checkout #payapp-fields { margin:.25rem 0 .4rem; }
+.compact-checkout #payapp-fields label { display:block; font-size:.86rem; margin:.2rem 0 0; }
+.compact-checkout #payapp-fields input { margin-top:.13rem; }
+.compact-checkout #required-detail { margin:.15rem 0 .25rem; }
+.compact-checkout #required-detail summary,.compact-checkout #checkout-sample summary { cursor:pointer; font-size:.85rem; padding:.38rem 0; }
+.compact-checkout #required-scope,.compact-checkout #payapp-provision .small,
+.compact-checkout #recovery-options .small { font-size:.81rem; margin:.13rem 0; }
+.compact-checkout #payapp-provision,.compact-checkout #recovery-options { margin:.28rem 0; }
+.compact-checkout #checkout-withdrawal-notice .notice { font-size:.81rem; margin:.22rem 0; padding:.38rem .5rem; }
+.compact-checkout .checkout-order .buy-button { min-height:54px; }
+
+.compact-checkout .checkout-support { display:flex; flex-wrap:wrap; justify-content:flex-start; column-gap:.75rem; font-size:.82rem; }
+.compact-checkout .checkout-support a:not([hidden]) { display:inline-flex; align-items:center; min-height:28px; }
