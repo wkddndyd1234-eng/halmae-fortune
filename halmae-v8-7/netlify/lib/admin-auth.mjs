@@ -8,16 +8,44 @@ const derive=promisify(scrypt);
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const random=()=>randomBytes(32).toString('hex');
 const lifetime=1800;
+const hashPattern=/^[a-f0-9]{32}:[a-f0-9]{128}$/;
+const mfaPattern=/^(?:[a-f0-9]{2}){20,64}$/i;
 const cookieName='__Host-halmae-operator';
 
-export function adminConfig(req,context){
+export function adminConfig(req,context,reportFailure){
+ const env=process.env;
  const provider=paymentConfig(req);
- if(!provider || process.env.OPS_ADMIN_ENABLED!=='true') return null;
+ const live=provider?.mode==='live';
  const ip=context?.ip??'preview';
- const mfa=provider.mode==='live'?process.env.OPS_LIVE_TOTP_SECRET_HEX:null;
- if(provider.mode==='live' && (!allowedOperatorIp(ip)||!/^(?:[a-f0-9]{2}){20,64}$/i.test(mfa??''))) return null;
- const hash=process.env[provider.mode==='live'?'OPS_LIVE_PASSWORD_HASH':'OPS_PREVIEW_PASSWORD_HASH'];
- if(!/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(hash??'') || hash===process.env.OPS_LIVE_PASSWORD_HASH && hash===process.env.OPS_PREVIEW_PASSWORD_HASH) return null;
+ const mfa=live?env.OPS_LIVE_TOTP_SECRET_HEX:null;
+ const hash=env[live?'OPS_LIVE_PASSWORD_HASH':'OPS_PREVIEW_PASSWORD_HASH'];
+ const hashValid=hashPattern.test(hash??'');
+ const hashReused=hash===env.OPS_LIVE_PASSWORD_HASH && hash===env.OPS_PREVIEW_PASSWORD_HASH;
+ const ipAllowed=!live||allowedOperatorIp(ip);
+ const mfaValid=!live||mfaPattern.test(mfa??'');
+ if(!provider || env.OPS_ADMIN_ENABLED!=='true' || !ipAllowed || !mfaValid || !hashValid || hashReused){
+  if(reportFailure && env.PAYMENT_RUNTIME_TIER==='payapp-pilot'){
+   const required=['OPS_ADMIN_ENABLED','OPS_LIVE_PASSWORD_HASH','OPS_LIVE_TOTP_SECRET_HEX','OPS_LIVE_ALLOWED_IPS',
+    'PAYMENT_MODE','PAYMENT_PROVIDER','URL','SITE_ID','PAYAPP_PILOT_SITE_ID','PAYAPP_PILOT_ORIGIN',
+    'PAYMENT_LIVE_SITE_ID','PAYMENT_LIVE_ORIGIN','PAYMENT_LIVE_APPROVED','LIVE_REPORT_TOKEN_SECRET',
+    'PAYAPP_USER_ID','PAYAPP_LINK_KEY','PAYAPP_LINK_VALUE','PAYAPP_REQUEST_KEY'];
+   const missing=required.filter(key=>!env[key]?.trim());
+   const reasons=[];
+   if(missing.length) reasons.push('RUNTIME_ENV_MISSING');
+   if(!provider) reasons.push('PAYMENT_CONFIG_UNAVAILABLE');
+   if(env.OPS_ADMIN_ENABLED && env.OPS_ADMIN_ENABLED!=='true') reasons.push('ADMIN_DISABLED');
+   if(env.OPS_LIVE_ALLOWED_IPS?.trim() && !allowedOperatorIp(ip)) reasons.push('OPERATOR_IP_DENIED');
+   if(env.OPS_LIVE_PASSWORD_HASH?.trim() && !hashPattern.test(env.OPS_LIVE_PASSWORD_HASH)){
+    reasons.push('PASSWORD_HASH_FORMAT_INVALID');
+   }
+   if(env.OPS_LIVE_TOTP_SECRET_HEX?.trim() && !mfaPattern.test(env.OPS_LIVE_TOTP_SECRET_HEX)){
+    reasons.push('TOTP_HEX_FORMAT_INVALID');
+   }
+   if(live && hashValid && hashReused) reasons.push('PASSWORD_HASH_REUSED');
+   reportFailure({reasons,missing});
+  }
+  return null;
+ }
  return {provider,hash,ip,mfa,store:adminStore(provider.mode)};
 }
 

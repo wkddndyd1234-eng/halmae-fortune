@@ -355,6 +355,32 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
   });
   t.after(()=>{for(const key of ['PAYAPP_PILOT_SITE_ID','PAYAPP_PILOT_ORIGIN','PAYAPP_PILOT_SALES_ENABLED',
     'OPS_ADMIN_ENABLED','OPS_LIVE_PASSWORD_HASH','OPS_LIVE_TOTP_SECRET_HEX'])delete process.env[key];});
+  const warnings=t.mock.method(console,'warn',()=>{});
+  try{
+   const cases=[
+    ['OPS_LIVE_PASSWORD_HASH','fixture-private-hash','PASSWORD_HASH_FORMAT_INVALID',[]],
+    ['OPS_LIVE_TOTP_SECRET_HEX','fixture-private-totp','TOTP_HEX_FORMAT_INVALID',[]],
+    ['OPS_LIVE_PASSWORD_HASH',undefined,'RUNTIME_ENV_MISSING',['OPS_LIVE_PASSWORD_HASH']],
+    ['OPS_LIVE_TOTP_SECRET_HEX',undefined,'RUNTIME_ENV_MISSING',['OPS_LIVE_TOTP_SECRET_HEX']],
+    ['PAYAPP_LINK_KEY',undefined,'RUNTIME_ENV_MISSING',['PAYAPP_LINK_KEY']],
+    [null,null,'OPERATOR_IP_DENIED',[]],
+   ];
+   for(const [key,value,reason,missing] of cases){
+    const original=key?process.env[key]:undefined;
+    if(key){if(value===undefined) delete process.env[key]; else process.env[key]=value;}
+    try{
+     const response=await admin(purchaseRequest({action:'login',password,code:'987654'}),key?context:{ip:'198.51.100.10'});
+     assert.equal(response.status,503);
+     assert.deepEqual(await response.json(),{error:'운영 화면이 비활성화되어 있습니다.'});
+     const [event,log]=warnings.mock.calls.at(-1).arguments;
+     assert.equal(event,'pilot_admin_config_rejected');
+     assert.deepEqual(JSON.parse(log),{
+      reasons:key==='PAYAPP_LINK_KEY'?[reason,'PAYMENT_CONFIG_UNAVAILABLE']:[reason],missing,
+     });
+    }finally{if(key) process.env[key]=original;}
+   }
+   assert.equal(warnings.mock.callCount(),cases.length);
+  }finally{warnings.mock.restore();}
   const {totpCode}=await import('../netlify/lib/ops-access.mjs');
   const originalStatus=pilotPrivacy.status;
   t.after(()=>{pilotPrivacy.status=originalStatus; delete process.env.PAYAPP_PILOT_POLICY_APPROVED;});
