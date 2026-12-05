@@ -197,6 +197,7 @@ form.addEventListener('submit',event=>{
   return article;
  });
  byId('free-episodes').replaceChildren(...scenes);
+ scenes[1].after(byId('ledger-interlude').content.cloneNode(true));
  const artwork=byId('day-symbol-art');
  artwork.alt=reading.symbol+'의 상징, '+reading.headline;
  artwork.src='/art/'+reading.imageId+'.webp';

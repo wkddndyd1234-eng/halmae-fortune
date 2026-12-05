@@ -279,3 +279,9 @@ html, body { background-color:#100e0b; color-scheme:dark; }
 
 .compact-checkout .checkout-support { display:flex; flex-wrap:wrap; justify-content:flex-start; column-gap:.75rem; font-size:.82rem; }
 .compact-checkout .checkout-support a:not([hidden]) { display:inline-flex; align-items:center; min-height:28px; }
+
+.ledger-interlude { padding:1rem; border:1px solid #7a5e40; border-radius:.75rem; background:#251c14; text-align:center; }
+#free-episodes .ledger-interlude p { max-width:none; margin:.25rem 0; }
+.ledger-interlude h3 { margin:.3rem 0 .65rem; color:#e9c98d; }
+.ledger-interlude .ledger-quick-link { margin-bottom:.35rem; }
+#reportSample { scroll-margin-top:1rem; }
