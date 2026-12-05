@@ -23,6 +23,8 @@ const leapMonth=form.elements.isLeapMonth;
 const birthConfirmed=form.elements.birthConfirmed;
 const birthSummary=document.querySelector('#birth-summary');
 const checkRequired=document.querySelector('#check-required');
+const requiredDetail=document.querySelector('#required-detail');
+requiredDetail.addEventListener('invalid',()=>{requiredDetail.open=true;},true);
 const requiredFields=['birthConfirmed','consent','termsAccepted','withdrawalAcknowledged','immediateDelivery']
  .map(name=>form.elements[name]);
 function syncRequired(){
@@ -171,6 +173,7 @@ fetch(endpoint+'payment',{cache:'no-store'})
       buy.textContent='24,900원 카드 결제하기';
     }
     if(payapp){
+      requiredDetail.open=false;
       checkRequired.hidden=false;
       document.querySelector('#required-scope').hidden=false;
       syncRequired();
@@ -214,7 +217,7 @@ function updateRecoveryFields(){
   email.required=separateEmail;
   email.value=separateEmail?email.value:'';
   document.querySelector('#recovery-consent-copy').textContent=payapp
-    ?'계약서면 이메일을 새 기기에서 장부를 다시 읽는 데도 사용할게요.'
+    ? '다른 기기에서 다시 보기 · 선택 (계약서면 이메일 사용)'
     :'새 기기에서 다시 볼 수 있도록 복구 이메일을 등록할게요.';
 }
 form.elements.recoveryConsent.addEventListener('change',updateRecoveryFields);
