@@ -15,7 +15,7 @@ const denied=()=>json({error:'인증 또는 요청 정보를 확인해 주세요
 export default async (req,context)=>{
  let config;
  try{
-  config=adminConfig(req,context);
+  config=adminConfig(req,context,details=>console.warn('pilot_admin_config_rejected',JSON.stringify(details)));
   if(!config) return json({error:'운영 화면이 비활성화되어 있습니다.'},503);
   const {provider,store}=config;
   if(req.method==='GET'){
