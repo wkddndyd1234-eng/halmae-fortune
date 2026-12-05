@@ -25,6 +25,14 @@ await Promise.all(artNames.map(name=>{
 
 await Promise.all(['share.jpg','favicon.png','host.webp','hanok.webp'].map(file=>
   copyFile(new URL('./art/'+file,import.meta.url),new URL('art/'+file,output))));
+if(process.env.PAYMENT_RUNTIME_TIER==='production'){
+ const index=new URL('index.html',output);
+ const html=await readFile(index,'utf8');
+ await writeFile(index,html
+  .replace(/<div class="deploy-preview-ribbon"[^>]*>.*?<\/div>/,'')
+  .replace(/<div class="preview-footer"[^>]*>.*?<\/div>/,''));
+}
+
 const configuredOrigin=process.env.SITE_PUBLIC_ORIGIN;
 if(configuredOrigin){
   const site=new URL(configuredOrigin);
