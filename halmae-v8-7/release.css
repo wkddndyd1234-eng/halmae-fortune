@@ -249,3 +249,9 @@ html, body { background-color:#100e0b; color-scheme:dark; }
   #ledger-bridge-heading { font-size: clamp(1.05rem, 4.5vw, 1.22rem); }
   #ledger-bridge-copy p { line-height: 1.72; }
 }
+
+.checkout-product { font-weight:700; font-size:clamp(.95rem, 3.7vw, 1.12rem); }
+.checkout-product strong { color:#f0ce8c; }
+.ledger-quick-link,.home-reopen { display:inline-flex; align-items:center; min-height:44px; color:#eac889; text-underline-offset:.2em; }
+.home-reopen { display:flex; width:fit-content; margin-inline:auto; font-size:.88rem; }
+#offerHeading { scroll-margin-top:1rem; }

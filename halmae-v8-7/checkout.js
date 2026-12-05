@@ -29,7 +29,7 @@ function syncRequired(){
   const all=requiredFields.every(field=>!field.disabled&&field.checked);
   checkRequired.disabled=birthConfirmed.disabled;
   checkRequired.setAttribute('aria-pressed',String(all));
-  checkRequired.textContent=all?'필수 항목 전체 해제':'필수 항목 전체 동의';
+  checkRequired.textContent=all?'구매 필수 5개 동의 해제':'구매 필수 5개에 동의';
 }
 checkRequired.addEventListener('click',()=>{
   const checked=checkRequired.getAttribute('aria-pressed')!=='true';
@@ -170,7 +170,11 @@ fetch(endpoint+'payment',{cache:'no-store'})
       document.querySelector('#consent-copy').textContent='을 읽었고 장부 발급을 위한 정보 처리에 동의합니다.';
       buy.textContent='24,900원 카드 결제하기';
     }
-    if(payapp){checkRequired.hidden=false;syncRequired();}
+    if(payapp){
+      checkRequired.hidden=false;
+      document.querySelector('#required-scope').hidden=false;
+      syncRequired();
+    }
     if(live){
       document.querySelector('#recent-preview').hidden=false;
       document.querySelector('#recent-preview').textContent='주문 확인 및 장부 다시 보기';

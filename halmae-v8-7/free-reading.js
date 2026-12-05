@@ -243,8 +243,7 @@ fetch('/.netlify/functions/payment',{cache:'no-store'})
   if(enabled===true){
    byId('offerAvailability').textContent=paymentMode==='live'?(provider==='payapp'?'페이앱 카드 결제':'토스페이먼츠 카드 결제'):'토스 테스트 결제 · 실제 청구 없음';
    if(paymentMode==='live'){
-    document.querySelector('.deploy-preview-ribbon').hidden=true;
-    document.querySelector('.preview-footer').hidden=true;
+    for(const notice of document.querySelectorAll('.deploy-preview-ribbon,.preview-footer')) notice.hidden=true;
     for(const [name,url] of Object.entries(legal)) document.querySelector('a[href="/'+name+'.html"]').href=url;
     if(merchant?.phone && merchant.mailOrderNumber){
      const disclosure=byId('footer-merchant-disclosures');

@@ -1,5 +1,7 @@
 import {merchantIdentity} from './commerce-contract.mjs';
 const endpoint='https://api.resend.com/emails';
+const koreanTime=new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'long',timeZone:'Asia/Seoul'});
+const formatKoreanTime=value=>koreanTime.format(new Date(value))+' (한국 시간)';
 
 export async function sendContractCopy({key,from,to,document},transport){
  if(!document?.orderId||!document.policyOriginals||!to) throw Error('Contract delivery data incomplete');
@@ -7,8 +9,8 @@ export async function sendContractCopy({key,from,to,document},transport){
   '할매의 운명방 계약서면',
   '주문번호 '+document.orderId,
   document.product,
-  document.amount.toLocaleString('ko-KR')+'원 · 승인 '+document.approvedAt,
-  '열람 만료 '+new Date(document.purchaseExpiresAt).toISOString(),
+  document.amount.toLocaleString('ko-KR')+'원 · 승인 '+formatKoreanTime(document.approvedAt),
+  '열람 만료 '+formatKoreanTime(document.purchaseExpiresAt),
   Object.values(document.seller).join(' · '),
   document.delivery,document.withdrawal,
   '구매 당시 약관·개인정보처리방침·환불 기준',
