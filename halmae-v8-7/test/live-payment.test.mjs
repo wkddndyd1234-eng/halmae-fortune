@@ -296,8 +296,8 @@ test('운영 모의 부분 취소는 별도 거래에서 잔액과 무관하게 
  assert.equal((await access(request({orderId,action:'contract'},{cookie}))).status,200);
 });
 
-for(const tier of ['production','payapp-pilot']){
-test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취소와 판매 중단을 격리 검증한다`,async t=>{
+for(const [tier,cancelBeforeApproval] of [['production',false],['payapp-pilot',false],['production',true],['payapp-pilot',true]]){
+test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재주문':'주문, 통지, 계약서면, 복구, 부분 취소와 판매 중단'}`,async t=>{
  const pilot=tier==='payapp-pilot';
  configure();
  Object.assign(process.env,{PAYMENT_PROVIDER:'payapp',PAYAPP_OPERATION_APPROVED:'true',PAYAPP_USER_ID:'fixture-user',
@@ -444,6 +444,27 @@ test(`페이앱 ${tier}에서 주문, 통지, 계약서면, 복구, 부분 취�
   hash:createHash('sha256').update('fixture-user'+responsedate+'fixture-request').digest('hex'),
   price:'24900',var1:orderId,var2:reference,mul_no:'121',pay_state:'4',pay_type:'1',pay_date:local.replace('T',' '),...changes,
  })}));
+ if(cancelBeforeApproval){
+  const next={...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789aa'};
+  const another={...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789ab'};
+  if(pilot) assert.equal((await startPurchase(next)).status,409);
+  assert.equal((await notify({pay_state:'8',hash:'invalid'})).status,409);
+  if(pilot) assert.equal((await startPurchase(next)).status,409);
+  assert.equal(await (await notify({pay_state:'8'})).text(),'SUCCESS');
+  assert.equal((await startPurchase(details)).status,409);
+  if(pilot){
+   const results=await Promise.all([startPurchase(next),startPurchase(another)]);
+   assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  }else{
+   assert.equal((await startPurchase(next)).status,200);
+  }
+  assert.equal(requests,2);
+  assert.equal(mails.length,0);
+  assert.ok([...records.values()].some(({data})=>data.orderId===orderId && data.status==='request-canceled'));
+  assert.ok([...records.values()].some(({data})=>data.orderId===orderId && data.policyAcceptance?.payappProvisionAccepted===true));
+  assert.equal((await accessOrder()).status,403);
+  return;
+ }
  assert.equal((await notify({hash:'invalid'})).status,409);
  assert.equal((await notify({price:'1'})).status,409);
  assert.equal(await (await notify({})).text(),'SUCCESS');
