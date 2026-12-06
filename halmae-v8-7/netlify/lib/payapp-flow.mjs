@@ -23,6 +23,9 @@ export async function preparePayappCheckout(store,config,order,phone,email,trans
  const result=(body,status=200)=>({body:{orderId:order.orderId,...body},status});
  if(previous?.status==='request-canceled') return result({error:'이전 결제 요청이 취소됐어요. 다시 눌러 새 주문을 시작해 주세요.',restartCheckout:true},409);
  if(payappEntitled(previous)) return result({orderId:order.orderId,paymentAlreadyApproved:true});
+ if(previous?.status==='requesting') return result({
+  error:'페이앱 응답을 기다리고 있어요. 잠시 후 결제 버튼을 다시 누르면 기존 주문 상태를 확인해요. 계속되면 주문번호 '+order.orderId+'로 고객센터에 문의해 주세요.',
+ },409);
  if(previous && previous.status!=='pending') return result({error:'기존 결제를 확인 중이에요. 주문번호로 고객센터에 문의해 주세요.'},409);
  const mailKey='payapp/contract-mail/'+order.orderId;
  await store.setJSON(mailKey,{state:'queued',recipient:encryptContractEmail(email,process.env.PAYAPP_CONTRACT_EMAIL_KEY)},{onlyIfNew:true});
@@ -33,7 +36,7 @@ export async function preparePayappCheckout(store,config,order,phone,email,trans
   },phone,transport);
   return result({orderId:order.orderId,amount:order.amount,provider:'payapp',checkoutUrl:checkout.checkoutUrl});
  }catch{
-  return result({error:'결제창 생성 결과를 확인 중이에요. 다시 청구하지 않도록 주문번호 '+order.orderId+'로 고객센터에 문의해 주세요.'},503);
+  return result({error:'결제창 응답을 확인하지 못했어요. 잠시 후 결제 버튼을 다시 눌러 기존 주문을 확인해 주세요. 계속되면 주문번호 '+order.orderId+'로 고객센터에 문의해 주세요.'},503);
  }
 }
 

@@ -76,6 +76,29 @@ test('PayApp retries reuse a saved checkout and duplicate feedback leaves one ap
  assert.equal(etag,revision);
 });
 
+test('Verified approval during checkout creation cannot be overwritten by the late REST response',async()=>{
+ let state,revision=0;
+ const store={
+  getWithMetadata:async()=>({data:state,etag:String(revision)}),
+  setJSON:async(key,data,options={})=>{
+   if(options.onlyIfNew&&state || options.onlyIfMatch!==undefined&&options.onlyIfMatch!==String(revision)){
+    return {modified:false};
+   }
+   state=data;
+   revision++;
+   return {modified:true};
+  },
+ };
+ const {transactionId,...request}=order;
+ await assert.rejects(startPayappOrder(store,config,request,'01000000000',async()=>{
+  assert.equal(await acceptPayappFeedback(store,config,notification(),now),true);
+  return new Response('state=1&mul_no=23&payurl=https%3A%2F%2Fpayapp.kr%2Fmock');
+ }),/changed/);
+ assert.equal(state.status,'approved');
+ assert.equal(state.transactionId,transactionId);
+ assert.equal(payappEntitled(state,now),true);
+});
+
 test('transactional contract retry uses the same delivery key and stops on permanent errors',async()=>{
  const document={...order,product:'운명 장부 26장',approvedAt:new Date(now).toISOString(),purchaseExpiresAt:now+365*86400000,
   seller:{name:'합성 판매자'},policyOriginals:{terms:{text:'가상 약관'},privacy:{text:'가상 방침'},refund:{text:'가상 환불'}},

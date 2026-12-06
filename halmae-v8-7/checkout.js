@@ -1,7 +1,7 @@
 import {calculateSaju,normalizeBirth} from './saju.mjs';
 import {renderLedgerPreview} from './ledger-preview-view.js';
 import {readBirthDraft,saveBirthDraft,todayInKorea} from './birth-handoff.js';
-import {recordConversion,recordFunnel,post,checkoutKey,forgetCheckout,rememberOrder,checkoutAttempt,forgetCheckoutAttempt,visitCampaign} from '/purchase.js';
+import {recordConversion,recordFunnel,post,checkoutKey,forgetCheckout,rememberOrder,checkoutAttempt,forgetCheckoutAttempt,payappAttempt,forgetPayappAttempt,visitCampaign} from '/purchase.js';
 
 const form = document.querySelector('#form');
 const msg = document.querySelector('#msg');
@@ -258,7 +258,7 @@ form.addEventListener('submit', async event => {
       name:birth.name,birthDate:birth.birthDate,birthTime:birth.birthTime,gender:birth.gender,calendarType:birth.calendarType,isLeapMonth:birth.isLeapMonth,
       consent:form.elements.consent.checked,channel:customer?(payapp?'payapp-live':live?'toss-live':'toss-test'):'admin-demo',
       ...(customer&&payapp?{paymentPhone:data.paymentPhone,contractEmail:data.contractEmail,payappProvisionAccepted:form.elements.payappProvisionAccepted.checked}:{}),
-      ...(customer&&live?{attribution:visitCampaign()?.attribution,checkoutAttempt:checkoutAttempt(),policyVersion:approvedPolicyVersion,policyDigest:approvedPolicyDigest,
+      ...(customer&&live?{attribution:visitCampaign()?.attribution,checkoutAttempt:payapp?payappAttempt():checkoutAttempt(),policyVersion:approvedPolicyVersion,policyDigest:approvedPolicyDigest,
         withdrawalAcknowledged:form.elements.withdrawalAcknowledged.checked,immediateDelivery:form.elements.immediateDelivery.checked,termsAccepted:form.elements.termsAccepted.checked}:{}),
       ...(customer && form.elements.recoveryConsent.checked ?
         {email:payapp?data.contractEmail:data.email,recoveryConsent:true} : {}),
@@ -295,10 +295,12 @@ form.addEventListener('submit', async event => {
       orderName:order.orderName,successUrl:order.successUrl,failUrl:order.failUrl,
     });
   } catch (error) {
-    if(error.restartCheckout) forgetCheckoutAttempt();
+    if(error.restartCheckout) (payapp?forgetPayappAttempt:forgetCheckoutAttempt)();
     const cancelled = ['USER_CANCEL','PAY_PROCESS_CANCELED'].includes(error.code);
     if (customer) recordConversion(cancelled?'test_payment_cancel':'test_payment_failure');
-    msg.textContent = cancelled ? (live?'결제를 취소했습니다.':'테스트 결제를 취소했습니다.') : error.message;
+    msg.textContent = payapp && error instanceof TypeError
+      ? '연결이 끊겼어요. 연결이 돌아오면 결제 버튼을 다시 눌러 기존 주문을 확인해 주세요.'
+      : cancelled ? (live?'결제를 취소했습니다.':'테스트 결제를 취소했습니다.') : error.message;
   } finally {
     busy = false;
     buy.disabled = buy.hidden;

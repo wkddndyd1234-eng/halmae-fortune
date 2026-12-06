@@ -153,3 +153,29 @@ test('권한 만료 직전 링크는 권한 만료로 제한되며 정확한 시
   assert.equal(reportLink(order,now+2),null);
   assert.equal(REPORT_SCOPE,'toss-test-report-v2');
 });
+
+test('PayApp keeps its attempt when a new session opens with the same local storage',async t=>{
+  const originalLocal=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  const originalSession=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+  t.after(()=>{
+    for(const [name,descriptor] of [['localStorage',originalLocal],['sessionStorage',originalSession]]){
+      if(descriptor) Object.defineProperty(globalThis,name,descriptor);
+      else delete globalThis[name];
+    }
+  });
+  function storage(){
+    const data=new Map();
+    return {getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)};
+  }
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:storage()});
+  Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:storage()});
+  const first=await import('../purchase.js?payapp-first');
+  const attempt=first.payappAttempt();
+  first.forgetCheckoutAttempt();
+  assert.equal(first.payappAttempt(),attempt);
+  Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:storage()});
+  const reopened=await import('../purchase.js?payapp-reopened');
+  assert.equal(reopened.payappAttempt(),attempt);
+  reopened.forgetPayappAttempt();
+  assert.notEqual(reopened.payappAttempt(),attempt);
+});

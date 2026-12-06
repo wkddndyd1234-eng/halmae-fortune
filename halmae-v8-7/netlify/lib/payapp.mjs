@@ -67,6 +67,13 @@ export function reconcilePayapp(config,order,fields,now=Date.now()){
  const partial=['70','71'].includes(state);
  const amount=get('price');
  const transactionId=get('mul_no');
+ // The authenticated feedback can establish the request number when the
+ // original REST response was lost. Only conclusive states can do this.
+ const recovering=order.status==='requesting' && !order.transactionId;
+ if(recovering){
+  if(!['4','8','32','9','64'].includes(state)) return null;
+  order={...order,status:'pending',transactionId};
+ }
  if(!numericId.test(transactionId??'')||!numericId.test(amount??'')||
     order.transactionId!==(partial?get('orig_mul_no'):transactionId)||
     (partial?(get('orig_price')!==String(order.amount)||Number(amount)>=order.amount):amount!==String(order.amount))) return null;
@@ -110,13 +117,15 @@ export async function startPayappOrder(store,config,order,phone,transport){
  const inserted=await store.setJSON(key,pending,{onlyIfNew:true});
  if(!inserted.modified){
   const current=await store.get(key,{type:'json'});
-  if(current?.status==='pending'&&current.reference===order.reference) return current;
+  if(current?.status==='pending'&&current.checkoutUrl&&current.reference===order.reference) return current;
   throw Error('PayApp order requires reconciliation');
  }
  const checkout=await requestPayapp(config,pending,phone,transport);
  const result={...pending,...checkout,status:'pending'};
- await store.setJSON(key,result);
- return result;
+ const current=await store.getWithMetadata(key,{type:'json'});
+ if(current?.data?.status==='requesting' && current.data.reference===pending.reference &&
+    (await store.setJSON(key,result,{onlyIfMatch:current.etag})).modified) return result;
+ throw Error('PayApp order status changed before the checkout link was saved');
 }
 
 export async function acceptPayappFeedback(store,config,fields,now=Date.now()){
@@ -124,7 +133,7 @@ export async function acceptPayappFeedback(store,config,fields,now=Date.now()){
  if(!/^HM-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id??'')) return false;
  const key='payapp/order/'+id;
  const current=await store.getWithMetadata(key,{type:'json'});
- if(!current||current.data.status==='requesting') return false;
+ if(!current) return false;
  const updated=reconcilePayapp(config,current.data,fields,now);
  if(!updated) return false;
  if(updated===current.data) return true;

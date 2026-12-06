@@ -139,6 +139,7 @@ export function clearPurchaseStorage() {
   saveBirthDraft(null);
   forgetCheckout();
   forgetCheckoutAttempt();
+  forgetPayappAttempt();
   forgetReport();
   removeSessionKeys([funnelKey,conversionKey,variantKey,...[...variants].map(variant=>conversionKey+':'+variant)]);
   try {
@@ -162,4 +163,22 @@ export function checkoutAttempt(){
 export function forgetCheckoutAttempt(){
   memoryAttempt=undefined;
   removeSessionKeys([attemptStorageKey]);
+}
+
+// Persist only the random attempt identifier, never the checkout form or link.
+const payappAttemptKey='halmae-payapp-checkout-attempt';
+export function payappAttempt(){
+  try {
+    const existing=localStorage.getItem(payappAttemptKey);
+    if(existing) return existing;
+    const attempt=checkoutAttempt();
+    localStorage.setItem(payappAttemptKey,attempt);
+    return attempt;
+  } catch { return checkoutAttempt(); }
+}
+
+export function forgetPayappAttempt(){
+  forgetCheckoutAttempt();
+  try { localStorage.removeItem(payappAttemptKey); }
+  catch { /* Storage is inaccessible. */ }
 }

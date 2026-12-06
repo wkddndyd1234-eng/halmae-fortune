@@ -463,6 +463,17 @@ test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재�
   assert.ok([...records.values()].some(({data})=>data.orderId===orderId && data.status==='request-canceled'));
   assert.ok([...records.values()].some(({data})=>data.orderId===orderId && data.policyAcceptance?.payappProvisionAccepted===true));
   assert.equal((await accessOrder()).status,403);
+  if(!pilot){
+   assert.equal((await startPurchase(next)).status,200);
+   assert.equal(requests,2);
+   // An explicitly distinct order is allowed in production even while next is pending.
+   const independent=await startPurchase({...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789ac'});
+   assert.equal(independent.status,200);
+   const independentId=(await independent.json()).orderId;
+   assert.equal(requests,3);
+   assert.equal([...records.values()].filter(({data})=>data.checkoutUrl && data.status==='pending').length,2);
+   assert.notEqual(independentId,orderId);
+  }
   return;
  }
  assert.equal((await notify({hash:'invalid'})).status,409);
@@ -553,6 +564,16 @@ test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재�
  assert.equal(requests,2);
  const reconciled=await operations(request({action:'reconcile',orderId:lostId},{token:operator}),{ip:'192.0.2.7'});
  assert.equal((await reconciled.json()).manualReconciliation,true);
+ for(const changes of [{var2:'incorrect'},{hash:'incorrect'},{price:'1'},{pay_state:'10'}]){
+  assert.equal((await notify({var1:lostId,mul_no:'131',pay_state:'8',...changes})).status,409);
+ }
+ assert.equal((await startPurchase(lost)).status,409);
+ assert.equal(requests,2);
+ assert.equal(await (await notify({var1:lostId,mul_no:'131',pay_state:'8'})).text(),'SUCCESS');
+ const canceledAttempt=await startPurchase(lost);
+ assert.equal(canceledAttempt.status,409);
+ assert.equal((await canceledAttempt.json()).restartCheckout,true);
+ assert.equal(requests,2);
  loseResponse=false;
  acceptContract=true;
  const withoutRecovery=await startPurchase({...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789ac',
