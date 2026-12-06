@@ -1,5 +1,5 @@
 import {saveBirthDraft} from './birth-handoff.js';
-import {checkoutKey,callbackKey,post,recordConversion,recordFunnel,reportKey,clearPurchaseStorage,rememberReport,forgetCheckout,forgetReport,recentOrder,forgetCheckoutAttempt} from '/purchase.js';
+import {checkoutKey,callbackKey,post,recordConversion,recordFunnel,reportKey,clearPurchaseStorage,rememberReport,forgetCheckout,forgetReport,recentOrder,forgetCheckoutAttempt,forgetPayappAttempt} from '/purchase.js';
 
 const status = document.querySelector('#status');
 const retry = document.querySelector('#retry');
@@ -76,6 +76,7 @@ renew.addEventListener('submit',async event=>{
   event.submitter.disabled = true;
   try {
     const result = await post('access',{orderId:renew.elements.orderId.value.trim()});
+    if (result.orderId===recentOrder()) forgetPayappAttempt();
     rememberReport(result);
     await showReport(result);
   } catch(error) {
@@ -136,6 +137,7 @@ const payappReturn=params.get('payapp')==='1';
 if(payappReturn || params.get('restore')==='1' && recentOrder()){
   try{
     const result=await post('access',{orderId:payappReturn?(params.get('orderId')||recentOrder()):recentOrder()});
+    if (result.orderId===recentOrder()) forgetPayappAttempt();
     rememberReport(result);
     saveBirthDraft(null);
     forgetCheckoutAttempt();

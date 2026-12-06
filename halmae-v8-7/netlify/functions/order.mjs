@@ -112,7 +112,7 @@ export default async (req,context) => {
   }else await store.setJSON(orderId,order);
   if(isPayapp){
     if(order.policyAcceptance?.payappProvisionAccepted!==true || order.policyAcceptance.digest!==config.policy.digest){
-      return json({error:'현재 제3자 제공 안내를 확인한 뒤 새 주문을 시작해 주세요.',restartCheckout:true},409);
+      return json({error:'이전 주문과 현재 제3자 제공 안내가 달라요. 기존 주문 상태를 고객센터에서 확인해 주세요.'},409);
     }
     if(order.payappContractIdentity!==fingerprint('contract-email',contractEmail,config)) return json({error:'기존 주문의 계약서면 이메일을 확인해 주세요.'},409);
     const checkout=await preparePayappCheckout(store,config,order,paymentPhone,contractEmail);
