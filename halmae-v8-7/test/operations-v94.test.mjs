@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {scryptSync} from 'node:crypto';
 import admin from '../netlify/functions/admin.mjs';
-import {compareSettlements,summarize} from '../netlify/lib/admin-ledger.mjs';
+import {compareSettlements,payappFinance,summarize} from '../netlify/lib/admin-ledger.mjs';
 import {materializeReport} from '../netlify/lib/report-delivery.mjs';
 import {verifyProvider,sign} from '../netlify/lib/shared.mjs';
 
@@ -119,4 +119,30 @@ test('열람이 끝난 주문은 금융 스냅샷을 남긴 뒤 고객 데이터
  assert.ok([...archive.keys()].some(key=>key.includes('/finance/')));
  assert.doesNotMatch(JSON.stringify([...archive.values()]),/1988-10-08/);
  assert.equal(ops.get('retention/latest').erased,1);
+});
+
+
+test('페이앱 기존 승인 한 건과 부분·전액 환불을 중복 없이 읽기 전용으로 집계한다',()=>{
+ const orderId='HM-12345678-abcd-4123-9123-0123456789ab';
+ const approval={orderId,transactionId:'123',amount:24900,approvedAt:'2026-12-05T10:48:41.000Z',status:'approved'};
+ const project=value=>payappFinance({key:'payapp/order/'+orderId,value});
+ const approved=project(approval);
+ assert.deepEqual(summarize([]).totals,{count:0,gross:0,refund:0,net:0,undatedRefund:0});
+ for(let i=0;i<2;i++){
+  assert.deepEqual(summarize([approved,project(approval)]).totals,
+   {count:1,gross:24900,refund:0,net:24900,undatedRefund:0});
+ }
+ const partial={transactionId:'124',amount:4900,observedAt:Date.parse('2026-12-06T15:00:00Z')};
+ const partiallyRefunded=project({...approval,status:'partial',partialCancellations:[partial,partial]});
+ assert.equal(summarize([approved,partiallyRefunded]).totals.net,20000);
+ const canceled=project({...approval,status:'canceled',partialCancellations:[partial,partial],
+  cancellationObservedAt:Date.parse('2026-12-07T15:00:00Z')});
+ const {totals,daily}=summarize([approved,partiallyRefunded,canceled,canceled]);
+ assert.deepEqual(totals,{count:1,gross:24900,refund:24900,net:0,undatedRefund:0});
+ assert.equal(daily['2026-12-07'].refund,4900);
+ assert.equal(daily['2026-12-08'].refund,20000);
+ for(const status of ['pending','requesting','request-canceled']) assert.equal(project({...approval,status}),null);
+ assert.equal(project({...approval,status:'canceled',approvedAt:undefined}),null);
+ const legacy=project({...approval,status:'partial',partialCancellation:{transactionId:'124',amount:4900}});
+ assert.equal(summarize([legacy]).totals.undatedRefund,4900);
 });

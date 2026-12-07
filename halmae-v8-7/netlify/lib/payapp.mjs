@@ -86,14 +86,14 @@ export function reconcilePayapp(config,order,fields,now=Date.now()){
   const total=previous.reduce((sum,item)=>sum+item.amount,value);
   if(total>order.amount) return null;
   return {...order,status:total===order.amount?'canceled':'partial',cancellationObservedAt:now,
-   partialCancellations:[...previous,{transactionId,amount:value}]};
+   partialCancellations:[...previous,{transactionId,amount:value,observedAt:now}]};
  }
  if(terminal.has(order.status)){
   if(order.status==='partial' && ['9','64'].includes(state)) return {...order,status:'canceled',cancellationObservedAt:now};
   return order;
  }
  if(['9','64'].includes(state)) return {...order,status:'canceled',cancellationObservedAt:now};
- if(partial) return {...order,status:'partial',cancellationObservedAt:now,partialCancellation:{transactionId,amount:Number(amount)}};
+ if(partial) return {...order,status:'partial',cancellationObservedAt:now,partialCancellation:{transactionId,amount:Number(amount),observedAt:now}};
  if(['8','32'].includes(state)) return order.status==='pending'?{...order,status:'request-canceled'}:order;
  if(['1','10'].includes(state)) return order;
  if(state!=='4'||get('pay_type')!=='1') return null;
