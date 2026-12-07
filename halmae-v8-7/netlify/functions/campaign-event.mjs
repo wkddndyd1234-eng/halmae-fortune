@@ -11,7 +11,7 @@ export default async req => {
  const context=campaignContext(input?.context);
  if(!context) return json({},400);
  try{
-  if(!await recordStage(campaignStore(),context,input.stage)) return json({},400);
+  if(!await recordStage(campaignStore(),context,input.stage,input.event)) return json({},400);
   return json({ok:true});
  }catch{return json({},503);}
 };

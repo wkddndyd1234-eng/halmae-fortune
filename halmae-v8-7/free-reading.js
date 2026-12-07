@@ -292,6 +292,7 @@ if('IntersectionObserver' in window){
   if(!entries.some(entry=>entry.isIntersecting)) return;
   recordConversion('ledger_preview_end');
   recordConversion('report_sample_view');
+  recordFunnel('preview_view');
   sampleObserver.disconnect();
  });
  sampleObserver.observe(byId('reportSample'));

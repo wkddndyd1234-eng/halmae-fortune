@@ -121,14 +121,16 @@ test('운영 주문 재시도, 승인 응답 유실, 정산 기록, 결제 취�
  assert.equal((await order(request({...birth,policyVersion:'old-version'}))).status,400);
  assert.equal((await order(request({...birth,policyDigest:'old-digest'}))).status,400);
  const attribution={source:'naver',medium:'cpc',campaign:'newyear_2027'};
- const tagged={...birth,attribution:{...attribution,email:birth.email}};
+ const visit='12345678-abcd-4123-9123-0123456789ab';
+ const tagged={...birth,campaignContext:{attribution:{...attribution,email:birth.email},visit}};
  const attempts=await Promise.all([order(request(tagged)),order(request(tagged))]);
  assert.ok(attempts.every(response=>response.ok));
  const cookie=attempts[0].headers.get('set-cookie').split(';')[0];
  const [first,second]=await Promise.all(attempts.map(response=>response.json()));
  const tags=[...records].filter(([key])=>key.includes('/halmae-live-campaigns/order/'));
  assert.equal(tags.length,1);
- assert.deepEqual(tags[0][1],{attribution});
+ assert.deepEqual(tags[0][1].attribution,attribution);
+ assert.match(tags[0][1].session,/^[a-f0-9]{64}$/);
  const contractInput={action:'contract',orderId:first.orderId};
  assert.equal((await access(request(contractInput,{cookie}))).status,404);
  assert.equal(first.orderId,second.orderId);

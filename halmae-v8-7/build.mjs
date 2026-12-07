@@ -26,6 +26,10 @@ await Promise.all(artNames.map(name=>{
 await Promise.all(['share.jpg','favicon.png','host.webp','hanok.webp'].map(file=>
   copyFile(new URL('./art/'+file,import.meta.url),new URL('art/'+file,output))));
 if(process.env.PAYMENT_RUNTIME_TIER==='production'){
+ if(process.env.CAMPAIGN_MEASUREMENT_ENABLED==='true'){
+  const purchase=new URL('purchase.js',output);
+  await writeFile(purchase,(await readFile(purchase,'utf8')).replace('const campaignBuildEnabled=false;','const campaignBuildEnabled=true;'));
+ }
  const index=new URL('index.html',output);
  const html=await readFile(index,'utf8');
  await writeFile(index,html

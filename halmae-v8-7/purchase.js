@@ -25,16 +25,28 @@ const conversionKey = 'halmae-conversion-counts';
 const variantKey = 'halmae-reading-variant';
 const variants = new Set(['ledger','story']);
 const funnelKey='halmae-funnel-v1';
-const funnelStages=new Set(['home_view','reading_start','reading_complete','purchase_click','checkout_view','payment_approved','test_payment_approved']);
+const funnelStages=new Set(['home_view','reading_start','reading_complete','preview_view','purchase_click','checkout_view','payment_approved','test_payment_approved']);
 const campaignKey='halmae-campaign-v1';
+const campaignBuildEnabled=false;
+
+export const analyticsOptOutKey='halmae-analytics-opt-out';
 
 export function visitCampaign() {
   try {
+    if(localStorage.getItem(analyticsOptOutKey)==='1') return null;
     const persisted=sessionStorage.getItem(campaignKey);
     if(persisted) return JSON.parse(persisted);
     const params=new URLSearchParams(location.search);
-    const attribution=Object.fromEntries(['source','medium','campaign'].map(key=>[key,params.get('utm_'+key)]));
-    if(!Object.values(attribution).every(value=>value&&/^[a-z][a-z0-9_-]{0,47}$/.test(value))) return null;
+    const attribution=Object.fromEntries(['source','medium','campaign'].map(key=>[key,params.get('utm_'+key)?.toLowerCase()]));
+    if(!Object.values(attribution).every(value=>value&&/^[a-z][a-z0-9_-]{0,47}$/.test(value))){
+      let host='';
+      try { host=new URL(document.referrer).hostname; } catch { /* No referrer. */ }
+      const domain=name=>host===name||host.endsWith('.'+name);
+      const source=domain('instagram.com')?'instagram':domain('facebook.com')||domain('fb.com')?'facebook':
+        domain('youtube.com')||domain('youtu.be')?'youtube':domain('clip.naver.com')?'naver_clip':
+        host===location.hostname?'unknown':host?'other':params.has('utm_source')?'unknown':'direct';
+      Object.assign(attribution,{source,medium:host?'referral':'none',campaign:'unassigned'});
+    }
     const context={attribution,visit:crypto.randomUUID()};
     sessionStorage.setItem(campaignKey,JSON.stringify(context));
     return context;
@@ -52,13 +64,13 @@ export function recordFunnel(stage) {
   if(!funnelStages.has(stage)) return;
   try {
     const progress=readFunnel();
-    if(progress[stage]) return;
     sessionStorage.setItem(funnelKey,JSON.stringify({...progress,[stage]:true}));
   } catch { /* Purchase works even when browser storage is unavailable. */ }
   if(stage==='payment_approved'||stage==='test_payment_approved') return;
+  if(!campaignBuildEnabled) return;
   const context=visitCampaign();
   if(context) void fetch('/.netlify/functions/campaign-event',{
-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context,stage}),
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context,stage,event:crypto.randomUUID()}),
     credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
   }).catch(()=>{});
 }

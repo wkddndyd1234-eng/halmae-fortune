@@ -11,7 +11,7 @@ import {normalizeBirth} from '../lib/saju.mjs';
 import {DAY,ORDER_NAME,PRICE,checkoutScope,paymentConfig} from '../lib/payment-config.mjs';
 import {contractTerms} from '../lib/commerce-contract.mjs';
 import {savePolicy} from '../lib/contract-archive.mjs';
-import {campaign, campaignStore, linkCampaign} from '../lib/campaigns.mjs';
+import {campaignContext, campaignStore, linkCampaign} from '../lib/campaigns.mjs';
 
 export default async (req,context) => {
  if (req.method !== 'POST') return json({error:'Method not allowed'},405);
@@ -116,6 +116,12 @@ export default async (req,context) => {
     }
     if(order.payappContractIdentity!==fingerprint('contract-email',contractEmail,config)) return json({error:'기존 주문의 계약서면 이메일을 확인해 주세요.'},409);
     const checkout=await preparePayappCheckout(store,config,order,paymentPhone,contractEmail);
+    const attribution=campaignContext(x.campaignContext);
+    if(!config.pilot && process.env.CAMPAIGN_MEASUREMENT_ENABLED==='true' && attribution){
+      const save=Promise.resolve().then(()=>linkCampaign(campaignStore(),orderId,attribution.attribution,attribution.visit)).catch(()=>{});
+      if(typeof context?.waitUntil==='function') context.waitUntil(save);
+      else await save;
+    }
     const response=json(checkout.body,checkout.status);
     response.headers.set('Set-Cookie',browserHeader(credential,'Lax'));
     return response;
@@ -145,7 +151,10 @@ export default async (req,context) => {
     }
   }
   if(live && process.env.CAMPAIGN_MEASUREMENT_ENABLED==='true'){
-    try { await linkCampaign(campaignStore(),orderId,campaign(x.attribution)); }
+    try {
+      const context=campaignContext(x.campaignContext);
+      if(context && !config.pilot) await linkCampaign(campaignStore(),orderId,context.attribution,context.visit);
+    }
     catch { /* Measurement outages must not interrupt checkout. */ }
   }
   const response = json(result);
