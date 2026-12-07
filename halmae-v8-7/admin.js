@@ -37,6 +37,12 @@ async function refresh(){
  try {
   data=await api({action:'dashboard'});
   fill('orders',data.list.map(row=>[row.orderId,row.financialStatus??row.status,amount(row.amount),row.issuance]),'표시할 주문이 없습니다.');
+  const {totals,salesScope}=data;
+  const scope={production:'정식 운영',pilot:'파일럿 검수',test:'테스트'}[salesScope];
+  fill('sales-total',[[scope,'결제 '+totals.count+'건','총매출 '+amount(totals.gross),
+   '취소·환불 '+amount(totals.refund),'순매출 '+amount(totals.net)]],'');
+  byId('settlement-note').textContent='검증된 정산 예정액·실제 정산액 자료가 없습니다.'+
+   (totals.undatedRefund?' 일자 미확인 환불 '+amount(totals.undatedRefund)+'은 전체 합계에 포함됩니다.':'');
   fill('sales',[...Object.entries(data.daily),...Object.entries(data.monthly)].sort(([a],[b])=>b.localeCompare(a))
    .map(([day,row])=>[day,'승인 '+amount(row.gross),'환불 '+amount(row.refund)]),'집계할 운영 거래가 없습니다.');
   fill('issues',data.issues.map(row=>[row.orderId,row.financialStatus??row.issuance,row.mail]),'표시할 점검 주문이 없습니다.');

@@ -1,4 +1,5 @@
 import {orderPattern} from './entitlement.mjs';
+import {validOrderAmount} from './payment-config.mjs';
 import {financeStore,orders} from './shared.mjs';
 
 export async function scan(store,prefix='',limit=1000){
@@ -22,6 +23,32 @@ export function safeOrder(order){
   issuance:order.reportState??(order.status.endsWith('-paid')?'awaiting-first-opening':'pending')};
 }
 
+// Project only the PayApp records written by authenticated feedback.
+export function payappFinance({key,value}){
+ if(!value || key!=='payapp/order/'+value.orderId || !orderPattern.test(value.orderId) ||
+    !['approved','partial','canceled'].includes(value.status) ||
+    !/^[1-9]\d{0,19}$/.test(value.transactionId??'') || !validOrderAmount(value.amount) ||
+    !Number.isFinite(Date.parse(value.approvedAt))) return null;
+ const partials=new Map();
+ for(const part of value.partialCancellations??(value.partialCancellation?[value.partialCancellation]:[])){
+  if(part && /^[1-9]\d{0,19}$/.test(part.transactionId??'') && part.transactionId!==value.transactionId &&
+     Number.isSafeInteger(part.amount) && part.amount>0) partials.set(part.transactionId,part);
+ }
+ const cancellations=[...partials.values()].map(part=>({
+  transactionKey:'payapp:'+part.transactionId,cancelAmount:part.amount,cancelStatus:'DONE',
+  canceledAt:Number.isFinite(part.observedAt)?new Date(part.observedAt).toISOString():null,
+ }));
+ const partialAmount=cancellations.reduce((total,item)=>total+item.cancelAmount,0);
+ if(partialAmount>value.amount) return null;
+ if(value.status==='canceled' && partialAmount<value.amount) cancellations.push({
+  transactionKey:'payapp:full:'+value.transactionId,cancelAmount:value.amount-partialAmount,cancelStatus:'DONE',
+  canceledAt:Number.isFinite(value.cancellationObservedAt)?new Date(value.cancellationObservedAt).toISOString():null,
+ });
+ return {value:{orderId:value.orderId,provider:'payapp',transactionKey:value.transactionId,amount:value.amount,
+  balanceAmount:value.status==='canceled'?0:value.amount-partialAmount,approvedAt:value.approvedAt,cancellations,
+  status:{approved:'DONE',partial:'PARTIAL_CANCELED',canceled:'CANCELED'}[value.status]}};
+}
+
 export function summarize(finance){
  const newest=new Map();
  for(const {value} of finance){
@@ -31,6 +58,7 @@ export function summarize(finance){
     value.balanceAmount===old.balanceAmount && String(value.observedAt)>String(old.observedAt)) newest.set(value.orderId,value);
  }
  const daily={},monthly={};
+ const totals={count:0,gross:0,refund:0,net:0,undatedRefund:0};
  const add=(at,kind,value)=>{
   if(!Number.isFinite(Date.parse(at))||!Number.isSafeInteger(value)) return;
   const kst=new Date(Date.parse(at)+9*3600000).toISOString().slice(0,10);
@@ -40,12 +68,21 @@ export function summarize(finance){
   }
  };
  for(const item of newest.values()){
+  if(!Number.isFinite(Date.parse(item.approvedAt)) || !Number.isSafeInteger(item.amount)) continue;
+  totals.count++;
+  totals.gross+=item.amount;
   add(item.approvedAt,'gross',item.amount);
   const unique=new Map((item.cancellations??[]).filter(cancel=>cancel.cancelStatus==='DONE'&&cancel.transactionKey)
    .map(cancel=>[cancel.transactionKey,cancel]));
-  for(const cancel of unique.values()) add(cancel.canceledAt,'refund',cancel.cancelAmount);
+  for(const cancel of unique.values()){
+   if(!Number.isSafeInteger(cancel.cancelAmount)) continue;
+   totals.refund+=cancel.cancelAmount;
+   if(!Number.isFinite(Date.parse(cancel.canceledAt))) totals.undatedRefund+=cancel.cancelAmount;
+   add(cancel.canceledAt,'refund',cancel.cancelAmount);
+  }
  }
- return {daily,monthly,newest};
+ totals.net=totals.gross-totals.refund;
+ return {daily,monthly,newest,totals};
 }
 
 export async function dashboard(config){
@@ -53,7 +90,8 @@ export async function dashboard(config){
  const raw=await scan(orderStore,'HM-');
  const finance=config.mode==='live'?await scan(financeStore(),'finance/'):{records:[],truncated:false};
  const legacy=config.mode==='live'?await scan(orderStore,'finance/'):{records:[],truncated:false};
- const {newest,daily,monthly}=summarize([...legacy.records,...finance.records]);
+ const payapp=config.mode==='live'?await scan(orderStore,'payapp/order/'):{records:[],truncated:false};
+ const {newest,daily,monthly,totals}=summarize([...legacy.records,...finance.records,...payapp.records.map(payappFinance).filter(Boolean)]);
  const delivery=new Map((await scan(orderStore,'delivery/')).records.map(({key,value})=>[key.split('/').at(-1),value?.state]));
  const mail=new Map((await scan(orderStore,'recovery/delivery/')).records.map(({key,value})=>[key.split('/').at(-1),value?.state]));
  const list=raw.records.filter(({key,value})=>orderPattern.test(key)&&value).map(({value})=>{
@@ -64,10 +102,10 @@ export async function dashboard(config){
  const issues=list.filter(row=>row.issuance==='retry-needed' || row.mail==='retry-needed' ||
   config.mode==='live' && row.approvedAt && !row.financialStatus ||
   ['CANCELED','PARTIAL_CANCELED'].includes(row.financialStatus));
- return {list,daily,monthly,issues,finance:[...newest.values()].map(row=>({
+ return {list,daily,monthly,totals,salesScope:config.pilot?'pilot':config.mode==='live'?'production':'test',issues,finance:[...newest.values()].map(row=>({
   orderId:row.orderId,status:row.status,amount:row.amount,balanceAmount:row.balanceAmount,
   approvedAt:row.approvedAt??null,transactionKey:row.transactionKey??null,
- })),truncated:raw.truncated||finance.truncated||legacy.truncated};
+ })),truncated:raw.truncated||finance.truncated||legacy.truncated||payapp.truncated};
 }
 
 function approvedDay(row){
@@ -87,10 +125,14 @@ function validScope(scope){
 export async function compareFullRange(config,provided,scope){
  if(!validScope(scope)) throw Error('invalid scope');
  const matching=[];
- for(const store of [orders(config),financeStore()]){
-  for await(const page of store.list({prefix:'finance/',paginate:true})){
+ const orderStore=orders(config);
+ for(const [store,prefix] of [[orderStore,'finance/'],[financeStore(),'finance/'],[orderStore,'payapp/order/']]){
+  for await(const page of store.list({prefix,paginate:true})){
    for(let i=0;i<page.blobs.length;i+=12){
-    const rows=await Promise.all(page.blobs.slice(i,i+12).map(({key})=>store.get(key,{type:'json'})));
+    const rows=await Promise.all(page.blobs.slice(i,i+12).map(async({key})=>{
+     const value=await store.get(key,{type:'json'});
+     return prefix==='payapp/order/'?payappFinance({key,value})?.value:value;
+    }));
     for(const value of rows){
      if(!value) continue;
      const day=approvedDay(value);
