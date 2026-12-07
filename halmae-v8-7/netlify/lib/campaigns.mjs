@@ -13,6 +13,12 @@ export function campaignEnabled(req){
  return process.env.CAMPAIGN_MEASUREMENT_ENABLED==='true' && config?.mode==='live' && !config.pilot;
 }
 
+export async function campaignCollectionActive(store,orderCreatedAt){
+ const setting=await store.get('settings/collection',{type:'json'});
+ return setting?.enabled===true && (orderCreatedAt===undefined ||
+  Number.isFinite(setting.startedAt) && orderCreatedAt>=setting.startedAt);
+}
+
 export function campaign(value){
  if(!['source','medium','campaign'].every(key=>typeof value?.[key]==='string'&&slug.test(value[key]))) return null;
  const {source,medium,campaign}=value;
@@ -37,8 +43,8 @@ export async function recordStage(store,context,stage,event,now=Date.now()){
  return true;
 }
 
-export async function linkCampaign(store,orderId,attribution,visit){
- await store.setJSON(orderKey(orderId),{attribution,...(uuid.test(visit??'')?{session:digest(visit)}:{})},{onlyIfNew:true});
+export async function linkCampaign(store,orderId,attribution,visit,now=Date.now()){
+ await store.setJSON(orderKey(orderId),{attribution,createdAt:now,...(uuid.test(visit??'')?{session:digest(visit)}:{})},{onlyIfNew:true});
 }
 
 export function campaignRange(period,now=Date.now()){
@@ -112,7 +118,8 @@ export async function campaignReport(store,verified,stageRecords,spendRecords,re
  const ids=[...new Set([...approvals.map(item=>item.orderId),...requestById.keys()])];
  const links=new Map();
  for(let i=0;i<ids.length;i+=12) await Promise.all(ids.slice(i,i+12).map(async id=>{
-  links.set(id,await store.get(orderKey(id),{type:'json'}));
+  const link=await store.get(orderKey(id),{type:'json'});
+  if(link && (!link.createdAt || link.createdAt>Date.now()-90*86400000)) links.set(id,link);
  }));
  for(const item of requestById.values()){
   if(!includes(day(item.createdAt))) continue;
@@ -152,16 +159,22 @@ export async function campaignReport(store,verified,stageRecords,spendRecords,re
 export async function loadCampaignReport(config,store,period='all'){
  const range=campaignRange(period);
  const orderStore=orders(config);
- const [dated,old,spend,current,legacy,payapp]=await Promise.all([
+ const [dated,old,spend,current,legacy,payapp,history,collectionActive]=await Promise.all([
   listStageKeys(store,'stage-v2/'),range?{records:[],truncated:false}:listStageKeys(store,'stage/'),
   range?{records:[],truncated:false}:scan(store,'spend/'),scan(financeStore(),'finance/',10000),
   scan(orderStore,'finance/',10000),scan(orderStore,'payapp/order/',10000),
+  scan(store,'aggregate/day/',4000),campaignCollectionActive(store),
  ]);
  const requests=payapp.records.filter(({key,value})=>value && key==='payapp/order/'+value.orderId &&
   /^[1-9]\d{0,19}$/.test(value.transactionId??'') && validOrderAmount(value.amount)).map(({value})=>value);
+ const rawCutoff=day(Date.now()-90*86400000);
+ const archivedDays=new Set(history.records.map(({key})=>key.slice(-10)));
  return {...await campaignReport(store,[...legacy.records,...current.records,...payapp.records.map(payappFinance).filter(Boolean)],
-  [...old.records,...dated.records],spend.records,requests,range),range,
-  truncated:[old,dated,spend,current,legacy,payapp].some(result=>result.truncated)};
+  [...old.records,...dated.records.filter(({key})=>key.split('/')[1]>rawCutoff&&!archivedDays.has(key.split('/')[1]))],spend.records,requests,range),range,
+  collectionActive,
+  historical:history.records.filter(({key})=>!range || key.slice(-10)>=range.from && key.slice(-10)<=range.to)
+   .map(({key,value})=>({date:key.slice(-10),...value})),
+  truncated:[old,dated,spend,current,legacy,payapp,history].some(result=>result.truncated)};
 }
 
 async function listStageKeys(store,prefix){

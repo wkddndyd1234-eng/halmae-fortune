@@ -110,3 +110,46 @@ test('verified PayApp snapshots report a partial refund on its Korean processing
  assert.deepEqual([report.total.approved,report.total.gross,report.total.refund,report.total.netSales],[0,0,4900,-4900]);
  assert.equal(report.rows[0].attribution,null);
 });
+
+test('analytics expiry keeps an anonymous checkpoint, is retry-safe, and leaves legal data alone',async()=>{
+ const {pruneCampaignRecords}=await import('../netlify/lib/campaign-retention.mjs');
+ const day='2026-09-01';
+ const records=new Map();
+ for(let i=0;i<5;i++){
+  const hash=String(i).repeat(64);
+  records.set('stage-v2/'+day+'/home_view/instagram/social/test/'+hash+'/'+hash,true);
+ }
+ records.set('stage-v2/'+day+'/preview_view/instagram/social/test/'+'0'.repeat(64)+'/'+'0'.repeat(64),true);
+ const fresh='stage-v2/2026-12-06/home_view/direct/none/unassigned/'+'0'.repeat(64)+'/'+'0'.repeat(64);
+ records.set(fresh,true);
+ records.set('order/'+'a'.repeat(64),{createdAt:Date.parse('2026-09-01T00:00:00Z')});
+ records.set('finance/fixture',{amount:24900});
+ records.set('contract/fixture',{saved:true});
+ const store={
+  get:async key=>records.get(key),
+  setJSON:async(key,value)=>{if(!records.has(key)) records.set(key,value);},
+  delete:async key=>{if(key.includes('/preview_view/')) throw Error('temporary deletion failure');records.delete(key);},
+  async *list({prefix}){yield {blobs:[...records.keys()].filter(key=>key.startsWith(prefix)).map(key=>({key}))};},
+ };
+ const now=Date.parse('2026-12-07T00:00:00Z');
+ await assert.rejects(pruneCampaignRecords(store,now),/temporary/);
+ const key='aggregate/day/'+day;
+ const archived=records.get(key);
+ assert.deepEqual(archived,{statistics:{home_view:{events:5,sessions:5}}});
+ store.delete=async key=>records.delete(key);
+ await pruneCampaignRecords(store,now);
+ assert.deepEqual(records.get(key),archived);
+ assert.deepEqual([...records.keys()].sort(),[key,fresh,'finance/fixture','contract/fixture'].sort());
+});
+
+test('collection defaults off and earlier orders cannot acquire campaign credit',async()=>{
+ const {campaignCollectionActive}=await import('../netlify/lib/campaigns.mjs');
+ const store=fixtureStore('collection-switch-fixture');
+ assert.equal(await campaignCollectionActive(store),false);
+ await store.setJSON('settings/collection',{enabled:true,startedAt:100});
+ assert.equal(await campaignCollectionActive(store),true);
+ assert.equal(await campaignCollectionActive(store,99),false);
+ assert.equal(await campaignCollectionActive(store,100),true);
+ await store.setJSON('settings/collection',{enabled:false,startedAt:100});
+ assert.equal(await campaignCollectionActive(store,100),false);
+});

@@ -11,7 +11,7 @@ import {normalizeBirth} from '../lib/saju.mjs';
 import {DAY,ORDER_NAME,PRICE,checkoutScope,paymentConfig} from '../lib/payment-config.mjs';
 import {contractTerms} from '../lib/commerce-contract.mjs';
 import {savePolicy} from '../lib/contract-archive.mjs';
-import {campaignContext, campaignStore, linkCampaign} from '../lib/campaigns.mjs';
+import {campaignCollectionActive, campaignContext, campaignStore, linkCampaign} from '../lib/campaigns.mjs';
 
 export default async (req,context) => {
  if (req.method !== 'POST') return json({error:'Method not allowed'},405);
@@ -118,7 +118,10 @@ export default async (req,context) => {
     const checkout=await preparePayappCheckout(store,config,order,paymentPhone,contractEmail);
     const attribution=campaignContext(x.campaignContext);
     if(!config.pilot && process.env.CAMPAIGN_MEASUREMENT_ENABLED==='true' && attribution){
-      const save=Promise.resolve().then(()=>linkCampaign(campaignStore(),orderId,attribution.attribution,attribution.visit)).catch(()=>{});
+      const save=Promise.resolve().then(async()=>{
+        const campaigns=campaignStore();
+        if(await campaignCollectionActive(campaigns,order.createdAt)) await linkCampaign(campaigns,orderId,attribution.attribution,attribution.visit);
+      }).catch(()=>{});
       if(typeof context?.waitUntil==='function') context.waitUntil(save);
       else await save;
     }
@@ -153,7 +156,10 @@ export default async (req,context) => {
   if(live && process.env.CAMPAIGN_MEASUREMENT_ENABLED==='true'){
     try {
       const context=campaignContext(x.campaignContext);
-      if(context && !config.pilot) await linkCampaign(campaignStore(),orderId,context.attribution,context.visit);
+      if(context && !config.pilot){
+        const campaigns=campaignStore();
+        if(await campaignCollectionActive(campaigns,order.createdAt)) await linkCampaign(campaigns,orderId,context.attribution,context.visit);
+      }
     }
     catch { /* Measurement outages must not interrupt checkout. */ }
   }

@@ -64,9 +64,17 @@ export default async (req,context)=>{
    }
    return json({...data,retention:await store.get('retention/latest',{type:'json'})});
   }
-  if(action==='campaign-export'||action==='campaign-spend'){
+  if(['campaign-export','campaign-spend','campaign-collection'].includes(action)){
    if(provider.mode!=='live'||provider.pilot||process.env.CAMPAIGN_MEASUREMENT_ENABLED!=='true') return denied();
    const campaigns=campaignStore();
+   if(action==='campaign-collection'){
+    if(typeof input.enabled!=='boolean' || (input.enabled && process.env.CAMPAIGN_RETENTION_ENABLED!=='true')) return denied();
+    const existing=await campaigns.get('settings/collection',{type:'json'});
+    await campaigns.setJSON('settings/collection',{enabled:input.enabled,
+     startedAt:existing?.startedAt??(input.enabled?Date.now():null)});
+    await audit(store,action,'ok');
+    return json({enabled:input.enabled});
+   }
    if(action==='campaign-export'){
     if(!['today','yesterday','week','month','all'].includes(input.period??'all')) return json({error:'조회 기간을 확인해 주세요.'},400);
     return json(await loadCampaignReport(provider,campaigns,input.period??'all'));

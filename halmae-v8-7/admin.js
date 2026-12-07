@@ -215,17 +215,26 @@ function campaignLabel(attribution){
  return attribution ? [attribution.source,attribution.medium,attribution.campaign].join(' / ') : '출처 미확인 거래';
 }
 byId('campaign-refresh').addEventListener('click',event=>run(event.currentTarget,async()=>{
- const {rows,platforms:channels,total,truncated}=await campaignResult();
+ const {rows,platforms:channels,total,truncated,historical,collectionActive}=await campaignResult();
  byId('campaign-note').textContent=truncated?'집계 한도에 도달해 일부 기록만 표시합니다.':
-  '구매 전환율 '+rate(total.conversion)+' · 조회 기간에 방문과 결제 완료가 모두 연결된 세션 기준. 미리보기는 건너뛸 수 있습니다.';
+  (collectionActive?'수집 중 · ':'수집 중단 · ')+'구매 전환율 '+rate(total.conversion)+' · 조회 기간에 방문과 결제 완료가 모두 연결된 세션 기준. 미리보기는 건너뛸 수 있습니다.';
  fill('campaign-funnel',Object.entries(campaignStages).map(([key,label])=>[label,
   '이벤트 '+total.events[key], '세션 '+total.sessions[key],
   ...(key==='home_view'?[]:['직전 단계 이후 미도달 '+total.dropoff[key]])]),'수집 기록이 없습니다.');
+ fill('campaign-history',historical.filter(day=>Object.keys(day.statistics??{}).length).map(day=>[day.date+' 보존 통계',
+  ...Object.entries(day.statistics).map(([key,row])=>campaignStages[key]+' '+row.events+'회 / 일별 세션 '+row.sessions)]),
+  '보존된 일별 통계가 없습니다.');
  fill('campaign-performance',[{...total,label:'전체'},...channels,...rows].map(row=>[row.label??campaignLabel(row.attribution),
   '방문 '+row.sessions.home_view, '승인 '+row.approved, '전환 '+rate(row.conversion),
   '총매출 '+amount(row.gross),'취소·환불 '+amount(row.refund),'순매출 '+amount(row.netSales),
   '광고비 '+(row.spend===null?'—':amount(row.spend)),'순매출 ÷ 광고비 '+rate(row.roas)]),'수집 기록이 없습니다.');
 }));
+for(const [id,enabled] of [['campaign-pause',false],['campaign-resume',true]]){
+ byId(id).addEventListener('click',event=>run(event.currentTarget,async()=>{
+  await api({action:'campaign-collection',enabled});
+  byId('campaign-note').textContent=enabled?'분석 수집을 시작했습니다.':'새 분석 수집을 중단했습니다.';
+ }));
+}
 byId('campaign-exclude').addEventListener('click',event=>{
  try{
   const disabled=localStorage.getItem(analyticsOptOutKey)!=='1';

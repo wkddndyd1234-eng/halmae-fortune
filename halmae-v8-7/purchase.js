@@ -28,24 +28,35 @@ const funnelKey='halmae-funnel-v1';
 const funnelStages=new Set(['home_view','reading_start','reading_complete','preview_view','purchase_click','checkout_view','payment_approved','test_payment_approved']);
 const campaignKey='halmae-campaign-v1';
 const campaignBuildEnabled=false;
+let campaignPaused=false;
 
+export const analyticsConsentKey='halmae-analytics-consent-v1';
 export const analyticsOptOutKey='halmae-analytics-opt-out';
+
+export function analyticsUtm(search=location.search){
+  const params=new URLSearchParams(search);
+  const entries=['source','medium','campaign'].map(key=>[key,params.get('utm_'+key)?.toLowerCase()]);
+  return entries.every(([,value])=>value&&/^[a-z][a-z0-9_-]{0,47}$/.test(value))
+    ? Object.fromEntries(entries) : null;
+}
+
 
 export function visitCampaign() {
   try {
-    if(localStorage.getItem(analyticsOptOutKey)==='1') return null;
+    if(!campaignBuildEnabled || campaignPaused || localStorage.getItem(analyticsConsentKey)!=='yes' ||
+       localStorage.getItem(analyticsOptOutKey)==='1' || navigator.webdriver) return null;
     const persisted=sessionStorage.getItem(campaignKey);
     if(persisted) return JSON.parse(persisted);
     const params=new URLSearchParams(location.search);
-    const attribution=Object.fromEntries(['source','medium','campaign'].map(key=>[key,params.get('utm_'+key)?.toLowerCase()]));
-    if(!Object.values(attribution).every(value=>value&&/^[a-z][a-z0-9_-]{0,47}$/.test(value))){
+    let attribution=analyticsUtm();
+    if(!attribution){
       let host='';
       try { host=new URL(document.referrer).hostname; } catch { /* No referrer. */ }
       const domain=name=>host===name||host.endsWith('.'+name);
       const source=domain('instagram.com')?'instagram':domain('facebook.com')||domain('fb.com')?'facebook':
         domain('youtube.com')||domain('youtu.be')?'youtube':domain('clip.naver.com')?'naver_clip':
         host===location.hostname?'unknown':host?'other':params.has('utm_source')?'unknown':'direct';
-      Object.assign(attribution,{source,medium:host?'referral':'none',campaign:'unassigned'});
+      attribution={source,medium:host?'referral':'none',campaign:'unassigned'};
     }
     const context={attribution,visit:crypto.randomUUID()};
     sessionStorage.setItem(campaignKey,JSON.stringify(context));
@@ -69,11 +80,21 @@ export function recordFunnel(stage) {
   if(stage==='payment_approved'||stage==='test_payment_approved') return;
   if(!campaignBuildEnabled) return;
   const context=visitCampaign();
-  if(context) void fetch('/.netlify/functions/campaign-event',{
+  if(context && allowStageEvent(stage)) void fetch('/.netlify/functions/campaign-event',{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context,stage,event:crypto.randomUUID()}),
     credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
-  }).catch(()=>{});
+  }).then(response=>{if(response.status===204) campaignPaused=true;}).catch(()=>{});
 }
+function allowStageEvent(stage){
+  try{
+    const key='halmae-analytics-limit:'+stage;
+    const count=Number(sessionStorage.getItem(key)??0);
+    if(count>=5) return false;
+    sessionStorage.setItem(key,String(count+1));
+    return true;
+  }catch{return false;}
+}
+
 const events = new Set([
   'free_reading_start','free_reading_success','ledger_preview_mid','ledger_preview_end',
   'checkout_click','checkout_view','report_sample_view','test_order_created',

@@ -76,6 +76,7 @@ test('운영 주문 재시도, 승인 응답 유실, 정산 기록, 결제 취�
   else process.env.CAMPAIGN_MEASUREMENT_ENABLED=previousCampaignSetting;
  });
  const records=new Map(),approvals=[],refunds=[],mails=[];
+ records.set('/local/halmae-live-campaigns/settings/collection',{enabled:true,startedAt:0});
  let provider;
  let failApproval=true;
  t.mock.method(globalThis,'fetch',async (url,options)=>{
