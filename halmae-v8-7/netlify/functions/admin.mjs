@@ -21,7 +21,7 @@ export default async (req,context)=>{
   if(req.method==='GET'){
    const session=await sessionFor(req,config);
    return session?json({csrf:session.csrf,mode:provider.mode,
-    campaignsEnabled:provider.mode==='live'&&process.env.CAMPAIGN_MEASUREMENT_ENABLED==='true',
+    campaignsEnabled:provider.mode==='live'&&!provider.pilot&&process.env.CAMPAIGN_MEASUREMENT_ENABLED==='true',
     refundsEnabled:provider.mode==='live'&&process.env.PAYMENT_REFUNDS_APPROVED==='true'}):json({loginRequired:true,mfaRequired:Boolean(config.mfa)},403);
   }
   if(req.method!=='POST') return json({error:'Method not allowed'},405);
@@ -64,10 +64,21 @@ export default async (req,context)=>{
    }
    return json({...data,retention:await store.get('retention/latest',{type:'json'})});
   }
-  if(action==='campaign-export'||action==='campaign-spend'){
-   if(provider.mode!=='live'||process.env.CAMPAIGN_MEASUREMENT_ENABLED!=='true') return denied();
+  if(['campaign-export','campaign-spend','campaign-collection'].includes(action)){
+   if(provider.mode!=='live'||provider.pilot||process.env.CAMPAIGN_MEASUREMENT_ENABLED!=='true') return denied();
    const campaigns=campaignStore();
-   if(action==='campaign-export') return json(await loadCampaignReport(provider,campaigns));
+   if(action==='campaign-collection'){
+    if(typeof input.enabled!=='boolean' || (input.enabled && process.env.CAMPAIGN_RETENTION_ENABLED!=='true')) return denied();
+    const existing=await campaigns.get('settings/collection',{type:'json'});
+    await campaigns.setJSON('settings/collection',{enabled:input.enabled,
+     startedAt:existing?.startedAt??(input.enabled?Date.now():null)});
+    await audit(store,action,'ok');
+    return json({enabled:input.enabled});
+   }
+   if(action==='campaign-export'){
+    if(!['today','yesterday','week','month','all'].includes(input.period??'all')) return json({error:'조회 기간을 확인해 주세요.'},400);
+    return json(await loadCampaignReport(provider,campaigns,input.period??'all'));
+   }
    if(!await setSpend(campaigns,campaign(input.attribution),input.spend)) return json({error:'캠페인 항목과 광고비를 확인해 주세요.'},400);
    await audit(store,action,'ok');
    return json({ok:true});

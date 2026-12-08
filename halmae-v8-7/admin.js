@@ -1,3 +1,4 @@
+import {analyticsOptOutKey} from './purchase.js';
 const byId=id=>document.getElementById(id);
 const status=byId('status');
 const pane=byId('console');
@@ -199,11 +200,61 @@ byId('campaign-spend').addEventListener('submit',event=>{
   status.textContent='캠페인 누적 광고비를 저장했습니다.';
  });
 });
+const campaignStages={
+ home_view:'홈페이지 방문',reading_start:'무료 사주 시작',reading_complete:'무료 사주 완료',
+ preview_view:'유료 장부 미리보기',purchase_click:'구매 클릭',checkout_view:'주문서 진입',
+ payment_request:'결제 요청',payment_approved:'결제 완료',
+};
+const platforms={instagram:'인스타그램',facebook:'페이스북',youtube:'유튜브',naver_clip:'네이버 클립',direct:'직접 접속',other:'기타·미확인'};
+const rate=value=>value===null?'—':(value*100).toFixed(2)+'%';
+function campaignResult(){
+ return api({action:'campaign-export',period:byId('campaign-period').value});
+}
+function campaignLabel(attribution){
+ if(typeof attribution==='string') return platforms[attribution];
+ return attribution ? [attribution.source,attribution.medium,attribution.campaign].join(' / ') : '출처 미확인 거래';
+}
+byId('campaign-refresh').addEventListener('click',event=>run(event.currentTarget,async()=>{
+ const {rows,platforms:channels,total,truncated,historical,collectionActive}=await campaignResult();
+ byId('campaign-note').textContent=truncated?'집계 한도에 도달해 일부 기록만 표시합니다.':
+  (collectionActive?'수집 중 · ':'수집 중단 · ')+'구매 전환율 '+rate(total.conversion)+' · 조회 기간에 방문과 결제 완료가 모두 연결된 세션 기준. 미리보기는 건너뛸 수 있습니다.';
+ fill('campaign-funnel',Object.entries(campaignStages).map(([key,label])=>[label,
+  '이벤트 '+total.events[key], '세션 '+total.sessions[key],
+  ...(key==='home_view'?[]:['직전 단계 이후 미도달 '+total.dropoff[key]])]),'수집 기록이 없습니다.');
+ fill('campaign-history',historical.filter(day=>Object.keys(day.statistics??{}).length).map(day=>[day.date+' 보존 통계',
+  ...Object.entries(day.statistics).map(([key,row])=>campaignStages[key]+' '+row.events+'회 / 일별 세션 '+row.sessions)]),
+  '보존된 일별 통계가 없습니다.');
+ fill('campaign-performance',[{...total,label:'전체'},...channels,...rows].map(row=>[row.label??campaignLabel(row.attribution),
+  '방문 '+row.sessions.home_view, '승인 '+row.approved, '전환 '+rate(row.conversion),
+  '총매출 '+amount(row.gross),'취소·환불 '+amount(row.refund),'순매출 '+amount(row.netSales),
+  '광고비 '+(row.spend===null?'—':amount(row.spend)),'순매출 ÷ 광고비 '+rate(row.roas)]),'수집 기록이 없습니다.');
+}));
+for(const [id,enabled] of [['campaign-pause',false],['campaign-resume',true]]){
+ byId(id).addEventListener('click',event=>run(event.currentTarget,async()=>{
+  await api({action:'campaign-collection',enabled});
+  byId('campaign-note').textContent=enabled?'분석 수집을 시작했습니다.':'새 분석 수집을 중단했습니다.';
+ }));
+}
+byId('campaign-exclude').addEventListener('click',event=>{
+ try{
+  const disabled=localStorage.getItem(analyticsOptOutKey)!=='1';
+  if(disabled) localStorage.setItem(analyticsOptOutKey,'1');
+  else localStorage.removeItem(analyticsOptOutKey);
+  event.currentTarget.textContent=disabled?'이 브라우저의 운영자 방문 수집 재개':'이 브라우저의 운영자 방문 제외';
+  byId('campaign-note').textContent=disabled?'이 브라우저의 향후 방문이 제외됩니다.':'이 브라우저의 방문 수집을 재개했습니다.';
+ }catch{byId('campaign-note').textContent='브라우저 저장소를 사용할 수 없습니다.';}
+});
 byId('campaign-export').addEventListener('click',event=>run(event.currentTarget,async()=>{
- const {rows,truncated}=await api({action:'campaign-export'});
- if(truncated) throw Error('집계 한도를 초과했습니다. 일부 자료로는 캠페인 손익을 계산할 수 없습니다.');
- const columns=['source','medium','campaign','home_view','reading_start','reading_complete','purchase_click','checkout_view',
-  'approved','gross','refund','netSales','spend','estimatedContribution'];
- downloadCsv('halmae-campaigns.csv',columns,rows.map(({attribution,events,...sales})=>({...attribution,...events,...sales})));
+ const {rows,platforms:channels,total,truncated}=await campaignResult();
+ if(truncated) throw Error('집계 한도를 초과해 CSV를 저장할 수 없습니다.');
+ const keys=Object.keys(campaignStages);
+ const columns=['scope','source','medium','campaign',...keys,...keys.map(key=>key+'_sessions'),
+  ...keys.slice(1).map(key=>key+'_prior_dropoff'),'conversion','approved','gross','refund','netSales','spend','roas'];
+ const csvRow=(row,scope)=>({scope,...(typeof row.attribution==='string'?{source:row.attribution}:row.attribution),...row.events,
+  ...Object.fromEntries(keys.map(key=>[key+'_sessions',row.sessions[key]])),
+  ...Object.fromEntries(keys.slice(1).map(key=>[key+'_prior_dropoff',row.dropoff[key]])),
+  ...Object.fromEntries(columns.slice(-7).map(key=>[key,row[key]]))});
+ downloadCsv('halmae-campaigns.csv',columns,[csvRow(total,'all'),...channels.map(row=>csvRow(row,'platform')),
+  ...rows.map(row=>csvRow(row,'campaign'))]);
 }));
 start().catch(error=>{if(error.message.includes('비활성화')) status.textContent=error.message;});

@@ -146,6 +146,9 @@ updatePreview();
 
 recordConversion('checkout_view');
 recordFunnel('checkout_view');
+document.querySelector('#checkout-sample').addEventListener('toggle',event=>{
+  if(event.currentTarget.open) recordFunnel('preview_view');
+});
 let payapp=false;
 fetch(endpoint+'payment',{cache:'no-store'})
   .then(response => response.ok ? response.json() : {enabled:false})
@@ -258,7 +261,7 @@ form.addEventListener('submit', async event => {
       name:birth.name,birthDate:birth.birthDate,birthTime:birth.birthTime,gender:birth.gender,calendarType:birth.calendarType,isLeapMonth:birth.isLeapMonth,
       consent:form.elements.consent.checked,channel:customer?(payapp?'payapp-live':live?'toss-live':'toss-test'):'admin-demo',
       ...(customer&&payapp?{paymentPhone:data.paymentPhone,contractEmail:data.contractEmail,payappProvisionAccepted:form.elements.payappProvisionAccepted.checked}:{}),
-      ...(customer&&live?{attribution:visitCampaign()?.attribution,checkoutAttempt:payapp?payappAttempt():checkoutAttempt(),policyVersion:approvedPolicyVersion,policyDigest:approvedPolicyDigest,
+      ...(customer&&live?{campaignContext:visitCampaign(),checkoutAttempt:payapp?payappAttempt():checkoutAttempt(),policyVersion:approvedPolicyVersion,policyDigest:approvedPolicyDigest,
         withdrawalAcknowledged:form.elements.withdrawalAcknowledged.checked,immediateDelivery:form.elements.immediateDelivery.checked,termsAccepted:form.elements.termsAccepted.checked}:{}),
       ...(customer && form.elements.recoveryConsent.checked ?
         {email:payapp?data.contractEmail:data.email,recoveryConsent:true} : {}),

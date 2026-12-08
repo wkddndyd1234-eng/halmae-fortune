@@ -63,7 +63,17 @@
  </section>
   <section id="campaign-tools" class="panel" hidden>
    <h2>광고 캠페인</h2>
-   <p>UTM별 누적 성과입니다. 진행 차수마다 다른 캠페인 이름을 사용하고 광고비를 누적 금액으로 입력해 주세요.</p>
+   <p>한국 시간 기준입니다. 방문은 브라우저 탭 세션으로 집계합니다. 출처 정보가 전달되지 않은 방문은 직접 접속에 포함될 수 있어요.</p>
+   <label>조회 기간 <select id="campaign-period"><option value="today">오늘</option><option value="yesterday">어제</option><option value="week">최근 7일</option><option value="month">이번 달</option><option value="all" selected>전체 기간</option></select></label>
+   <button id="campaign-refresh" type="button">조회</button>
+   <button id="campaign-exclude" type="button">이 브라우저의 운영자 방문 제외</button>
+   <button id="campaign-pause" type="button">분석 수집 즉시 중단</button>
+   <button id="campaign-resume" type="button">분석 수집 시작</button>
+   <p id="campaign-note" role="status"></p>
+   <div id="campaign-funnel"></div>
+   <div id="campaign-history"></div>
+   <div id="campaign-performance"></div>
+   <p>캠페인별 누적 광고비는 전체 기간에서만 매출과 비교합니다. 정산액은 이 화면에서 집계하지 않습니다.</p>
    <form id="campaign-spend">
     <label>utm_source<input name="source" required maxlength="48" pattern="[a-z][a-z0-9_\-]{0,47}"></label>
     <label>utm_medium<input name="medium" required maxlength="48" pattern="[a-z][a-z0-9_\-]{0,47}"></label>

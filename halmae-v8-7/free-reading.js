@@ -8,8 +8,14 @@ import {fromFreeForm,saveBirthDraft,todayInKorea} from './birth-handoff.js';
 import {readPersonalReading} from './free-insights.js';
 import {cyclesForSaju} from './fortune-cycles.mjs';
 import {readingName} from './reading-name.mjs';
-import {readingVariant,recordConversion,recordFunnel} from './purchase.js';
+import {analyticsUtm,readingVariant,recordConversion,recordFunnel} from './purchase.js';
 recordFunnel('home_view');
+const entryUtm=analyticsUtm();
+const analyticsSettings=document.querySelector('#analytics-settings');
+if(entryUtm && analyticsSettings){
+ const tags=new URLSearchParams(Object.entries(entryUtm).map(([key,value])=>['utm_'+key,value]));
+ analyticsSettings.hash=tags.toString();
+}
 
 const arcIllustrations={
  'story-money':'선 안팎으로 나눈 동전',
@@ -292,6 +298,7 @@ if('IntersectionObserver' in window){
   if(!entries.some(entry=>entry.isIntersecting)) return;
   recordConversion('ledger_preview_end');
   recordConversion('report_sample_view');
+  recordFunnel('preview_view');
   sampleObserver.disconnect();
  });
  sampleObserver.observe(byId('reportSample'));
