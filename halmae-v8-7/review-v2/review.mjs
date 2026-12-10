@@ -130,6 +130,8 @@ function renderResult() {
  byId('symbol-image').src=artUrl(symbol.image);
  byId('symbol-image').alt=symbol.label;
  byId('offer-dedication').textContent=reading.name+' 님의 20장';
+ byId('offer-symbol').src=artUrl(symbol.image);
+ byId('offer-symbol').alt=symbol.label;
  byId('result-dialogue').textContent=reading.call+', 이리 좀 앉아봐라. 할매가 먼저 읽은 네 모습을 들려주마.';
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
   const node=element('article','','card topic-'+(index+1));
@@ -137,24 +139,28 @@ function renderResult() {
   header.append(element('p',topicIcons[index]+' '+card.label,'tag'),element('h2',card.title));
   const image=illustration(index===0&&symbol.image!=='gap'?symbol.image:topicArt[index],'card-art');
   const body=element('div','','topic-body');
-  body.append(...card.paragraphs.map((line,i)=>element('p',line,i===0?'card-lead':'')));
+  body.append(...card.segments.map(([title,line])=>{
+   const part=element('section','','free-meaning');
+   part.append(element('h3',title),element('p',line));
+   return part;
+  }));
   const echo=element('div','','reflection');
   echo.append(element('h3',index===0?'할매 말이 틀렸는지 봐라':'네 얘기 같으면 살짝 체크해 봐'),checklist(card.checks,true));
   const quote=inlineSpeech(card.closing,'smile');
   quote.classList.add('topic-closing');
-  if(index===0)node.append(header,image,chips(card.keywords.split(' · ')),body,echo,quote);
+  if(index===0)node.append(header,inlineSpeech(card.greeting,'welcome'),image,chips(card.keywords.split(' · ')),body,echo,quote);
   else if(index===1)node.append(header,inlineSpeech(card.greeting,'amused'),image,body,chips(card.keywords.split(' · ')),echo,quote);
   else if(index===2)node.append(image,header,chips(card.keywords.split(' · ')),inlineSpeech(card.greeting,'amused'),body,echo,quote);
-  else if(index===3)node.append(header,inlineSpeech(card.greeting,'thoughtful'),body,image,echo,quote);
+  else if(index===3)node.append(header,inlineSpeech(card.greeting,'thoughtful'),body,image,chips(card.keywords.split(' · ')),echo,quote);
   else {
    const annual=element('div','','annual-breakdown');
-   const signs=['◈','✦','♡','◷'];
+   const signs=['◈','✦','♡','☾','◷'];
    annual.append(...reading.annualCards.map(({title,body},i)=>{
     const area=element('section','');
     area.append(element('h3',signs[i]+' '+title),element('p',body));
     return area;
    }));
-   node.append(image,header,inlineSpeech(card.greeting,'thoughtful'),body,annual,quote);
+   node.append(image,header,inlineSpeech(card.greeting,'thoughtful'),body,chips(card.keywords.split(' · ')),annual,quote);
   }
   node.append(element('p',card.unlock,'chapter-hint'));
   return node;
@@ -239,7 +245,7 @@ byId('analytics-settings').onclick=()=>{
  byId('accept').focus({preventScroll:true});
 };
 byId('home').onclick=()=>show('hero');
-byId('start').onclick=()=>{show('input');track('reading_start');};
+for(const id of ['start','start-bottom'])byId(id).onclick=()=>{show('input');track('reading_start');};
 byId('edit').onclick=byId('edit-order').onclick=()=>show('input');
 function checkout() {
  track('purchase_click');
@@ -332,4 +338,22 @@ byId('prev').onclick=()=>renderChapter(chapterIndex-1);
 byId('next').onclick=()=>renderChapter(chapterIndex+1);
 byId('return-free').onclick=()=>show('result');
 syncBirth();
+function chapterSample(entry,index) {
+ const article=element('article','','panel chapter sample-chapter');
+ const header=element('header','','chapter-head');
+ header.append(element('p','달명의 프리미엄 운명장부','chapter-series'),element('p','CHAPTER '+format(index+1)+' / 20','tag'),element('h4',entry.title));
+ const part=element('section','','chapter-section');
+ part.append(element('h5',entry.sections[0].title),element('p',entry.sections[0].body));
+ article.append(header,illustration(entry.art,'chapter-art'),inlineSpeech(entry.lead,'welcome'),part);
+ return article;
+}
+const sampleReading=createReading(examples[0]);
+const sampleCard=sampleReading.free[0];
+const sampleCardNode=element('article','','card topic-1');
+sampleCardNode.append(element('header','','topic-heading'),illustration('person','card-art'),chips(sampleCard.keywords.split(' · ')),inlineSpeech(sampleCard.greeting,'welcome'),element('p',sampleCard.paragraphs[0]),checklist(sampleCard.checks.slice(0,2),true));
+sampleCardNode.firstChild.append(element('h3',sampleCard.title));
+byId('home-free').append(sampleCardNode);
+for(const index of [3,8])byId('home-paid').append(chapterSample(sampleReading.chapters[index],index));
+for(const index of [3,5,8])byId('offer-examples').append(chapterSample(sampleReading.chapters[index],index));
+
 show('hero',false);

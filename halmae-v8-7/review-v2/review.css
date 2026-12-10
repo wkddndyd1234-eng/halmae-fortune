@@ -151,3 +151,38 @@ footer{padding:1rem 16px;display:flex;justify-content:center;align-items:center;
  .hero-topics span{font-size:clamp(.61rem,3vw,.78rem);padding:.15rem .37rem}
  .hero-copy .primary{grid-column:1/-1}
 }
+
+.brand-home{width:min(100%,1050px);margin:auto}
+.brand-opening{display:grid;position:relative;isolation:isolate;min-height:370px;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.opening-art{width:100%;display:block;object-fit:contain;background:#18130e}
+.opening-copy{padding:1.2rem clamp(16px,5vw,3rem);position:relative;z-index:1}
+.brand-wordmark{margin:0;color:#F1CF91;font:700 clamp(3.25rem,13vw,5.8rem)/1.05 "Nanum Myeongjo","Batang",serif;letter-spacing:.15em}
+.brand-subtitle{margin:.3rem 0 .1rem;color:#EFDFC7;letter-spacing:.22em}
+.opening-copy h1{margin:.65rem 0 .85rem;font:700 clamp(1.46rem,5.4vw,2.75rem)/1.22 "Nanum Myeongjo","Batang",serif;color:#EFDFC7}
+.opening-copy h1 strong{display:inline-block;color:#F1CF91;margin-top:.2rem}
+.opening-copy button{max-width:22rem}
+.home-section{width:min(100% - 32px,820px);margin:auto;padding:clamp(1.8rem,6vw,4rem) 0;border-bottom:1px solid var(--line)}
+.home-section h2{margin-bottom:.8rem}
+.home-story .host-line{max-width:660px}
+.home-questions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.home-questions article{border:1px solid var(--line);border-radius:12px;background:#30251A;overflow:hidden}
+.home-questions img{display:block;width:100%;aspect-ratio:1.45;object-fit:cover}
+.home-questions h3,.home-questions p{margin:.55rem .65rem}
+.home-questions p{font-size:.86rem}
+.home-product-cover{display:grid;grid-template-columns:minmax(90px,1fr) 1.6fr;align-items:center;gap:1rem;margin-bottom:1.1rem}
+.home-product-cover img{width:100%;height:auto;max-height:275px;object-fit:contain}
+.home-finale{text-align:center}
+.home-finale button{max-width:22rem;margin:1rem auto 0}
+.sample-pages{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,82%);gap:.65rem;overflow:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;padding:.25rem .12rem .75rem}
+.sample-chapter{min-width:0;scroll-snap-align:start;padding:.65rem}
+.sample-chapter .chapter-art{width:100%;aspect-ratio:1.65;object-fit:cover}
+.sample-chapter .chapter-section{padding:.5rem;font-size:.86rem}
+.sample-chapter h4,.sample-chapter h5{margin:0;color:#F1CF91}
+.offer-examples{margin-block:1rem}
+.free-meaning{padding:.65rem 0}
+.free-meaning+.free-meaning{border-top:1px solid var(--line)}
+.free-meaning h3{font-size:.97rem;margin:0 0 .3rem;color:#F1CF91}
+.free-meaning p{margin:0}
+#offer-symbol{width:52px;height:52px;object-fit:cover;border:1px solid var(--line);border-radius:50%;margin:.18rem auto}
+@media(min-width:700px){.brand-opening{grid-template-columns:1fr 1.34fr}.sample-pages{grid-auto-columns:minmax(0,calc(50% - .35rem))}}
+@media(max-width:699px){.brand-opening{grid-template-rows:auto auto}.opening-art{grid-row:1;max-height:45svh;object-fit:contain}.opening-copy{grid-row:2;padding-top:.5rem}}
