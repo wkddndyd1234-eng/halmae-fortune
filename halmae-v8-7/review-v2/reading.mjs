@@ -67,6 +67,7 @@ const statusCopy = {
  single:'새로 만나는 사람과는 첫인상보다 두 번째 약속을 어떻게 잡는지 살펴보렴.',
  partnered:'교제 중이라면 서로 챙겨 주길 바라는 일 하나를 이번 주에 직접 말해 보렴.',
  married:'오래 함께해 온 사이라면 저절로 해 줄 거라 여겼던 일 하나부터 다시 나눠 보렴.',
+ other:'관계에 이름을 붙이기 어렵다면, 지금 서로에게 바라는 거리부터 한 문장으로 말해 보렴.',
  unspecified:'마음을 나눌 사람이 있든 없든, 가까워질수록 편하고 불편한 것을 말해 두는 게 좋단다.',
 };
 function transitLine(transit) {
@@ -131,5 +132,11 @@ export function createReading(input) {
   const [theme,line,action] = directions[month.tenGod];
   chapters.push({title:month.month+'월 · '+theme,paragraphs:[line,transitLine(month),action]});
  });
- return {name:String(input.name||'').trim(), free, chapters, preview, notes:[missing,boundary].filter(Boolean), annualTopic:saju.dateBoundaryUncertain?'확인할 것부터 하나씩':yearTitle};
+ const reflections = [
+  scene,
+  everyday[stable],
+  relationship,
+  saju.dateBoundaryUncertain?'요즘 가장 자주 고민하는 선택이 하나 있다.':yearAction,
+ ];
+ return {reflections,name:String(input.name||'').trim(), free, chapters, preview, notes:[missing,boundary].filter(Boolean), annualTopic:saju.dateBoundaryUncertain?'확인할 것부터 하나씩':yearTitle};
 }

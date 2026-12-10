@@ -64,3 +64,35 @@ footer{padding:1rem 16px;display:flex;justify-content:center;align-items:center;
 .sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(min-width:680px){.hero-art{background-image:linear-gradient(90deg,#160f0d 2%,#160f0d9e 41%,#160f0d19 77%),url('../art/host.webp');background-position:center,center 38%}.hero{align-items:center}.hero-copy{width:min(90%,1040px)}.hero-copy .primary{width:295px}}
 @media(max-width:348px){.consent{display:grid}.value-list li span{display:block;margin:0}}
+
+/* Journal surfaces retain the moonlit frame and bring light onto the page. */
+.hero-copy .hero-lore{color:#e7cfaa;font-size:.88rem;max-width:27rem}
+.hero-copy{gap:.7rem}
+.host-line{display:flex;align-items:center;gap:.7rem}
+.host-line img{object-fit:cover;object-position:55% 30%;border-radius:50%;border:1px solid #ac8151;flex:none}
+.host-line p{background:#30251e;border:1px solid #654b35;padding:.7rem .8rem;border-radius:2px 13px 13px 13px;color:#f6e4c9;font-size:.94rem}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.choices label{position:relative;cursor:pointer}
+.choices input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.choices span{min-height:46px;display:grid;place-items:center;border:1px solid #6e5842;border-radius:8px;padding:.35rem .5rem;text-align:center;background:#211a15}
+.choices input:checked + span{background:#ecd19e;color:#211810;border-color:#efcc8e}
+.choices input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+.choices.relationship{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field-note{margin-top:.3rem}
+.result-cover{position:relative;overflow:hidden;border:1px solid #725435;border-radius:16px;display:grid;align-items:end;min-height:220px;background:linear-gradient(0deg,#18130fee,transparent 85%),url('../art/hanok.webp') center 48% / cover}
+.result-cover div{padding:1.2rem}
+.result-cover h1{margin-top:.3rem;color:#fff0ce}
+#result .card,.chapter{color:#2c2017;background:linear-gradient(125deg,#f2e6ce,#e6d3b1);border:1px solid #c7a778;border-radius:8px;box-shadow:inset 0 0 0 3px #722d1517;overflow:hidden}
+#result .card .tag,.chapter .tag{color:#774528}
+.card-art{display:block;width:100%;aspect-ratio:3 / 1;object-fit:cover;border-radius:6px;border:1px solid #ab8d61}
+.card .speech{margin-top:.15rem;padding:.6rem .7rem;border-left:3px solid #976535;background:#fff2d4b0;border-radius:0 8px 8px 0}
+.card .keywords{color:#613c25;font-size:.84rem}
+.reflection{margin-top:.15rem;padding-top:.6rem;border-top:1px solid #ad8d67}
+.reflection label{display:flex;align-items:start;gap:.5rem;font-size:.88rem}
+.reflection input{accent-color:#764525;width:18px;height:18px;flex:none}
+.book-head{min-height:280px;text-align:center;align-content:end;background:linear-gradient(0deg,#1b120bee,#20150e26),url('../art/dalmyeong-6.webp') center 40% / cover;border:1px solid #a88054;box-shadow:inset 0 0 0 4px #b98c5b38}
+.book-head h1{color:#ffebc4}
+.book-dedication{color:#efe0c7}
+.result-cover.opened{animation:journal-reveal .43s ease-out both}
+@keyframes journal-reveal{from{opacity:.1;transform:translateY(5px) scale(.985)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.result-cover.opened{animation:none}}

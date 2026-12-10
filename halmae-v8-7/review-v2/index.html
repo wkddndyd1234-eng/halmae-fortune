@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>달명 · 할매의 운명방 | 2.0 검수</title>
 <link rel="icon" href="../art/favicon.png">
 <link rel="stylesheet" href="./review.css">
@@ -17,6 +18,7 @@
  <div class="hero-copy">
   <h1 id="hero-title" tabindex="-1">왔느냐? 네 장부는<br>이미 찾아놨다.</h1>
   <p>돈은 언제 들어오는지.<br>인연은 언제 찾아오는지.<br>2027년에는 뭐가 달라지는지.</p>
+  <p class="hero-lore">사람이 태어나면 달빛 아래 장부가 한 권 생긴단다. 세상에 딱 하나, 네 이야기만 적힌 장부지.</p>
   <button id="start" class="primary" type="button">내 사주 무료로 보기 <span aria-hidden="true">→</span></button>
  </div>
 </section>
@@ -26,20 +28,38 @@
 </aside>
 <section id="input" class="view frame flow" hidden aria-labelledby="input-title">
  <h1 id="input-title" tabindex="-1">장부를 찾을 생일을 알려다오</h1>
+ <div class="host-line"><img src="../art/host.webp" alt="" width="58" height="58"><p>이름과 태어난 날을 알려 다오. 책장 사이에서 네 장부를 찾아볼 테니.</p></div>
  <form id="birth">
-  <label>이름 또는 별명 <small>(선택)</small><input name="name" maxlength="20" placeholder="할매가 부를 이름"></label>
-  <div class="pair"><label>생일 기준<select name="calendarType"><option value="solar">양력</option><option value="lunar">음력</option></select></label><label>성별 <small>(선택)</small><select name="gender"><option value="">선택 안 함</option><option value="male">남성</option><option value="female">여성</option></select></label></div>
+  <label>이름<input name="name" maxlength="20" placeholder="할매가 부를 이름" required pattern=".*\S.*" autocomplete="off"></label>
+  <fieldset><legend>성별</legend><div class="choices" aria-describedby="gender-purpose">
+   <label><input name="gender" type="radio" value="male" required><span>남성</span></label>
+   <label><input name="gender" type="radio" value="female" required><span>여성</span></label>
+  </div><p id="gender-purpose" class="muted field-note">전통 명리 방식으로 긴 운의 흐름을 계산하는 데 쓰여요.</p></fieldset>
+  <fieldset><legend>생일 기준</legend><div class="choices">
+   <label><input name="calendarType" type="radio" value="solar" checked><span>양력</span></label>
+   <label><input name="calendarType" type="radio" value="lunar"><span>음력</span></label>
+  </div></fieldset>
   <label id="leap-row" hidden>음력 월 구분<select name="isLeapMonth"><option value="false">평달</option><option value="true">윤달</option></select></label>
   <fieldset><legend>생년월일</legend><div class="birth-date"><label class="sr" for="year">태어난 연도</label><select id="year" name="year" required></select><label class="sr" for="month">태어난 월</label><select id="month" name="month" required></select><label class="sr" for="day">태어난 일</label><select id="day" name="day" required></select></div></fieldset>
   <fieldset><legend>태어난 시간</legend><div class="pair"><label class="sr" for="hour">태어난 시</label><select id="hour" name="hour"></select><label class="sr" for="minute">태어난 분</label><select id="minute" name="minute" disabled></select></div></fieldset>
-  <label>요즘 인연 <small>(선택)</small><select name="relationship"><option value="unspecified">선택 안 함</option><option value="single">솔로</option><option value="partnered">연애 중</option><option value="married">배우자와 함께</option></select></label>
+  <fieldset><legend>현재 연애 상태</legend><div class="choices relationship" aria-describedby="relationship-purpose">
+   <label><input name="relationship" type="radio" value="single"><span>솔로</span></label>
+   <label><input name="relationship" type="radio" value="partnered"><span>연애 중</span></label>
+   <label><input name="relationship" type="radio" value="married"><span>기혼</span></label>
+   <label><input name="relationship" type="radio" value="other"><span>기타</span></label>
+   <label><input name="relationship" type="radio" value="unspecified" checked><span>답변하지 않음</span></label>
+  </div><p id="relationship-purpose" class="muted field-note">선택한 상황에 맞춰 인연 이야기만 달라져요.</p></fieldset>
+  <p class="muted field-note">이름은 장부의 호칭에 쓰고, 생일과 시각은 사주 계산에 써요. 검수본에서는 브라우저 안에서만 처리해요.</p>
   <p id="birth-error" role="alert" class="warning" hidden></p>
   <button class="primary" type="submit">할매에게 장부 펼쳐달라 하기 <span aria-hidden="true">→</span></button>
  </form>
  <details class="samples"><summary>검수용 가상 명식 5종</summary><div id="samples"></div></details>
 </section>
 <section id="result" class="view frame flow" hidden aria-labelledby="result-title">
- <h1 id="result-title" tabindex="-1"></h1>
+ <header class="result-cover">
+  <div><p class="tag">달명의 첫 장</p><h1 id="result-title" tabindex="-1"></h1></div>
+ </header>
+ <div class="host-line"><img src="../art/host.webp" alt="" width="58" height="58"><p id="result-dialogue"></p></div>
  <div id="cards" class="cards"></div>
  <p id="reading-note" class="muted"></p>
  <section id="preview" class="panel preview-card" aria-labelledby="preview-title">
@@ -79,7 +99,8 @@
  <div class="panel"><p class="tag">모의 결제</p><h1 id="payment-title" tabindex="-1">카드 결제 확인</h1><p data-price class="price"></p><p class="muted">카드 정보 입력과 실제 청구 없이 장부 발급 화면을 검수합니다.</p><button id="approve" class="primary" type="button">모의 결제 승인</button><button id="payment-cancel" class="quiet" type="button">결제 취소</button></div>
 </section>
 <section id="book" class="view frame flow" hidden aria-labelledby="book-title">
- <div class="book-head panel"><p class="tag">모의 발급 · 20장</p><h1 id="book-title" tabindex="-1">달명의 운명장부</h1><p class="muted">마음이 가는 장부터 펼쳐 보렴.</p><div class="pair"><button id="toc-open" type="button">전체 목차</button><button id="year-open" type="button">2027년 바로 보기</button></div></div>
+ <div class="host-line"><img src="../art/host.webp" alt="" width="58" height="58"><p id="book-handoff"></p></div>
+ <div class="book-head panel"><p class="tag">모의 발급 · 20장</p><h1 id="book-title" tabindex="-1">달명의 운명장부</h1><p class="book-dedication" id="book-dedication"></p><div class="pair"><button id="toc-open" type="button">전체 목차</button><button id="year-open" type="button">2027년 바로 보기</button></div></div>
  <details id="toc" class="panel"><summary>20장 목차</summary><ol id="chapter-list"></ol></details>
  <article id="chapter" class="panel chapter" tabindex="-1"></article>
  <nav aria-label="장부 회차 이동" class="pair"><button id="prev" type="button">← 이전 장</button><button id="next" type="button">다음 장 →</button></nav>

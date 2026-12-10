@@ -5,9 +5,16 @@ const byId = id => document.getElementById(id);
 const views = document.querySelectorAll('.view');
 const form = byId('birth');
 const order = byId('order');
-const price = new Intl.NumberFormat('ko-KR').format(14900)+'원';
+const price = new Intl.NumberFormat('ko-KR').format(18900)+'원';
 const format = value => String(value).padStart(2,'0');
 const stage = {hero:'home_view',checkout:'checkout_view'};
+const topicArt = ['host.webp','story-work.webp','story-money.webp','hanok.webp'];
+const topicOpenings = [
+ '이 첫 장부터 보자. 네가 평소에 어떻게 마음을 쓰는지 보이는구나.',
+ '이번엔 네 손이 제일 잘하는 일을 들춰 보자꾸나.',
+ '돈 쓰는 손이랑 마음 쓰는 손은 가끔 닮아 있더라.',
+ '이제 내년 장을 펼쳐 보자. 네가 눈여겨볼 대목을 짚어 주마.',
+];
 const requiredLabels = ['출생정보 확인','개인정보 수집·이용 동의','이용약관 확인','청약철회 제한 확인','결제 후 즉시 제공 요청'];
 let current = 'hero';
 let reading;
@@ -83,21 +90,34 @@ form.addEventListener('change',syncBirth);
 
 function renderResult() {
  byId('result-title').textContent=reading.name ? reading.name+'의 장부, 어디 한번 보자.' : '네 장부, 어디 한번 보자.';
- byId('cards').replaceChildren(...reading.free.map(card=>{
+ byId('result-dialogue').textContent='찾았다. 네 장부 첫 장부터 같이 보자꾸나. 마음에 닿는 대목은 네 이야기와 견줘 보렴.';
+ byId('cards').replaceChildren(...reading.free.map((card,index)=>{
   const node=element('article','','card');
-  node.append(element('p',card.label,'tag'),element('h2',card.title),element('p',card.keywords,'keywords'),
-   ...card.paragraphs.map(text=>element('p',text)));
+  const art=element('img','','card-art');
+  art.src=new URL('../art/'+topicArt[index],import.meta.url).href;
+  art.alt='';
+  art.loading='lazy';
+  const reflection=element('details','','reflection');
+  const label=element('label','내 얘기 같아요');
+  const check=element('input','');
+  check.type='checkbox';
+  label.prepend(check);
+  reflection.append(element('summary','내 이야기와 견줘 보기'),element('p',reading.reflections[index]),label);
+  node.append(element('p',card.label,'tag'),element('h2',card.title),art,element('p',card.keywords,'keywords'),
+   element('p',topicOpenings[index],'speech'),...card.paragraphs.map(text=>element('p',text)),reflection);
   return node;
  }));
  byId('reading-note').textContent=reading.notes.join(' ');
  byId('reading-note').hidden=reading.notes.length===0;
  byId('excerpt').textContent=reading.preview;
- byId('offer-focus').textContent='네 2027년 장부에서 먼저 살펴볼 대목은 ‘'+reading.annualTopic+'’이야.';
+ byId('offer-focus').textContent='여기까지는 네 장부에서 먼저 펼친 이야기란다. 남은 장에는 돈과 인연, 그리고 ‘'+reading.annualTopic+'’ 이야기가 더 있어.';
  show('result');
+ document.querySelector('.result-cover').classList.add('opened');
  track('reading_complete');
 }
 function submitBirth(input) {
  try {
+  if(!input.name?.trim()||!['male','female'].includes(input.gender))throw Error('이름과 성별을 확인해 주세요.');
   reading=createReading(input);
   birth=input;
   order.reset();
@@ -215,6 +235,8 @@ byId('approve').onclick=()=>{
   return item;
  }));
  byId('toc').open=false;
+ byId('book-handoff').textContent='자, '+reading.name+'. 네 장부는 이제 네 손에 있단다. 궁금한 장부터 펼쳐 보렴.';
+ byId('book-dedication').textContent=reading.name+' 님을 위한 한 권';
  show('book');
  renderChapter(0,false);
 };
