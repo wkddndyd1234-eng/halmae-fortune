@@ -94,11 +94,10 @@ function renderResult() {
  const {symbol}=reading;
  byId('result-title').textContent=symbol.title;
  byId('symbol-label').textContent=reading.name+'의 장부 · '+symbol.label;
- byId('symbol-tags').textContent=symbol.keywords;
+ byId('symbol-tags').replaceChildren(...symbol.keywords.split(' · ').map((word,index)=>element('span',['✦','☾','◈','◇'][index]+' '+word)));
  const symbolUrl=new URL('../art/'+symbol.image+'.webp',import.meta.url).href;
  byId('symbol-image').src=symbolUrl;
  byId('symbol-image').alt=symbol.label;
- byId('offer-art').src=symbolUrl;
  byId('offer-dedication').textContent=reading.name+' 님의 20장';
  byId('result-dialogue').textContent=symbol.quip;
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
@@ -107,12 +106,12 @@ function renderResult() {
   art.src=new URL('../art/'+topicArt[index],import.meta.url).href;
   art.alt='';
   art.loading='lazy';
-  const reflection=element('details','','reflection');
-  const label=element('label','내 얘기 같아요');
+  const reflection=element('div','','reflection');
+  const label=element('label',card.reflection);
   const check=element('input','');
   check.type='checkbox';
   label.prepend(check);
-  reflection.append(element('summary','내 이야기와 견줘 보기'),element('p',reading.reflections[index]),label);
+  reflection.append(label);
   const icon=element('span',topicIcons[index],'topic-icon');
   icon.setAttribute('aria-hidden','true');
   const category=element('p',card.label,'tag');
@@ -125,14 +124,14 @@ function renderResult() {
    element('p',topicOpenings[index],'speech'),element('p',lead,'card-lead'),
    ...body.map(text=>element('p',text)));
   if(index===0)node.append(element('p',symbol.story,'tale'),element('p','달명 세계관 속 짧은 이야기','tale-caption'));
-  node.append(reflection);
+  node.append(reflection,element('p',card.unlock,'chapter-hint'));
   return node;
  }));
  byId('reading-note').textContent=reading.notes.join(' ');
  byId('reading-note').hidden=reading.notes.length===0;
  byId('excerpt').textContent=reading.preview;
  byId('offer-chapters').replaceChildren(...reading.chapters.map(chapter=>element('li',chapter.title)));
- const monthButtons=reading.chapters.slice(8).map(({title},index)=>{
+ const monthButtons=reading.chapters.slice(8).map(({title,glimpse},index)=>{
   const button=element('button',(index+1)+'월');
   button.type='button';
   button.setAttribute('aria-pressed','false');
@@ -141,7 +140,7 @@ function renderResult() {
   button.lastChild.setAttribute('aria-hidden','true');
   button.onclick=()=>{
    for(const choice of monthButtons)choice.setAttribute('aria-pressed',String(choice===button));
-   byId('month-preview').textContent=title+' · 상세 풀이는 장부에서 열립니다.';
+   byId('month-preview').textContent=title+(glimpse?' — '+glimpse:'')+' · 상세 풀이 잠김';
   };
   return button;
  });
