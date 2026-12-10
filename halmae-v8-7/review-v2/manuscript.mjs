@@ -94,6 +94,10 @@ const months=[
 ];
 const labels=['성격과 숨겨진 본모습','타고난 재능과 잘 맞는 일','돈복과 재물 성향','연애 스타일과 인연','2027년 신년운세'];
 const yearTags=['돈의 흐름','일과 사업','사랑과 인연','달라지는 선택'];
+const particle=(word,withFinal,withoutFinal)=>word+((word.charCodeAt(word.length-1)-0xAC00)%28===0?withoutFinal:withFinal);
+const object=word=>particle(word,'을','를');
+const subject=word=>particle(word,'이','가');
+const topic=word=>particle(word,'은','는');
 const greetings=['이리 좀 앉아봐라.','네가 잘하는 일부터 봐 줄게.','지갑 얘긴데 귀가 갑자기 밝아졌다?','허허, 마음 얘기 나오니 표정부터 보자.','달을 한 장씩 넘길 준비 됐냐?'];
 const sell=['1장 · 버티는 얼굴과 마음 약해지는 순간을 더 읽기','2·3장 · 재주를 알아주는 자리와 힘 빠지는 일','4장 · 네게 맞는 세 가지 벌이와 지갑이 가벼워지는 때','5·6장 · 네 호감 신호, 잘 맞는 사람, 오래 갈 관계','8~20장 · 올해 큰 흐름과 열두 달의 돈·일·인연'];
 const status={
@@ -139,19 +143,23 @@ export function createReading(input){
  ];
  const title=uncertain?'태어난 계절에서 먼저 읽은 네 성격':person;
  const deep=deeperFree(base.image,uncertain?null:stemTenGods[1],y);
- const context=deep.context??['편할 때 보이는 얼굴',checks.split('|')[3]+'는 건 친한 사람과 있을 때 먼저 드러날 수 있어.'];
+ const context=deep.context??['편할 때 보이는 얼굴','‘'+checks.split('|')[3]+'’ 하고 느껴진다면 친한 사람들 사이에서 먼저 드러날 수 있어.'];
  const annualTopics=annualCards(annual.tenGod,y);
  const changing=uncertain?null:monthly.find(m=>m.dayBranchClash||m.dayBranchCombine);
  const change=changing?changing.month+'월에는 가까운 사람과 지내는 방식에 눈길이 갈 수 있어. '+(changing.dayBranchCombine?'평소 따로 하던 것을 함께 해보고 싶어질 때, 어떤 일에서 손발이 맞는지 봐.':'서로 편하다고 여긴 방식이 다른 걸 알아차릴 때야. 예전부터 당연하게 넘기던 것부터 이야기해 봐.'):'눈에 띄는 변화 하나를 고르기보다 돈, 일, 인연 중 어느 쪽에서 네 선택이 먼저 달라지는지 살펴봐.';
  annualTopics.splice(3,0,{title:'주목할 변화',body:change});
  const core=[
   [['겉으로 보이는 너',trait],[context[0],context[1]]],
-  [['남들보다 손이 먼저 가는 일',skill+'에서 힘이 붙는 팔자야.'],['실제로 재주가 보이는 순간',deep.extra[0]],['힘이 빠지기 쉬운 자리',workRisk+'.']],
-  [['돈 쓸 때 네 표정',money+'.'],['돈을 버는 쪽과 쓰는 쪽',deep.extra[1]],['지갑이 먼저 열릴 때',leak+'은 눈여겨볼 만해.']],
+  [['남들보다 손이 먼저 가는 일','네 재주를 한마디로 꼽으면 ‘'+skill+'’야. 남들이 막막해할 때 네가 먼저 실마리를 찾아낼 수 있겠어.'],['실제로 재주가 보이는 순간',deep.extra[0]],['힘이 빠지기 쉬운 자리',workRisk+'.']],
+  [['돈 쓸 때 네 표정',money+'.'],['돈을 버는 쪽과 쓰는 쪽',deep.extra[1]],['지갑이 먼저 열릴 때',topic(leak)+' 눈여겨볼 만해.']],
   [['좋아하면 달라지는 모습',love+'.'],['가까워질 때 보이는 버릇',deep.extra[2]],['지금 네 인연에선',status[input.relationship]??'마음이 깊어질수록 네가 편한 모습을 더 눈여겨보렴.']],
   [['2027년의 핵심 흐름',y?y[1]:blind[0]]],
  ];
- const lists=[checks.split('|'),...deep.checks,[]];
+ const everyday=[
+  '친구들이 메뉴를 못 정하면 결국 내가 식당을 찾는다|가족이 부탁하면 귀찮다고 하고도 챙겨 간다|좋아하는 팀이 지면 경기 끝나고 하이라이트까지 다시 본다|친구가 아무 뜻 없이 한 말이 설거지하다 다시 떠오른다',
+  '상대 말투가 달라지면 대답하기 전에 그날 무슨 일이 있었나 생각한다|처음 간 가게에서도 주인이 좋아하는 물건이 먼저 보인다|오늘 입기 불편한 옷은 약속 직전에도 다시 갈아입는다',
+ ][['gap','eul'].indexOf(base.image)];
+ const lists=[(everyday??checks).split('|'),...deep.checks,[]];
  const free=[title,workTitle,moneyTitle,loveTitle,yearly].map((headline,i)=>({
   label:labels[i],title:headline,keywords:[featureKeys,...deep.keys,yearTags.join('|')][i].replaceAll('|',' · '),greeting:call+', '+greetings[i],
   segments:core[i],paragraphs:core[i].map(([,body])=>body),checks:lists[i],closing:closers[i],unlock:sell[i],
@@ -180,8 +188,8 @@ export function createReading(input){
  ];
  const add=(i,lead,sections,closing,keywords=[],art=base.image)=>book.push(pack(i,paidTitles[i],call+', '+lead,sections,closing,keywords,art));
  add(0,'같은 너라도 누구 앞에 있느냐에 따라 아주 다르게 보이지.',[
-  section('처음 본 사람에게 보이는 얼굴',checks.split('|')[0]+'는 게 첫인상에서 잘 드러나. 사람들이 너를 제대로 보기도 전에 먼저 기억하는 모습이 그거야.'),
-  section('가까운 사람만 아는 얼굴',checks.split('|')[3]+'는 모습은 편한 자리에서 더 드러나기 쉬워. 가깝다는 건 평소 숨기던 얼굴을 조금 보여 줄 수 있다는 뜻이기도 하지.'),
+  section('처음 본 사람에게 보이는 얼굴','‘'+checks.split('|')[0]+'’는 말이 네게 익숙하다면 첫인상에서 그 기세가 잘 드러나. 사람들이 너를 제대로 보기도 전에 먼저 기억하는 모습이 그거야.'),
+  section('가까운 사람만 아는 얼굴','‘'+checks.split('|')[3]+'’ 하고 느낀다면 편한 자리에서 그 마음이 더 잘 드러나. 가깝다는 건 평소 숨기던 얼굴을 조금 보여 줄 수 있다는 뜻이기도 하지.'),
   section('빛날 때와 지칠 때','네가 스스로 선택했다는 기분이 들면 같은 일도 힘이 더 난다. 반대로 '+workRisk+'. 너를 좋아하는 사람도 그때는 다르게 느낄 수 있어.',[checks.split('|')[1],checks.split('|')[2]]),
   section('낯선 자리와 내 집에서 유독 달라지는 점',context[1]),
   section('내가 나를 오해할 때','남들이 보는 얼굴 하나가 네 전체는 아니야. 혼자 있을 때 자주 하는 생각과 사람 앞에서 내놓는 말을 한 번 나란히 놓아 봐. 그 차이를 아는 게 네 마음을 쓰는 첫 단서여.'),
@@ -193,9 +201,9 @@ export function createReading(input){
   section('제값이 생기는 조건',seasonFocus[1]+'을 떠올려 보렴. 처음 보는 사람도 네가 바꾼 부분을 직접 느끼면 재주를 설명하느라 긴말할 필요가 없어진다.'),
  ],'남이 쉽게 못 하는 걸 네가 쉽다고 해서 별것 아닌 건 아니다.',skills,'work');
  add(2,'좋아하는 일과 잘할 수 있는 일이 같은 이름이면 편하지만, 꼭 그렇진 않더라.',[
-  section('직업에서 힘이 붙는 조건',skills[0]+'를 할 때 어떤 사람이 도움을 받았는지를 바로 알아볼 수 있는 자리가 좋아. 네가 만든 변화를 보고 다시 찾는 사람이 한 명이라도 있으면 눈여겨봐라.'),
+  section('직업에서 힘이 붙는 조건',object(skills[0])+' 할 때 어떤 사람이 도움을 받았는지를 바로 알아볼 수 있는 자리가 좋아. 네가 만든 변화를 보고 다시 찾는 사람이 한 명이라도 있으면 눈여겨봐라.'),
   section('직접 벌고 싶을 때',earn+'. 해낸 뒤 무엇이 달라졌는지 눈에 보이는 형태로 내놓으면, 네가 기울인 힘을 남도 더 잘 알아본단다.'),
-  section('오래 버티기 어려운 자리',workRisk+'. 그 자리를 좋아하는 사람도 있을 테니 스스로를 탓하기 전에 맞고 안 맞는 조건부터 봐.',[skills[1]+'에서 드러나는 손맛',skills[2]+'를 쓸 수 있는 자리']),
+  section('오래 버티기 어려운 자리',workRisk+'. 그 자리를 좋아하는 사람도 있을 테니 스스로를 탓하기 전에 맞고 안 맞는 조건부터 봐.',[skills[1]+'에서 드러나는 손맛',object(skills[2])+' 쓸 수 있는 자리']),
   section('일의 성격이 바뀔 때','혼자 잘해서 하던 일을 사람 앞에서 풀어야 할 때가 있어. 그때도 네 재주가 살아나는지, 아니면 혼자 작업할 때 강한지 가늠하면 방향이 덜 흔들려.'),
  ],'직업 이름에 네 재주를 끼워 맞추지 말고, 네가 힘나는 장면에 이름을 붙여 봐.',skills,'work');
  add(3,'네가 돈을 대하는 표정부터 좀 보자.',[
@@ -208,7 +216,7 @@ export function createReading(input){
  add(4,'좋아하면 원래 얼굴 위에 다른 얼굴이 하나 더 올라오지.',[
   section('마음이 움직인 뒤 달라지는 것',love+'. 나만 아는 비밀이라고 생각해도 오래 본 사람에게는 어쩔 줄 모르는 그 한순간이 의외로 잘 보이더라.'),
   section('표현이 닿는 때',match+' 앞에서 네가 힘 빼도 되는 이유를 살펴봐. 그래야 마음을 보여 주는 게 시험처럼 느껴지지 않는다.'),
-  section('서운함이 커지는 이유',loveRisk+'이 잦다면, 표정으로 먼저 내보낸 마음과 상대한테 실제로 들려준 말을 따로 떠올려 봐.',[checks.split('|')[0],checks.split('|')[3]]),
+  section('서운함이 커지는 이유','‘'+loveRisk+'’을 떠올려 보렴. 표정으로 먼저 내보낸 마음과 상대한테 실제로 들려준 말을 따로 떠올려 봐.',[checks.split('|')[0],checks.split('|')[3]]),
   section('가까워지기 전에 볼 것','좋아서 설레는 마음과 상대 눈치를 보느라 가슴이 두근거리는 마음은 닮았다. 만난 뒤 집에 돌아올 때 가벼운지, 계속 눈치를 보는지 보면 다르게 느껴질 게다.'),
  ],'사랑 때문에 네 성질이 싹 바뀔 필요는 없지. 마음이 안전하게 닿는 방법은 더 배울 수 있단다.',deep.keys[2].split('|'),'love');
  add(5,'첫 만남에 웃었던 이유와 나중에도 웃을 수 있는 이유는 다를 수 있다.',[
@@ -221,7 +229,7 @@ export function createReading(input){
  const long=(!uncertain&&annual.decades[0])?roles[annual.decades[0].tenGod]:null;
  add(6,'비슷한 일이 돌아와도 예전에 그 일을 만난 너와 지금 너는 다르다.',[
   section('오래 이어지는 흐름',long?long[1]:saju.birthTime?blind[0]:'태어난 시각을 모르면 긴 흐름이 시작하는 때를 딱 짚기 어렵다. 여기선 타고난 방향과 해마다 달라지는 분위기를 나눠 읽었어.'),
-  section('예전과 다르게 읽어 볼 일',checks.split('|')[2]+'는 모습이 어디서 장점이 되고 어디서 버릇이 됐는지 봐. 같은 기질도 다른 자리에 가면 전혀 다른 표정을 짓는단다.'),
+  section('예전과 다르게 읽어 볼 일','‘'+checks.split('|')[2]+'’는 말에서 네가 떠오른다면, 그게 언제 장점이고 언제 버릇이 되는지 봐. 같은 기질도 다른 자리에 가면 전혀 다른 표정을 짓는단다.'),
   section('느려지는 것과 그만하고 싶은 것은 다르다',workRisk+'. 그 일이 여전히 궁금한지, 그 자리를 오래 견딘 걸 아까워하는지가 다른 단서야.',[seasonFocus[0],leak]),
   section('다음에 가져갈 것','누가 그동안 잘했다고 말한 일과, 너 스스로 또 할 수 있다고 느끼는 일을 각각 하나 떠올려 봐. 둘의 이름이 같지 않으면 어느 쪽이 더 힘이 남는지 살펴.'),
  ],'때가 바뀌어도 네가 애써 쌓은 재주까지 옛것이 되진 않는다.',keys.split('|'),'year');
@@ -239,12 +247,12 @@ export function createReading(input){
   const area={년:'오래 본 친구나 가족',월:'공부나 일에서 만나는 사람',일:'가깝게 마음을 내보이는 사람',시:'혼자 품어 둔 다음 계획'}[pair?.position];
   const turn={충:'평소와 다른 반응이 튀어나오는지',형:'전에도 같은 부분에서 서운했던 적 있는지',해:'딱히 말하지 않았는데 혼자 짐작한 말이 있는지',육합:'별말 안 해도 처음으로 통하는 부분이 생기는지'}[pair?.type];
   book.push(pack(i+8,(i+1)+'월 · '+month,
-   call+', '+(r?r[0]+'라면 '+month+'부터 생각해 봐.':month+'를 먼저 떠올려 보렴.'),[
-    section('이달의 주요 흐름',r?r[1]+' 특히 '+job+'을 생각해 보면 무슨 뜻인지 금방 와 닿을 게다.':blind[0]+' '+job+'에서 네 평소 반응이 어떻게 나타나는지 살펴보렴.'),
-    section('재물운',cash+'을 그냥 지나치지 마라. '+(r?'이달에는 '+r[2]+'부터 보는 게 좋아.':'액수보다 무엇이 더 갖고 싶어졌는지가 네 돈버릇을 보여 줄 수 있어.')),
-    section('직업운과 사업운',job+'에서 남들의 반응을 살펴봐. '+(r?r[3]+'가 특히 눈에 들어올 수 있겠다. ':'눈에 띄는 일보다 네가 다시 꺼내 쓸 수 있는 것을 봐.')),
-    section('사랑과 인연운',heart+'을 한 번 떠올려 봐. '+(r?r[4]+'도 생각해 보렴. ':'신경 쓰이는 얼굴과 편해지는 얼굴이 같았는지 봐. ')+(area?area+' 쪽에서 '+turn+'도 살펴볼 만하다.':match+' 곁에서 힘이 덜 드는지 봐.')),
-    section('신중하게 살펴볼 점','이번에는 '+risk+'를 먼저 읽어보렴. '+(area?area+' 쪽이 먼저 떠오른다면, '+turn+' 한 번 지켜보렴.':'며칠 지나도 같은 생각이 드는지 보면 네 마음이 어디에 가 있는지 좀 더 잘 보여.')),
+   call+', '+(r?'‘'+month+'’ 이게 이번 달 네 장부를 읽을 때 먼저 던질 질문이야.':'‘'+month+'’ 이 말부터 떠올려 보렴.'),[
+    section('이달의 주요 흐름',r?r[1]+' 특히 '+object(job)+' 생각해 보면 무슨 뜻인지 금방 와 닿을 게다.':blind[0]+' '+job+'에서 네 평소 반응이 어떻게 나타나는지 살펴보렴.'),
+    section('재물운',object(cash)+' 그냥 지나치지 마라. '+(r?'이달에는 '+r[2]+'부터 보는 게 좋아.':'액수보다 무엇이 더 갖고 싶어졌는지가 네 돈버릇을 보여 줄 수 있어.')),
+    section('직업운과 사업운',job+'에서 남들의 반응을 살펴봐. '+(r?subject(r[3])+' 특히 눈에 들어올 수 있겠다. ':'눈에 띄는 일보다 네가 다시 꺼내 쓸 수 있는 것을 봐.')),
+    section('사랑과 인연운',object(heart)+' 한 번 떠올려 봐. '+(r?r[4]+'도 생각해 보렴. ':'신경 쓰이는 얼굴과 편해지는 얼굴이 같았는지 봐. ')+(area?area+' 쪽에서 '+turn+'도 살펴볼 만하다.':match+' 곁에서 힘이 덜 드는지 봐.')),
+    section('신중하게 살펴볼 점','이번에는 ‘'+risk+'’ 살펴보렴. '+(area?area+' 쪽이 먼저 떠오른다면, '+turn+' 한 번 지켜보렴.':'며칠 지나도 같은 생각이 드는지 보면 네 마음이 어디에 가 있는지 좀 더 잘 보여.')),
    ],r?r[5]:'할매 말보다 네가 직접 느낀 걸 먼저 기억해라.',[cash,job,heart,risk],i<2||i===11?'winter':i<5?'spring':i<8?'summer':'autumn',r?.[0]));
  }
  return {name,call,annualCards:annualTopics,symbol:{image:base.image,label:base.label,title,keywords:featureKeys.replaceAll('|',' · '),quip:closers[0]},free,chapters:book,preview,annualTopic:yearly,notes:[
