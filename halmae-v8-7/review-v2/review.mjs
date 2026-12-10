@@ -1,6 +1,7 @@
 import {createReading, examples} from './manuscript.mjs';
 import {analyticsConsentKey, analyticsUtm, recordFunnel} from '../purchase.js';
 
+const liveExperience=false;
 const byId = id => document.getElementById(id);
 const views = document.querySelectorAll('.view');
 const form = byId('birth');
@@ -183,20 +184,25 @@ function renderResult() {
  });
  byId('calendar-grid').replaceChildren(...monthButtons);
  monthButtons[0].click();
- byId('offer-title').textContent=reading.call+', 이제 네 장부의 나머지 이야기를 펼쳐 볼까?';
- byId('offer-focus').textContent='돈이 들어오는 흐름, 너와 잘 맞는 인연, 네 재주가 빛나는 자리. 그리고 2027년 열두 달의 이야기가 아직 남아 있단다.';
+ byId('offer-title').textContent=reading.call+', 할매 이야기가 좀 재미있었느냐?';
+ byId('offer-focus').textContent='지금 들려준 건 네 장부의 첫 이야기란다. 어떤 일에서 네 재주가 돈이 되는지, 누구와 있으면 마음이 놓이는지, 2027년엔 어느 달을 눈여겨볼지. 아직 읽어 줄 이야기가 제법 남았구나.';
  show('result');
  document.querySelector('.result-cover').classList.add('opened');
  track('reading_complete');
 }
-function submitBirth(input) {
+function syncRequired(){
+ const inputs=[...document.querySelectorAll('#required-items input')];
+ const agreed=inputs.length>0&&inputs.every(check=>check.checked);
+ byId('agree-all').setAttribute('aria-pressed',String(agreed));
+ byId('agree-all').textContent=agreed?'구매 필수 5개 동의 해제':'구매 필수 5개에 동의';
+}
+async function submitBirth(input) {
  byId('birth-status').hidden=false;
  try {
   if(!input.name?.trim()||!['male','female'].includes(input.gender))throw Error('이름과 성별을 확인해 주세요.');
-  reading=createReading(input);
+  reading=await createReading(input);
   birth=input;
-  order.reset();
-  syncRequired();
+  if(!liveExperience){order.reset();syncRequired();}
   byId('birth-error').hidden=true;
   renderResult();
  } catch(error) {
@@ -249,14 +255,22 @@ byId('analytics-settings').onclick=()=>{
 };
 byId('home').onclick=()=>show('hero');
 for(const id of ['start','start-bottom'])byId(id).onclick=()=>{show('input');track('reading_start');};
-byId('edit').onclick=byId('edit-order').onclick=()=>show('input');
-function checkout() {
+byId('edit').onclick=()=>show('input');
+if(!liveExperience)byId('edit-order').onclick=byId('edit').onclick;
+async function checkout() {
  track('purchase_click');
+ if(liveExperience){
+  const {saveBirthDraft}=await import('../birth-handoff.js');
+  saveBirthDraft(birth);
+  location.assign('/checkout.html');
+  return;
+ }
  const calendar=birth.calendarType==='lunar'?'음력'+(birth.isLeapMonth?' 윤달':''):'양력';
  byId('birth-summary').textContent=[birth.name?.trim(),calendar,birth.birthDate,birth.birthTime||'시간 모름'].filter(Boolean).join(' · ');
  show('checkout');
 }
 byId('buy').onclick=byId('sticky-buy').onclick=checkout;
+if(!liveExperience){
 byId('sample-order').onclick=()=>{
  order.elements.phone.value='010-0000-0000';
  order.elements.email.value='sample@example.com';
@@ -272,11 +286,7 @@ const required=requiredLabels.map(text=>{
  check.addEventListener('invalid',()=>{byId('required').open=true;});
  return check;
 });
-function syncRequired(){
- const agreed=required.every(check=>check.checked);
- byId('agree-all').setAttribute('aria-pressed',String(agreed));
- byId('agree-all').textContent=agreed?'구매 필수 5개 동의 해제':'구매 필수 5개에 동의';
-}
+
 byId('agree-all').onclick=()=>{
  const checked=!required.every(check=>check.checked);
  required.forEach(check=>{check.checked=checked;});
@@ -341,4 +351,5 @@ byId('prev').onclick=()=>renderChapter(chapterIndex-1);
 byId('next').onclick=()=>renderChapter(chapterIndex+1);
 byId('return-free').onclick=()=>show('result');
 syncBirth();
+}
 show('hero',false);

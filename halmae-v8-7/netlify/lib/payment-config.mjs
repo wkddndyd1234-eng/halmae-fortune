@@ -1,3 +1,5 @@
+import premiumPolicy from './policies/dalmyeong-2-2027-v1.json' with {type:'json'};
+import {PREMIUM_POLICY,PREMIUM_VERSION} from './products.mjs';
 import {isIP} from 'node:net';
 import {policyArchive} from './contract-archive.mjs';
 import policyDocument from './policies/2026-12-04-v1.json' with {type:'json'};
@@ -78,10 +80,12 @@ export function paymentConfig(req, selection=process.env.PAYMENT_PROVIDER) {
     if(pilotDocument) Object.assign(legal,{
       terms:pilotDocument.terms.url,privacy:pilotDocument.privacy.url,refund:pilotDocument.refund.url,
     });
-    const policy=policyArchive(pilot ? JSON.stringify(pilotDocument ?? {}) : policySource,policyVersion,legal);
+    const premiumRequested=!pilot && process.env.DALMYEONG_PRODUCT_VERSION===PREMIUM_VERSION;
+    const premiumReady=payapp && process.env.DALMYEONG_V2_RELEASE_APPROVED==='true' && configuredVersion===PREMIUM_POLICY;
+    const policy=policyArchive(pilot ? JSON.stringify(pilotDocument ?? {}) : premiumRequested && premiumReady ? JSON.stringify(premiumPolicy) : policySource,policyVersion,legal);
     const merchant=merchantReady()?{phone:process.env.LIVE_SUPPORT_PHONE,
       mailOrderNumber:process.env.LIVE_MAIL_ORDER_NUMBER,privacyOfficer:process.env.LIVE_PRIVACY_OFFICER,...(payapp?{mailOrderAuthority:process.env.LIVE_MAIL_ORDER_AUTHORITY}:{})}:null;
-    const salesEnabled=Boolean(merchant && policy) && salesPolicyApproved && salesRequested &&
+    const salesEnabled=Boolean(merchant && policy) && salesPolicyApproved && salesRequested && (!premiumRequested || premiumReady) &&
       (payapp
         ? process.env.PAYAPP_OPERATION_APPROVED==='true' && Boolean(process.env.LIVE_RECOVERY_RESEND_API_KEY) &&
           /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.LIVE_RECOVERY_FROM_EMAIL??'') &&

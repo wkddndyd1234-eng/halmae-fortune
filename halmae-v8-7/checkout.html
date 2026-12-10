@@ -33,6 +33,7 @@
     <label id="checkout-leap" hidden>음력 월 구분<select name="isLeapMonth"><option value="false">평달</option><option value="true">윤달</option></select></label>
     <label>생년월일 <span class="small birth-help" id="birth-help">양력·음력을 선택하고 음력이라면 윤달 여부를 확인해 주세요.</span><input type="date" name="birthDate" aria-describedby="birth-help" required min="1900-01-01"></label>
     <label>출생 시간 (한국 시간 · 모르면 비워두세요)<input type="time" name="birthTime" autocomplete="off"></label>
+    <label id="checkout-relationship" hidden>현재 연애 상태<select name="relationship"><option value="unspecified">답변하지 않음</option><option value="single">솔로</option><option value="partnered">연애 중</option><option value="married">기혼</option><option value="other">기타</option></select></label>
     </details>
     <fieldset id="payapp-fields" hidden disabled>
       <label>결제용 휴대전화<input name="paymentPhone" type="tel" autocomplete="tel-national" inputmode="tel" pattern="010-?[0-9]{4}-?[0-9]{4}" required></label>

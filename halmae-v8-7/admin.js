@@ -38,10 +38,14 @@ async function refresh(){
  try {
   data=await api({action:'dashboard'});
   fill('orders',data.list.map(row=>[row.orderId,row.financialStatus??row.status,amount(row.amount),row.issuance]),'표시할 주문이 없습니다.');
-  const {totals,salesScope}=data;
+  const {totals,salesScope,products}=data;
   const scope={production:'정식 운영',pilot:'파일럿 검수',test:'테스트'}[salesScope];
   fill('sales-total',[[scope,'결제 '+totals.count+'건','총매출 '+amount(totals.gross),
-   '취소·환불 '+amount(totals.refund),'순매출 '+amount(totals.net)]],'');
+   '취소·환불 '+amount(totals.refund),'순매출 '+amount(totals.net)],
+   ...Object.entries(products??{}).map(([version,item])=>[
+    version==='dalmyeong-2-2027'?'프리미엄 20장':version==='legacy'?'기존 26장':'상품 확인 필요',
+    '결제 '+item.count+'건','총매출 '+amount(item.gross),'취소·환불 '+amount(item.refund),'순매출 '+amount(item.net),
+   ])],'');
   byId('settlement-note').textContent='검증된 정산 예정액·실제 정산액 자료가 없습니다.'+
    (totals.undatedRefund?' 일자 미확인 환불 '+amount(totals.undatedRefund)+'은 전체 합계에 포함됩니다.':'');
   fill('sales',[...Object.entries(data.daily),...Object.entries(data.monthly)].sort(([a],[b])=>b.localeCompare(a))

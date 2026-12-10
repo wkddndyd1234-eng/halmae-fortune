@@ -22,7 +22,7 @@ export function validateBirthDraft(input,today=todayInKorea()) {
   if(calendarType==='lunar'){try{if(lunarToSolar({birthDate,isLeapMonth}).solarDate>today)return null;}catch{return null;}}
   const instant = new Date(birthDate+'T00:00:00Z');
   if (calendarType==='solar'&&(!Number.isFinite(instant.getTime()) || instant.toISOString().slice(0,10)!==birthDate)) return null;
-  return {name,birthDate,birthTime,gender:input.gender,calendarType,isLeapMonth};
+  return {name,birthDate,birthTime,gender:input.gender,calendarType,isLeapMonth,...(['single','partnered','married','other','unspecified'].includes(input.relationship)?{relationship:input.relationship}:{})};
 }
 
 export function fromFreeForm({name,gender,calendarType='solar',isLeapMonth=false,year,month,day,hour,minute}) {

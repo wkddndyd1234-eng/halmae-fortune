@@ -23,7 +23,7 @@ await Promise.all(artNames.map(name=>{
   return copyFile(new URL(path,import.meta.url),new URL(path,output));
 }));
 
-await Promise.all(['share.jpg','favicon.png','host.webp','hanok.webp'].map(file=>
+await Promise.all(['share.jpg','favicon.png','host.webp','hanok.webp',...['autumn','byeong','eul','gap','gi','gye','gyeong','im','jeong','love','money','mu','person','sin','spring','summer','winter','work','year'].map(name=>'master-'+name+'.webp')].map(file=>
   copyFile(new URL('./art/'+file,import.meta.url),new URL('art/'+file,output))));
 if(process.env.PAYMENT_RUNTIME_TIER==='production'){
  if(process.env.CAMPAIGN_MEASUREMENT_ENABLED==='true'){
@@ -69,4 +69,35 @@ if(process.env.PAYMENT_RUNTIME_TIER==='payapp-pilot' && process.env.SITE_ID &&
     '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>운영자 결제 검수 개인정보 안내</title><main>'+
     text.split('\n\n').map((paragraph,index)=>index===0?'<h1>'+escape(paragraph)+'</h1>':'<p>'+escape(paragraph)+'</p>').join('')+
     '</main></html>');
+}
+
+
+// The private review is never copied to dist. Build the production entry only
+// from the customer views, and keep the paid manuscript on the server.
+if(process.env.PAYMENT_RUNTIME_TIER==='production' &&
+ process.env.DALMYEONG_PRODUCT_VERSION==='dalmyeong-2-2027' &&
+ process.env.DALMYEONG_V2_RELEASE_APPROVED==='true' &&
+ process.env.LIVE_POLICY_VERSION==='dalmyeong-2-2027-v1'){
+ const review=new URL('review-v2/',output);
+ await mkdir(review);
+ let html=await readFile(new URL('review-v2/index.html',import.meta.url),'utf8');
+ html=html.replace(/<section id="checkout"[\s\S]*?(?=<\/main>)/,'')
+  .replace(/<details class="samples">[\s\S]*?<\/details>/,'')
+  .replace(/<span class="test-label">.*?<\/span>/,'')
+  .replace(' | 2.0 검수','').replace("connect-src 'none'","connect-src 'self'")
+  .replace(' 검수본에서는 이 탭에서만 확인합니다.','')
+  .replace(' 검수본은 모의 결제로 열립니다.','')
+  .replaceAll('../art/','/art/').replace('./review.css','/review-v2/review.css').replace('./review.mjs','/review-v2/review.mjs');
+ await writeFile(new URL('index.html',output),html);
+ const ui=await readFile(new URL('review-v2/review.mjs',import.meta.url),'utf8');
+ await writeFile(new URL('review.mjs',review),ui.replace('./manuscript.mjs','./public-reading.mjs').replace('const liveExperience=false;','const liveExperience=true;'));
+ for(const file of ['review.css','public-reading.mjs']) await copyFile(new URL('review-v2/'+file,import.meta.url),new URL(file,review));
+ for(const tone of ['welcome','amused','smile','thoughtful']) await copyFile(new URL('art/master-host-'+tone+'.webp',import.meta.url),new URL('art/master-host-'+tone+'.webp',output));
+ await copyFile(new URL('art/final-ledger.webp',import.meta.url),new URL('art/final-ledger.webp',output));
+ const policy=JSON.parse(await readFile(new URL('netlify/lib/policies/dalmyeong-2-2027-v1.json',import.meta.url),'utf8'));
+ const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ for(const kind of ['terms','privacy','refund']){
+  const [title,...paragraphs]=policy[kind].text.split('\n');
+  await writeFile(new URL('premium-'+kind+'.html',output),'<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/v85.css"><title>'+escape(title)+'</title><main class="paper"><h1>'+escape(title)+'</h1>'+paragraphs.map(p=>'<p>'+escape(p)+'</p>').join('')+'</main></html>');
+ }
 }

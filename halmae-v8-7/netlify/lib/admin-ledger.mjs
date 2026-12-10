@@ -1,5 +1,5 @@
 import {orderPattern} from './entitlement.mjs';
-import {validOrderAmount} from './payment-config.mjs';
+import {productForOrder} from './products.mjs';
 import {financeStore,orders} from './shared.mjs';
 
 export async function scan(store,prefix='',limit=1000){
@@ -17,7 +17,7 @@ export async function scan(store,prefix='',limit=1000){
 }
 
 export function safeOrder(order){
- return {orderId:order.orderId,status:order.status,amount:order.amount,createdAt:order.createdAt,
+ return {orderId:order.orderId,status:order.status,amount:order.amount,productVersion:productForOrder(order)?.version??null,createdAt:order.createdAt,
   approvedAt:order.approvedAt??null,purchaseExpiresAt:order.purchaseExpiresAt??null,
   recoveryAvailable:Boolean(order.recoveryEmailHash||order.recoveryEmail),
   issuance:order.reportState??(order.status.endsWith('-paid')?'awaiting-first-opening':'pending')};
@@ -27,7 +27,7 @@ export function safeOrder(order){
 export function payappFinance({key,value}){
  if(!value || key!=='payapp/order/'+value.orderId || !orderPattern.test(value.orderId) ||
     !['approved','partial','canceled'].includes(value.status) ||
-    !/^[1-9]\d{0,19}$/.test(value.transactionId??'') || !validOrderAmount(value.amount) ||
+    !/^[1-9]\d{0,19}$/.test(value.transactionId??'') || !productForOrder(value) ||
     !Number.isFinite(Date.parse(value.approvedAt))) return null;
  const partials=new Map();
  for(const part of value.partialCancellations??(value.partialCancellation?[value.partialCancellation]:[])){
@@ -44,7 +44,7 @@ export function payappFinance({key,value}){
   transactionKey:'payapp:full:'+value.transactionId,cancelAmount:value.amount-partialAmount,cancelStatus:'DONE',
   canceledAt:Number.isFinite(value.cancellationObservedAt)?new Date(value.cancellationObservedAt).toISOString():null,
  });
- return {value:{orderId:value.orderId,provider:'payapp',transactionKey:value.transactionId,amount:value.amount,
+ return {value:{orderId:value.orderId,provider:'payapp',productVersion:productForOrder(value).version,transactionKey:value.transactionId,amount:value.amount,
   balanceAmount:value.status==='canceled'?0:value.amount-partialAmount,approvedAt:value.approvedAt,cancellations,
   status:{approved:'DONE',partial:'PARTIAL_CANCELED',canceled:'CANCELED'}[value.status]}};
 }
@@ -57,7 +57,7 @@ export function summarize(finance){
   if(!old || value.balanceAmount<old.balanceAmount ||
     value.balanceAmount===old.balanceAmount && String(value.observedAt)>String(old.observedAt)) newest.set(value.orderId,value);
  }
- const daily={},monthly={};
+ const daily={},monthly={},products={};
  const totals={count:0,gross:0,refund:0,net:0,undatedRefund:0};
  const add=(at,kind,value)=>{
   if(!Number.isFinite(Date.parse(at))||!Number.isSafeInteger(value)) return;
@@ -69,6 +69,10 @@ export function summarize(finance){
  };
  for(const item of newest.values()){
   if(!Number.isFinite(Date.parse(item.approvedAt)) || !Number.isSafeInteger(item.amount)) continue;
+  const version=productForOrder(item)?.version??'unknown';
+  const product=products[version]??={count:0,gross:0,refund:0,net:0};
+  product.count++;
+  product.gross+=item.amount;
   totals.count++;
   totals.gross+=item.amount;
   add(item.approvedAt,'gross',item.amount);
@@ -77,12 +81,14 @@ export function summarize(finance){
   for(const cancel of unique.values()){
    if(!Number.isSafeInteger(cancel.cancelAmount)) continue;
    totals.refund+=cancel.cancelAmount;
+   product.refund+=cancel.cancelAmount;
    if(!Number.isFinite(Date.parse(cancel.canceledAt))) totals.undatedRefund+=cancel.cancelAmount;
    add(cancel.canceledAt,'refund',cancel.cancelAmount);
   }
  }
  totals.net=totals.gross-totals.refund;
- return {daily,monthly,newest,totals};
+ for(const product of Object.values(products)) product.net=product.gross-product.refund;
+ return {daily,monthly,newest,totals,products};
 }
 
 export async function dashboard(config){
@@ -91,7 +97,7 @@ export async function dashboard(config){
  const finance=config.mode==='live'?await scan(financeStore(),'finance/'):{records:[],truncated:false};
  const legacy=config.mode==='live'?await scan(orderStore,'finance/'):{records:[],truncated:false};
  const payapp=config.mode==='live'?await scan(orderStore,'payapp/order/'):{records:[],truncated:false};
- const {newest,daily,monthly,totals}=summarize([...legacy.records,...finance.records,...payapp.records.map(payappFinance).filter(Boolean)]);
+ const {newest,daily,monthly,totals,products}=summarize([...legacy.records,...finance.records,...payapp.records.map(payappFinance).filter(Boolean)]);
  const delivery=new Map((await scan(orderStore,'delivery/')).records.map(({key,value})=>[key.split('/').at(-1),value?.state]));
  const mail=new Map((await scan(orderStore,'recovery/delivery/')).records.map(({key,value})=>[key.split('/').at(-1),value?.state]));
  const list=raw.records.filter(({key,value})=>orderPattern.test(key)&&value).map(({value})=>{
@@ -102,8 +108,8 @@ export async function dashboard(config){
  const issues=list.filter(row=>row.issuance==='retry-needed' || row.mail==='retry-needed' ||
   config.mode==='live' && row.approvedAt && !row.financialStatus ||
   ['CANCELED','PARTIAL_CANCELED'].includes(row.financialStatus));
- return {list,daily,monthly,totals,salesScope:config.pilot?'pilot':config.mode==='live'?'production':'test',issues,finance:[...newest.values()].map(row=>({
-  orderId:row.orderId,status:row.status,amount:row.amount,balanceAmount:row.balanceAmount,
+ return {list,daily,monthly,totals,products,salesScope:config.pilot?'pilot':config.mode==='live'?'production':'test',issues,finance:[...newest.values()].map(row=>({
+  orderId:row.orderId,status:row.status,amount:row.amount,productVersion:row.productVersion??productForOrder(row)?.version??null,balanceAmount:row.balanceAmount,
   approvedAt:row.approvedAt??null,transactionKey:row.transactionKey??null,
  })),truncated:raw.truncated||finance.truncated||legacy.truncated||payapp.truncated};
 }

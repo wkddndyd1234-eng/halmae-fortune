@@ -1,3 +1,4 @@
+import {checkoutProduct,productForOrder,PREMIUM_VERSION} from '../lib/products.mjs';
 import {pilotOperator} from '../lib/admin-auth.mjs';
 import {RELEASE_MANUSCRIPT_VERSION} from '../lib/dalmyeong-release-copy.mjs';
 import {preparePayappCheckout} from '../lib/payapp-flow.mjs';
@@ -8,7 +9,7 @@ import {browserCredential,browserHeader,fingerprint,verifiedPurchase} from '../l
 import {findPayment} from '../lib/toss.mjs';
 import {liveRevoked} from '../lib/live-ledger.mjs';
 import {normalizeBirth} from '../lib/saju.mjs';
-import {DAY,ORDER_NAME,PRICE,checkoutScope,paymentConfig} from '../lib/payment-config.mjs';
+import {DAY,ORDER_NAME,checkoutScope,paymentConfig} from '../lib/payment-config.mjs';
 import {contractTerms} from '../lib/commerce-contract.mjs';
 import {savePolicy} from '../lib/contract-archive.mjs';
 import {campaignCollectionActive, campaignContext, campaignStore, linkCampaign} from '../lib/campaigns.mjs';
@@ -22,8 +23,12 @@ export default async (req,context) => {
   if (name.length > 30) return json({error:'이름은 30자 이하로 입력해 주세요.'},400);
   const channel = x.channel ?? 'admin-demo';
   if (!['admin-demo','toss-test','toss-live','payapp-live'].includes(channel)) return json({error:'주문 유형을 확인해 주세요.'},400);
-  if(Object.hasOwn(x,'amount')&&x.amount!==PRICE) return json({error:'현재 상품 금액을 확인해 주세요.'},400);
   const config=channel==='admin-demo'?null:paymentConfig(req);
+  const product=checkoutProduct(config);
+  if((Object.hasOwn(x,'amount')&&x.amount!==product.amount) ||
+     (product.version===PREMIUM_VERSION&&(!name||x.productVersion!==product.version))){
+    return json({error:'현재 상품과 금액을 확인해 주세요.'},400);
+  }
   if (channel!=='admin-demo' && (!config?.salesEnabled || channel!==(config.provider??'toss')+'-'+config.mode)) {
     return json({error:'현재 결제를 시작할 수 없습니다.'},503);
   }
@@ -64,7 +69,7 @@ export default async (req,context) => {
     attemptHash.slice(16,20),attemptHash.slice(20,32)].join('-'):'HM-'+crypto.randomUUID();
   const createdAt=Date.now();
   const fields={orderId,name:name||'손님',birthDate,gender,calendarType,isLeapMonth,solarDate,...(birthTime?{birthTime}:{}),
-    amount:PRICE,channel,...(email?{recoveryEmailHash:fingerprint('email',email,config)}:{}),
+    amount:product.amount,channel,...(product.version===PREMIUM_VERSION?{productVersion:product.version,relationship:['single','partnered','married','other'].includes(x.relationship)?x.relationship:'unspecified'}:{}),...(email?{recoveryEmailHash:fingerprint('email',email,config)}:{}),
     ...(credential?{browserHash:fingerprint('browser',credential,config)}:{})};
   const store=orders(config);
   let reused=false;
@@ -91,7 +96,7 @@ export default async (req,context) => {
           const prior=priorId?await store.get('payapp/order/'+priorId,{type:'json'}):null;
           // Only a verified provider request cancellation before approval can free this slot.
           const replaceable=prior?.status==='request-canceled' && prior.orderId===priorId &&
-            prior.amount===PRICE && Boolean(prior.transactionId) &&
+            productForOrder(prior) && Boolean(prior.transactionId) &&
             !prior.approvedAt && !prior.purchaseExpiresAt;
           const replaced=replaceable && current?.etag &&
             (await store.setJSON(slot,{orderId},{onlyIfMatch:current.etag})).modified;
@@ -105,7 +110,7 @@ export default async (req,context) => {
     if(!inserted.modified){
       reused=true;
       order=await store.get(orderId,{type:'json'});
-      if(!order || order.inputHash!==fingerprint('checkout-input',JSON.stringify({...purchaseFields,amount:order.amount}),config) || order.policyAcceptance?.version!==config.policyVersion){
+      if(!productForOrder(order) || order.inputHash!==fingerprint('checkout-input',JSON.stringify(purchaseFields),config) || order.policyAcceptance?.version!==config.policyVersion){
         return json({error:'기존 주문 정보를 확인하거나 새 주문을 시작해 주세요.'},409);
       }
     }

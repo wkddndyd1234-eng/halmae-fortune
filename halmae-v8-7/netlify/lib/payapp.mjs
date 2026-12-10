@@ -1,5 +1,5 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
-import {validOrderAmount,ORDER_NAME,PRICE} from './payment-config.mjs';
+import {productForOrder} from './products.mjs';
 
 const endpoint='https://api.payapp.kr/oapi/v2';
 const numericId=/^[1-9]\d{0,19}$/;
@@ -29,13 +29,13 @@ async function call(config,fields,transport){
 }
 
 export async function requestPayapp(config,order,phone,transport){
- if(!validOrderAmount(order.amount) || !/^010\d{8}$/.test(phone)) throw Error('Invalid PayApp order');
+ if(!productForOrder(order) || !/^010\d{8}$/.test(phone)) throw Error('Invalid PayApp order');
  const callback=new URL('/.netlify/functions/payapp-feedback',config.origin);
  const returnUrl=new URL('/payment-result.html',config.origin);
  returnUrl.searchParams.set('payapp','1');
  returnUrl.searchParams.set('orderId',order.orderId);
  const result=await call(config,{
-  cmd:'payrequest',goodname:order.amount===PRICE?ORDER_NAME:'할매의 깊은 장부',price:String(order.amount),recvphone:phone,
+  cmd:'payrequest',goodname:productForOrder(order).name,price:String(order.amount),recvphone:phone,
   smsuse:'n',feedbackurl:callback.href,returnurl:returnUrl.href,
   var1:order.orderId,var2:order.reference,checkretry:'y',openpaytype:'card',
  },transport);
@@ -47,7 +47,7 @@ export async function requestPayapp(config,order,phone,transport){
 }
 
 export async function cancelPayapp(config,order,reason,transport,now=Date.now()){
- if(!validOrderAmount(order.amount) || !numericId.test(order.transactionId??'')||order.status!=='approved'||
+ if(!productForOrder(order) || !numericId.test(order.transactionId??'')||order.status!=='approved'||
     typeof reason!=='string'||!reason.trim()||reason.length>100) throw Error('Invalid PayApp cancellation');
  await call(config,{cmd:'paycancel',...signedFields(config,now),mul_no:order.transactionId,cancelmemo:reason,partcancel:'0'},transport);
  // Refund completion is confirmed through the provider notification.
@@ -62,7 +62,7 @@ export function reconcilePayapp(config,order,fields,now=Date.now()){
  if(!/^\d{14}$/.test(time??'')||!matches(get('userid'),config.userid)||
     !matches(get('linkkey'),config.linkkey)||!matches(get('linkval'),config.linkval)||
     !matches(hash?.toLowerCase(),digest(config.userid,time,config.requestkey))||
-    !validOrderAmount(order.amount)||get('var1')!==order.orderId||!matches(get('var2'),order.reference)) return null;
+    !productForOrder(order)||get('var1')!==order.orderId||!matches(get('var2'),order.reference)) return null;
  const state=get('pay_state');
  const partial=['70','71'].includes(state);
  const amount=get('price');

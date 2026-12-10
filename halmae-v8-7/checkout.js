@@ -16,6 +16,7 @@ let busy = false;
 let live = false;
 let approvedPolicyVersion;
 let approvedPolicyDigest;
+let checkoutProduct;
 
 form.elements.birthDate.max = todayInKorea();
 const calendarType=form.elements.calendarType;
@@ -108,7 +109,7 @@ function applyBirthDraft(){
   if(!draft) return;
   calendarType.value=draft.calendarType;
   updateCalendar();
-  for(const [key,value] of Object.entries(draft)) form.elements[key].value=value;
+  for(const [key,value] of Object.entries(draft)) if(form.elements[key]) form.elements[key].value=value;
   prefill.hidden=false;
   birthFields.open=false;
   updateCalendar();
@@ -142,6 +143,7 @@ for(const name of ['name','birthDate','birthTime','gender','isLeapMonth']){
   form.elements[name].addEventListener('change',updateBirthConfirmation);
 }
 calendarType.addEventListener('input',forgetCheckoutAttempt);
+form.elements.relationship.addEventListener('input',()=>{forgetCheckoutAttempt();forgetPayappAttempt();});
 updatePreview();
 
 recordConversion('checkout_view');
@@ -152,7 +154,7 @@ document.querySelector('#checkout-sample').addEventListener('toggle',event=>{
 let payapp=false;
 fetch(endpoint+'payment',{cache:'no-store'})
   .then(response => response.ok ? response.json() : {enabled:false})
-  .then(({enabled,recoveryEnabled,adminPreview,paymentMode,provider,legal,policyVersion,policyDigest}) => {
+  .then(({enabled,recoveryEnabled,adminPreview,paymentMode,provider,legal,policyVersion,policyDigest,product}) => {
     live=paymentMode==='live';
     payapp=live&&enabled&&provider==='payapp';
     document.querySelector('#payapp-fields').hidden=document.querySelector('#payapp-fields').disabled=!payapp;
@@ -173,7 +175,23 @@ fetch(endpoint+'payment',{cache:'no-store'})
       form.elements.termsAccepted.required=true;
       for(const [id,url] of Object.entries(legal)) for(const link of document.querySelectorAll('a[href="/'+id+'.html"]')) link.href=url;
       document.querySelector('#consent-copy').textContent='을 읽었고 장부 발급을 위한 정보 처리에 동의합니다.';
-      buy.textContent='24,900원 카드 결제하기';
+      checkoutProduct=product;
+      if(product){
+        const price=new Intl.NumberFormat('ko-KR').format(product.amount)+'원';
+        document.querySelector('.checkout-cover h1').textContent=product.name;
+        document.querySelector('#checkout-total strong').textContent=price;
+        document.querySelector('#checkout-total span').textContent=product.chapters+'편 · '+product.days+'일 열람 · 한 번 결제';
+        document.querySelector('#immediate-delivery span').textContent='결제 승인 즉시 장부 '+product.chapters+'편 제공을 요청합니다.';
+        buy.textContent=price+' 카드 결제하기';
+        if(product.version!=='legacy'){
+          document.querySelector('#checkout-sample').hidden=true;
+          document.querySelector('#checkout-relationship').hidden=false;
+          form.elements.relationship.value=draft?.relationship??'unspecified';
+          for(const [kind,url] of Object.entries(legal)){
+            for(const link of document.querySelectorAll('a[href="/'+kind+'.html"]')) link.href=url;
+          }
+        }
+      }
     }
     if(payapp){
       requiredDetail.open=false;
@@ -261,7 +279,7 @@ form.addEventListener('submit', async event => {
       name:birth.name,birthDate:birth.birthDate,birthTime:birth.birthTime,gender:birth.gender,calendarType:birth.calendarType,isLeapMonth:birth.isLeapMonth,
       consent:form.elements.consent.checked,channel:customer?(payapp?'payapp-live':live?'toss-live':'toss-test'):'admin-demo',
       ...(customer&&payapp?{paymentPhone:data.paymentPhone,contractEmail:data.contractEmail,payappProvisionAccepted:form.elements.payappProvisionAccepted.checked}:{}),
-      ...(customer&&live?{campaignContext:visitCampaign(),checkoutAttempt:payapp?payappAttempt():checkoutAttempt(),policyVersion:approvedPolicyVersion,policyDigest:approvedPolicyDigest,
+      ...(customer&&live?{...(checkoutProduct?{amount:checkoutProduct.amount,productVersion:checkoutProduct.version,relationship:form.elements.relationship.value}:{}),campaignContext:visitCampaign(),checkoutAttempt:payapp?payappAttempt():checkoutAttempt(),policyVersion:approvedPolicyVersion,policyDigest:approvedPolicyDigest,
         withdrawalAcknowledged:form.elements.withdrawalAcknowledged.checked,immediateDelivery:form.elements.immediateDelivery.checked,termsAccepted:form.elements.termsAccepted.checked}:{}),
       ...(customer && form.elements.recoveryConsent.checked ?
         {email:payapp?data.contractEmail:data.email,recoveryConsent:true} : {}),
@@ -274,7 +292,7 @@ form.addEventListener('submit', async event => {
       msg.textContent = '관리자 테스트 주문을 준비했습니다.';
       return;
     }
-    saveBirthDraft(birth);
+    saveBirthDraft({...birth,...(checkoutProduct?.version!=='legacy'&&checkoutProduct?{relationship:form.elements.relationship.value}:{})});
     recordConversion('test_order_created');
     forgetCheckout();
     rememberOrder(order.orderId);

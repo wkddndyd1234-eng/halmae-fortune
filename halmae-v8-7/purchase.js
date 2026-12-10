@@ -75,7 +75,7 @@ export function recordFunnel(stage) {
   if(!funnelStages.has(stage)) return;
   try {
     const progress=readFunnel();
-    sessionStorage.setItem(funnelKey,JSON.stringify({...progress,[stage]:true}));
+    if(!progress[stage]) sessionStorage.setItem(funnelKey,JSON.stringify({...progress,[stage]:true}));
   } catch { /* Purchase works even when browser storage is unavailable. */ }
   if(stage==='payment_approved'||stage==='test_payment_approved') return;
   if(!campaignBuildEnabled) return;

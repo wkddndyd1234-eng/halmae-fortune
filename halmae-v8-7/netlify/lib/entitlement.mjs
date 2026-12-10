@@ -1,6 +1,7 @@
+import {productForOrder} from './products.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
 import {financeStore,secret,sign} from './shared.mjs';
-import {DAY,paymentConfig,validOrderAmount} from './payment-config.mjs';
+import {DAY,paymentConfig} from './payment-config.mjs';
 import {liveRevoked,saveLiveSnapshot} from './live-ledger.mjs';
 import {approvedPayment,findPayment} from './toss.mjs';
 import {payappEntitled} from './payapp.mjs';
@@ -34,7 +35,7 @@ export function browserHeader(value,sameSite='Strict') {
 }
 
 export function eligibleOrder(order,id,config) {
-  return order?.orderId === id && (order.channel === (config?.mode==='live'?'toss-live':'toss-test') || order.channel==='payapp-live' && config?.mode==='live') && validOrderAmount(order.amount) &&
+  return order?.orderId === id && (order.channel === (config?.mode==='live'?'toss-live':'toss-test') || order.channel==='payapp-live' && config?.mode==='live') && productForOrder(order) &&
     ['pending',paidStatus(config)].includes(order.status);
 }
 
@@ -75,7 +76,8 @@ export async function verifiedPurchase(config,store,order) {
   if (!eligibleOrder(order,order.orderId,config) || storedExpiry(order)<=Date.now()) return null;
   if(order.channel==='payapp-live'){
     const payment=await store.get('payapp/order/'+order.orderId,{type:'json'});
-    if(!payappEntitled(payment) || await financeStore().get('erased/'+order.orderId,{type:'json'})) return null;
+    if(!payappEntitled(payment) || payment.amount!==order.amount ||
+       productForOrder(payment)?.version!==productForOrder(order)?.version || await financeStore().get('erased/'+order.orderId,{type:'json'})) return null;
     return recordApproval(store,order,{paymentKey:payment.transactionId,approvedAt:payment.approvedAt},Date.now(),config);
   }
   if(config.provider==='payapp'){

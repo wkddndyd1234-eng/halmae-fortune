@@ -1,3 +1,5 @@
+import {createReading} from '../../review-v2/manuscript.mjs';
+import {PREMIUM_VERSION,productForOrder} from './products.mjs';
 import {monthlyStory} from './monthly-stories.mjs';
 import {MANUSCRIPT_VERSION} from './dalmyeong-reading.mjs';
 import {DIALOGUE_VERSION,FINAL_DIALOGUE_VERSION} from './dalmyeong-dialogue.mjs';
@@ -34,6 +36,22 @@ function renderDialogue(f,index,chapter,finalDialogue,depthDialogue,editorialDat
  return depthDialogue?deepenDialogue(f,index,edited):edited;
 }
 export function buildFortuneReport(order,{now=Date.now()}={}){
+ if(order.productVersion===PREMIUM_VERSION){
+  const product=productForOrder(order);
+  if(!product) throw Error('Invalid product snapshot');
+  const reading=createReading({...order,name:order.name||'손님'});
+  const solarDate=order.solarDate||fortuneCycles(order).saju.solarDate;
+  return {
+   meta:{name:reading.name,birthDate:order.birthDate,solarDate,birthTime:order.birthTime||'미상',weekday:weekdays[new Date(solarDate+'T00:00:00Z').getUTCDay()]+'요일',
+    edition:product.name,productVersion:product.version,chapterCount:product.chapters,calculationNotes:reading.notes},
+   chapters:reading.chapters.map(c=>({title:c.title,story:{
+    illustration:c.art.startsWith('classic-')?c.art.slice(8):'master-'+c.art, intro:[c.lead],sections:[
+      ...c.sections.map(part=>({title:part.title,paragraphs:[part.body,...part.items]})),
+      {title:'할매의 한마디',paragraphs:[c.closing]},
+    ],evidence:[],
+   }})),
+  };
+ }
  const depthDialogue=order.manuscriptVersion===DEPTH_VERSION;
  const releaseCopy=order.manuscriptVersion===RELEASE_MANUSCRIPT_VERSION;
  const editorial=releaseCopy||order.manuscriptVersion===EDITORIAL_VERSION;

@@ -1,7 +1,8 @@
 import {createHash} from 'node:crypto';
 import {getStore} from '@netlify/blobs';
 import {financeStore,orders} from './shared.mjs';
-import {paymentConfig,validOrderAmount} from './payment-config.mjs';
+import {paymentConfig} from './payment-config.mjs';
+import {productForOrder} from './products.mjs';
 import {payappFinance,scan,summarize} from './admin-ledger.mjs';
 
 export const stages=['home_view','reading_start','reading_complete','preview_view','purchase_click','checkout_view','payment_request','payment_approved'];
@@ -112,7 +113,7 @@ export async function campaignReport(store,verified,stageRecords,spendRecords,re
  }
  const approvals=[...summarize(verified).newest.values()].filter(item=>
   ['DONE','PARTIAL_CANCELED','CANCELED'].includes(item.status) &&
-  Number.isFinite(Date.parse(item.approvedAt)) && validOrderAmount(item.amount) &&
+  Number.isFinite(Date.parse(item.approvedAt)) && productForOrder(item) &&
   Number.isSafeInteger(item.balanceAmount) && item.balanceAmount>=0 && item.balanceAmount<=item.amount);
  const requestById=new Map(requests.map(item=>[item.orderId,item]));
  const ids=[...new Set([...approvals.map(item=>item.orderId),...requestById.keys()])];
@@ -166,7 +167,7 @@ export async function loadCampaignReport(config,store,period='all'){
   scan(store,'aggregate/day/',4000),campaignCollectionActive(store),
  ]);
  const requests=payapp.records.filter(({key,value})=>value && key==='payapp/order/'+value.orderId &&
-  /^[1-9]\d{0,19}$/.test(value.transactionId??'') && validOrderAmount(value.amount)).map(({value})=>value);
+  /^[1-9]\d{0,19}$/.test(value.transactionId??'') && productForOrder(value)).map(({value})=>value);
  const rawCutoff=day(Date.now()-90*86400000);
  const archivedDays=new Set(history.records.map(({key})=>key.slice(-10)));
  return {...await campaignReport(store,[...legacy.records,...current.records,...payapp.records.map(payappFinance).filter(Boolean)],

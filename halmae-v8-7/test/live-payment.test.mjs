@@ -1,3 +1,4 @@
+import premiumPolicy from '../netlify/lib/policies/dalmyeong-2-2027-v1.json' with {type:'json'};
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import order from '../netlify/functions/order.mjs';
@@ -299,9 +300,12 @@ test('운영 모의 부분 취소는 별도 거래에서 잔액과 무관하게 
  assert.equal((await access(request({orderId,action:'contract'},{cookie}))).status,200);
 });
 
-for(const [tier,cancelBeforeApproval] of [['production',false],['payapp-pilot',false],['production',true],['payapp-pilot',true]]){
-test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재주문':'주문, 통지, 계약서면, 복구, 부분 취소와 판매 중단'}`,async t=>{
+for(const [tier,cancelBeforeApproval,premium] of [['production',false],['production',false,true],['payapp-pilot',false],['production',true],['payapp-pilot',true]]){
+test(`페이앱 ${tier}${premium?' 18,900원 20장':''}: ${cancelBeforeApproval?'미승인 요청취소 후 재주문':'주문, 통지, 계약서면, 복구, 부분 취소와 판매 중단'}`,async t=>{
  const pilot=tier==='payapp-pilot';
+ const amount=premium?18900:24900;
+ const count=premium?20:26;
+ const expectedPolicy=premium?premiumPolicy:policyDocument;
  configure();
  Object.assign(process.env,{PAYMENT_PROVIDER:'payapp',PAYAPP_OPERATION_APPROVED:'true',PAYAPP_USER_ID:'fixture-user',
   PAYAPP_LINK_KEY:'fixture-link',PAYAPP_LINK_VALUE:'fixture-value',PAYAPP_REQUEST_KEY:'fixture-request',
@@ -329,7 +333,7 @@ test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재�
    requests++;
    reference=options.body.get('var2');
    if(loseResponse) throw Error('fixture lost provider response');
-   assert.equal(options.body.get('price'),'24900');
+   assert.equal(options.body.get('price'),String(amount));
    return new Response('state=1&mul_no='+ (requests===1?'121':'131') +'&payurl=https%3A%2F%2Fpayapp.kr%2Ffixture');
   }
   assert.equal(endpoint.hostname,'api.resend.com');
@@ -346,6 +350,26 @@ test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재�
  });
  const startPurchase=body=>order(purchaseRequest(body),context);
  const checkoutState=()=>payment(purchaseRequest(),context);
+ if(premium){
+  Object.assign(process.env,{
+   DALMYEONG_PRODUCT_VERSION:'dalmyeong-2-2027',DALMYEONG_V2_RELEASE_APPROVED:'false',LIVE_POLICY_VERSION:premiumPolicy.version,
+   LIVE_TERMS_URL:premiumPolicy.terms.url,LIVE_PRIVACY_URL:premiumPolicy.privacy.url,LIVE_REFUND_URL:premiumPolicy.refund.url,
+  });
+  t.after(()=>{delete process.env.DALMYEONG_PRODUCT_VERSION;delete process.env.DALMYEONG_V2_RELEASE_APPROVED;});
+  assert.equal((await (await checkoutState()).json()).enabled,false);
+  process.env.DALMYEONG_V2_RELEASE_APPROVED='true';
+  const state=await (await checkoutState()).json();
+  assert.equal(state.product.amount,amount);
+  assert.equal(state.product.chapters,count);
+  Object.assign(details,{productVersion:state.product.version,policyVersion:state.policyVersion,policyDigest:state.policyDigest,
+    amount,name:'민준',relationship:'partnered'});
+  assert.equal((await startPurchase({...details,amount:24900})).status,400);
+  assert.equal((await startPurchase({...details,productVersion:'legacy'})).status,400);
+  const {default:preview}=await import('../netlify/functions/premium-preview.mjs');
+  const previewResult=await preview(purchaseRequest({...details,name:'민준'}));
+  assert.equal(previewResult.status,200);
+  assert(!(await previewResult.json()).chapters.some(c=>c.sections||c.paragraphs));
+ }
  if(pilot){
   const password='fixture-pilot-password';
   const salt='18'.repeat(16),mfa='f1'.repeat(20);
@@ -445,7 +469,7 @@ test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재�
  const notify=changes=>feedback(new Request(origin+'/.netlify/functions/payapp-feedback',{method:'POST',body:new URLSearchParams({
   userid:'fixture-user',linkkey:'fixture-link',linkval:'fixture-value',responsedate,
   hash:createHash('sha256').update('fixture-user'+responsedate+'fixture-request').digest('hex'),
-  price:'24900',var1:orderId,var2:reference,mul_no:'121',pay_state:'4',pay_type:'1',pay_date:local.replace('T',' '),...changes,
+  price:String(amount),var1:orderId,var2:reference,mul_no:'121',pay_state:'4',pay_type:'1',pay_date:local.replace('T',' '),...changes,
  })}));
  if(cancelBeforeApproval){
   const next={...details,checkoutAttempt:'12345678-abcd-4123-9123-0123456789aa'};
@@ -492,18 +516,18 @@ test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재�
  const wrong='__Host-halmae-preview='+'2'.repeat(64);
  assert.equal((await accessOrder(wrong)).status,403);
  const approval=await (await accessOrder()).json();
- assert.equal((await (await report(request(null,{token:approval.token}))).json()).chapters.length,26);
+ assert.equal((await (await report(request(null,{token:approval.token}))).json()).chapters.length,count);
  const doc=await access(request({orderId,action:'contract'},{cookie}));
  const document=await doc.json();
- assert.equal(document.amount,24900);
+ assert.equal(document.amount,amount);
  assert.equal(document.policyAcceptance.termsAccepted,true);
  assert.equal(document.policyAcceptance.payappProvisionAccepted,true);
  assert.equal(document.policyAcceptance.immediateDelivery,true);
  assert.equal(document.policyAcceptance.withdrawalAcknowledged,true);
  assert.equal(document.policyAcceptance.digest,details.policyDigest);
- assert.equal(document.policyOriginals.terms.text,policyDocument.terms.text);
- assert.equal(document.policyOriginals.privacy.text,pilot?pilotPrivacy.text:policyDocument.privacy.text);
- assert.equal(document.policyOriginals.refund.text,policyDocument.refund.text);
+ assert.equal(document.policyOriginals.terms.text,expectedPolicy.terms.text);
+ assert.equal(document.policyOriginals.privacy.text,pilot?pilotPrivacy.text:expectedPolicy.privacy.text);
+ assert.equal(document.policyOriginals.refund.text,expectedPolicy.refund.text);
  assert.equal((await recovery(request({orderId,action:'request',email:birth.email}))).status,202);
  assert.equal(mails.at(-1).from,'할매의 운명방 <sender@example.test>');
  assert.equal(mails.at(-1).reply_to,'valueseeker123@naver.com');
@@ -522,14 +546,14 @@ test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재�
   assert.equal((await accessOrder()).status,200);
  }finally{clock.mock.restore();limitRecovery=false;}
  assert.equal((await recovery(request({action:'exchange',token}))).status,200);
- assert.equal(await (await notify({pay_state:'70',orig_mul_no:'121',orig_price:'24900',mul_no:'122',price:'1000'})).text(),'SUCCESS');
+ assert.equal(await (await notify({pay_state:'70',orig_mul_no:'121',orig_price:String(amount),mul_no:'122',price:'1000'})).text(),'SUCCESS');
  assert.equal((await accessOrder()).status,200);
  assert.equal((await report(request(null,{token:approval.token}))).status,200);
- const secondPartial={pay_state:'71',orig_mul_no:'121',orig_price:'24900',mul_no:'123',price:'1000'};
+ const secondPartial={pay_state:'71',orig_mul_no:'121',orig_price:String(amount),mul_no:'123',price:'1000'};
  assert.equal(await (await notify(secondPartial)).text(),'SUCCESS');
  assert.equal(await (await notify(secondPartial)).text(),'SUCCESS');
  assert.equal((await accessOrder()).status,200);
- const finalPartial={...secondPartial,mul_no:'124',price:'22900'};
+ const finalPartial={...secondPartial,mul_no:'124',price:String(amount-2000)};
  assert.equal(await (await notify(finalPartial)).text(),'SUCCESS');
  assert.equal((await accessOrder()).status,403);
  assert.equal((await report(request(null,{token:approval.token}))).status,403);
@@ -554,7 +578,7 @@ test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재�
   assert.equal(archivedDocument.amount,24900);
   assert.equal(archivedDocument.policyAcceptance.digest,details.policyDigest);
   assert.equal(archivedDocument.policyAcceptance.payappProvisionAccepted,true);
-  assert.equal(archivedDocument.policyOriginals.terms.text,policyDocument.terms.text);
+  assert.equal(archivedDocument.policyOriginals.terms.text,expectedPolicy.terms.text);
   assert.ok(!Object.hasOwn(archivedDocument,'birthDate'));
   return;
  }
@@ -603,16 +627,38 @@ test(`페이앱 ${tier}: ${cancelBeforeApproval?'미승인 요청취소 후 재�
  assert.equal(mails.length,countBeforeApproval+1);
 
  const purchase=await (await access(request({orderId:secondOrder},{cookie:ownBrowser}))).json();
- assert.equal((await (await report(request(null,{token:purchase.token}))).json()).chapters.length,26);
+ assert.equal((await (await report(request(null,{token:purchase.token}))).json()).chapters.length,count);
  const savedRecords=structuredClone(records);
  records.clear();
  assert.equal((await access(request({orderId:secondOrder},{cookie:ownBrowser}))).status,403);
  for(const [key,value] of savedRecords) records.set(key,value);
  const restored=await (await access(request({orderId:secondOrder},{cookie:ownBrowser}))).json();
  const restoredBook=await (await report(request(null,{token:restored.token}))).json();
- assert.equal(restoredBook.chapters.length,26);
+ assert.equal(restoredBook.chapters.length,count);
  assert.equal(restoredBook.meta.birthDate,birth.birthDate);
- assert.equal((await (await access(request({orderId:secondOrder,action:'contract'},{cookie:ownBrowser}))).json()).amount,24900);
+ assert.equal((await (await access(request({orderId:secondOrder,action:'contract'},{cookie:ownBrowser}))).json()).amount,amount);
 
 });
 }
+
+test('두 장부 상품은 승인과 환불을 합산하되 상품별 금액과 열람 원고를 고정한다',async()=>{
+ const {payappFinance,summarize}=await import('../netlify/lib/admin-ledger.mjs');
+ const {buildFortuneReport}=await import('../netlify/lib/fortune-report.mjs');
+ const {RELEASE_MANUSCRIPT_VERSION}=await import('../netlify/lib/dalmyeong-release-copy.mjs');
+ const {PREMIUM_VERSION}=await import('../netlify/lib/products.mjs');
+ const legacy={...birth,amount:24900,orderId:'HM-01234567-abcd-abcd-abcd-0123456789ab',name:'기존 검수',
+  manuscriptVersion:RELEASE_MANUSCRIPT_VERSION,approvedAt:'2026-12-10T11:00:00Z',status:'approved',transactionId:'121'};
+ const premium={...legacy,amount:18900,orderId:'HM-01234567-abcd-abcd-abcd-0123456789ac',
+  productVersion:PREMIUM_VERSION,status:'canceled',transactionId:'122'};
+ const project=value=>payappFinance({key:'payapp/order/'+value.orderId,value});
+ assert.equal(project({...premium,productVersion:undefined}),null);
+ assert.equal(project({...premium,amount:24900}),null);
+ const totals=summarize([project(legacy),project(premium),project(premium)]);
+ assert.equal(totals.totals.count,2);
+ assert.equal(totals.totals.gross,43800);
+ assert.equal(totals.totals.refund,18900);
+ assert.equal(totals.products.legacy.net,24900);
+ assert.equal(totals.products[PREMIUM_VERSION].net,0);
+ assert.equal(buildFortuneReport(legacy).chapters.length,26);
+ assert.equal(buildFortuneReport(premium).chapters.length,20);
+});

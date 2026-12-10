@@ -31,7 +31,7 @@ export async function preparePayappCheckout(store,config,order,phone,email,trans
  await store.setJSON(mailKey,{state:'queued',recipient:encryptContractEmail(email,process.env.PAYAPP_CONTRACT_EMAIL_KEY)},{onlyIfNew:true});
  try{
   const checkout=await startPayappOrder(store,config.payapp,{
-   orderId:order.orderId,amount:order.amount,
+   orderId:order.orderId,amount:order.amount,...(order.productVersion?{productVersion:order.productVersion}:{}),
    reference:previous?.reference??randomBytes(24).toString('hex'),createdAt:order.createdAt,
   },phone,transport);
   return result({orderId:order.orderId,amount:order.amount,provider:'payapp',checkoutUrl:checkout.checkoutUrl});
