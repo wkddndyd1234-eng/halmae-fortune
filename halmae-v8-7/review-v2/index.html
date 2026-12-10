@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>달명 · 할매의 운명방 | 2.0 검수</title>
+<link rel="icon" href="../art/favicon.png">
+<link rel="stylesheet" href="./review.css">
+</head>
+<body>
+<header class="top"><button class="brand" id="home" type="button">☾ 할매의 운명방</button><span class="test-label">2.0 모바일 검수</span></header>
+<main>
+<section id="hero" class="view brand-home" aria-labelledby="hero-title">
+ <section class="brand-opening">
+  <div class="opening-copy">
+   <p class="brand-wordmark">달명</p><p class="brand-subtitle">할매의 운명방</p>
+   <p class="muted">세상에 단 하나뿐인 너의 운명장부.</p>
+   <h1 id="hero-title" tabindex="-1">왔느냐?<br><strong>오래 기다렸단다.</strong></h1>
+   <p class="opening-intro">사람이 태어나면 저마다 장부 한 권이 생긴단다.<br>타고난 성격부터 돈복과 사랑, 그리고 2027년 네게 찾아올 이야기까지.<br>어디, 네 장부를 한번 펼쳐 볼까?</p>
+   <button id="start" class="primary" type="button">내 사주 무료로 보기 <span aria-hidden="true">→</span></button>
+  </div>
+  <img class="opening-art" src="../art/host.webp" alt="어두운 운명방에서 정면을 바라보는 달명" fetchpriority="high">
+ </section>
+ <section class="home-section">
+  <h2>너는 무엇이 가장 궁금하냐?</h2>
+  <div class="home-questions">
+   <article><img src="../art/master-money.webp" alt="" loading="lazy"><h3>재물운</h3><p>나는 돈복을 타고났을까?<br>어떤 일을 해야 돈이 붙을까?</p></article>
+   <article><img src="../art/master-love.webp" alt="" loading="lazy"><h3>연애와 인연</h3><p>나와 잘 맞는 사람은 어떤 사람일까?<br>좋아하면 나는 어떻게 달라질까?</p></article>
+   <article><img src="../art/master-work.webp" alt="" loading="lazy"><h3>재능과 직업운</h3><p>내가 타고난 진짜 재주는 뭘까?<br>나는 어디에서 가장 빛날까?</p></article>
+   <article><img src="../art/master-year.webp" alt="" loading="lazy"><h3>2027년 신년운세</h3><p>어떤 변화가 찾아올까?<br>어느 달에 주목해야 할까?</p></article>
+  </div>
+ </section>
+ <section class="home-section home-finale">
+  <h2>이제 네 이야기가 좀 궁금해졌느냐?</h2>
+  <p>이리 와 앉아봐라. 할매가 먼저 네 장부를 펼쳐줄 테니.</p>
+  <button id="start-bottom" class="primary" type="button">내 사주 무료로 보기 <span aria-hidden="true">→</span></button>
+ </section>
+</section>
+<aside id="consent" class="consent frame" hidden aria-labelledby="analytics-heading">
+ <div><strong id="analytics-heading">이용 분석 설정</strong><p>동의하면 방문 출처와 이용 단계가 분석에 쓰여요. 검수본에서는 이 탭에서만 확인합니다.</p></div>
+ <div class="consent-actions"><button id="accept" type="button">동의</button><button id="decline" type="button">거부</button></div>
+</aside>
+<section id="input" class="view frame flow" hidden aria-labelledby="input-title">
+ <h1 id="input-title" tabindex="-1">장부를 찾을 생일을 알려다오</h1>
+ <div class="host-line"><img src="../art/master-host-welcome.webp" alt="" width="58" height="58"><p>이름과 태어난 날을 알려 다오. 책장 사이에서 네 장부를 찾아볼 테니.</p></div>
+ <form id="birth">
+  <label>이름<input name="name" maxlength="20" placeholder="할매가 부를 이름" required pattern=".*\S.*" autocomplete="off"></label>
+  <fieldset><legend>성별</legend><div class="choices" aria-describedby="gender-purpose">
+   <label><input name="gender" type="radio" value="male" required><span>남성</span></label>
+   <label><input name="gender" type="radio" value="female" required><span>여성</span></label>
+  </div><p id="gender-purpose" class="muted field-note">전통 명리 방식으로 긴 운의 흐름을 계산하는 데 쓰여요.</p></fieldset>
+  <fieldset><legend>생일 기준</legend><div class="choices">
+   <label><input name="calendarType" type="radio" value="solar" checked><span>양력</span></label>
+   <label><input name="calendarType" type="radio" value="lunar"><span>음력</span></label>
+  </div></fieldset>
+  <label id="leap-row" hidden>음력 월 구분<select name="isLeapMonth"><option value="false">평달</option><option value="true">윤달</option></select></label>
+  <fieldset><legend>생년월일</legend><div class="birth-date"><label class="sr" for="year">태어난 연도</label><select id="year" name="year" required></select><label class="sr" for="month">태어난 월</label><select id="month" name="month" required></select><label class="sr" for="day">태어난 일</label><select id="day" name="day" required></select></div></fieldset>
+  <fieldset><legend>태어난 시간</legend><div class="pair"><label class="sr" for="hour">태어난 시</label><select id="hour" name="hour"></select><label class="sr" for="minute">태어난 분</label><select id="minute" name="minute" disabled></select></div></fieldset>
+  <fieldset><legend>현재 연애 상태</legend><div class="choices relationship" aria-describedby="relationship-purpose">
+   <label><input name="relationship" type="radio" value="single"><span>솔로</span></label>
+   <label><input name="relationship" type="radio" value="partnered"><span>연애 중</span></label>
+   <label><input name="relationship" type="radio" value="married"><span>기혼</span></label>
+   <label><input name="relationship" type="radio" value="other"><span>기타</span></label>
+   <label><input name="relationship" type="radio" value="unspecified" checked><span>답변하지 않음</span></label>
+  </div><p id="relationship-purpose" class="muted field-note">선택한 상황에 맞춰 인연 이야기만 달라져요.</p></fieldset>
+  <p class="muted field-note">이름은 장부의 호칭에 쓰고, 생일과 시각은 사주 계산에 써요. 검수본에서는 브라우저 안에서만 처리해요.</p>
+  <p id="birth-status" role="status" hidden>잠깐만 기다려 보거라. 할매가 네 장부를 찾아볼 테니.</p>
+  <p id="birth-error" role="alert" class="warning" hidden></p>
+  <button class="primary" type="submit">할매에게 장부 펼쳐달라 하기 <span aria-hidden="true">→</span></button>
+ </form>
+ <details class="samples"><summary>검수용 가상 명식 5종</summary><div id="samples"></div></details>
+</section>
+<section id="result" class="view frame flow" hidden aria-labelledby="result-title">
+ <header class="result-cover symbol-cover">
+  <img id="symbol-image" alt="" width="500" height="500" fetchpriority="high">
+  <div><p class="tag" id="symbol-label"></p><h1 id="result-title" tabindex="-1"></h1><div id="symbol-tags" class="symbol-tags"></div></div>
+ </header>
+ <div class="host-line"><img src="../art/master-host-welcome.webp" alt="" width="58" height="58"><p id="result-dialogue"></p></div>
+ <div id="cards" class="cards"></div>
+ <p id="reading-note" class="muted"></p>
+ <section id="offer" class="panel offer" aria-labelledby="offer-title">
+  <h2 id="offer-title"></h2>
+  <p id="offer-focus"></p>
+  <div class="offer-product">
+   <figure class="personal-book"><img id="offer-art" src="../art/final-ledger.webp" alt="달명의 금박 장부 표지" width="500" height="500" loading="lazy"><figcaption id="offer-dedication"></figcaption></figure>
+   <div><h3>달명의 프리미엄 운명장부</h3><ul class="offer-topics"><li>성격과 숨은 본모습</li><li>돈복과 돈 버는 재주</li><li>직업과 사업</li><li>사랑과 인연</li><li>2027년 신년운세와 열두 달 상세 풀이</li></ul></div>
+  </div>
+  <div class="offer-action">
+   <p><strong class="price" data-price></strong><br>개인 맞춤 20장 · 365일 열람<br>한 번 결제 · 정기결제 없음</p>
+   <button id="buy" class="primary" type="button">내 운명장부 펼치기 — <span data-price></span> <span aria-hidden="true">→</span></button>
+   <p class="muted offer-access">결제가 승인되고 장부가 발급되면 바로 읽을 수 있어요. 검수본은 모의 결제로 열립니다.</p>
+  </div>
+  <details id="preview" class="offer-toc"><summary>내 장부 미리보기 · 8장 발췌</summary><div class="sample-leaf" id="preview-content"><h3 id="preview-title">2027년, 네 운명의 큰 흐름</h3><p id="excerpt"></p></div></details>
+  <details class="offer-toc"><summary>운명장부 20장 목차</summary><ol id="offer-chapters"></ol></details>
+  <details class="offer-toc calendar-leaf"><summary>2027년 열두 달 운명 달력</summary>
+   <div id="calendar-grid" class="calendar-grid" role="group" aria-label="2027년 월 선택"></div>
+   <p id="month-preview" class="month-preview" aria-live="polite"></p>
+  </details>
+ </section>
+ <button class="quiet" id="edit" type="button">출생정보 수정</button>
+</section>
+<section id="checkout" class="view frame flow" hidden aria-labelledby="checkout-title">
+ <div><h1 id="checkout-title" tabindex="-1">달명의 프리미엄 운명장부</h1><strong data-price class="price"></strong><p class="muted">프리미엄 운명장부 20장 · 365일 열람 · 한 번 결제 · 정기결제 없음</p></div>
+ <div class="panel birth-summary"><p id="birth-summary"></p><button type="button" id="edit-order" class="quiet">수정</button></div>
+ <form id="order">
+  <p class="test-strip">모의 주문이에요. 예시 정보만 사용해 주세요.</p>
+  <label>휴대전화<input name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000" required pattern="01[016789]-?[0-9]{3,4}-?[0-9]{4}"></label>
+  <label>이메일<input name="email" type="email" autocomplete="off" placeholder="sample@example.com" required></label>
+  <button id="sample-order" class="quiet" type="button">검수용 연락처 채우기</button>
+  <div class="panel approvals">
+   <button id="agree-all" type="button" aria-pressed="false">구매 필수 5개에 동의</button>
+   <details id="required"><summary>구매 필수 5개 확인</summary><div id="required-items"></div></details>
+   <label class="check"><input type="checkbox" name="provider" required>페이앱 개인정보 제3자 제공 동의 (필수·검수용)</label>
+   <p class="muted">정식 거래에서만 결제에 필요한 정보가 결제사로 전달됩니다. 이 화면의 입력값은 전송하지 않아요.</p>
+   <label class="check"><input type="checkbox" name="recovery">다른 기기에서 다시 보기 동의 (선택·검수용)</label>
+  </div>
+  <p class="muted">실제 판매에서는 장부 제공 시작 전후에 청약철회 조건이 달라집니다. 이 검수에서는 청구와 권한 부여가 발생하지 않아요.</p>
+  <button class="primary" type="submit"><span data-price></span> 모의 결제하기</button>
+ </form>
+ <button id="cancel" class="quiet" type="button">주문 취소 · 무료 풀이로</button>
+</section>
+<section id="payment" class="view frame flow" hidden aria-labelledby="payment-title">
+ <div class="panel"><p class="tag">모의 결제</p><h1 id="payment-title" tabindex="-1">카드 결제 확인</h1><p data-price class="price"></p><p class="muted">카드 정보 입력과 실제 청구 없이 장부 발급 화면을 검수합니다.</p><button id="approve" class="primary" type="button">모의 결제 승인</button><button id="payment-cancel" class="quiet" type="button">결제 취소</button></div>
+</section>
+<section id="book" class="view frame flow" hidden aria-labelledby="book-title">
+ <div class="host-line"><img src="../art/master-host-welcome.webp" alt="" width="58" height="58"><p id="book-handoff"></p></div>
+ <div class="book-head panel"><img class="book-cover-image" src="../art/final-ledger.webp" alt="달명의 금박 장부 표지" width="420" height="530"><p class="tag">모의 발급 · 20장</p><h1 id="book-title" tabindex="-1">달명의 프리미엄 운명장부</h1><p class="book-dedication" id="book-dedication"></p><div class="pair"><button id="toc-open" type="button">전체 목차</button><button id="year-open" type="button">2027년 바로 보기</button></div></div>
+ <details id="toc" class="panel"><summary>20장 목차</summary><ol id="chapter-list"></ol></details>
+ <article id="chapter" class="panel chapter" tabindex="-1"></article>
+ <nav aria-label="장부 회차 이동" class="pair"><button id="prev" type="button">← 이전 장</button><button id="next" type="button">다음 장 →</button></nav>
+ <button id="return-free" class="quiet" type="button">이번 무료 풀이 다시 보기</button>
+</section>
+</main>
+<div id="sticky" class="sticky" hidden><button id="sticky-buy" type="button" class="primary">내 장부 구매하기 <span data-price></span> <span aria-hidden="true">→</span></button></div>
+<footer><button class="quiet" id="analytics-settings" type="button">분석 설정</button><span>전통 명리 해석을 바탕으로 한 콘텐츠</span></footer>
+<script type="module" src="./review.mjs"></script>
+</body>
+</html>
