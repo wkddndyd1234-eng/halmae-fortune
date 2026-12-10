@@ -1,3 +1,4 @@
+import {annualCards, directAddress, salesCopyFor} from './sales-copy.mjs';
 import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
 import {symbolFor} from './symbols.mjs';
 
@@ -122,8 +123,8 @@ export function createReading(input){
  const base=symbolFor(saju,season);
  const [person,keys,trait,checks,workTitle,skill,workList,workRisk,moneyTitle,money,earn,leak,loveTitle,love,match,loveRisk]=profiles[base.image];
  const name=input.name.trim();
- const ending=name.charCodeAt(name.length-1)-0xAC00;
- const call=ending>=0&&ending<11172?name+(ending%28?'아':'야'):name+'님';
+ const call=directAddress(name);
+ const [featureKeys,talentCheck,moneyCheck,loveCheck]=salesCopyFor(base.image);
  const uncertain=saju.dateBoundaryUncertain;
  const y=uncertain?null:roles[annual.tenGod];
  const seasonFocus=makeup[uncertain?season.chiefElement:saju.dayElement];
@@ -136,10 +137,10 @@ export function createReading(input){
   y?y[5]:'흐름에 딱 맞춰 살려고 애쓰지 마라. 네가 선택하는 순간도 한 해를 바꿔.',
  ];
  const title=uncertain?'태어난 계절에서 먼저 읽은 네 성격':person;
- const core=[[trait],[skill+'에서 힘이 붙는 팔자야. '+workRisk+'.'],[moneyTitle+'지? '+money+'.'],[love+'. '+(status[input.relationship]??'마음이 깊어질수록 네가 편한 모습을 더 눈여겨보렴.')],[y?y[1]:blind[0],y?'재물에서는 '+y[2]+', 인연에서는 '+y[4]+'에 눈길을 줘 봐.':blind[1]]];
- const lists=[checks.split('|'),[skill,workRisk],[money,leak],[love,match],[y?y[3]:'계절 변화에 따라 손이 가는 일',y?y[4]:'마음이 편해지는 관계']];
+ const core=[[trait],[skill+'에서 힘이 붙는 팔자야. '+workRisk+'.'],[moneyTitle+'지? '+money+'.'],[love+'. '+(status[input.relationship]??'마음이 깊어질수록 네가 편한 모습을 더 눈여겨보렴.')],[y?y[1]:blind[0]]];
+ const lists=[checks.split('|'),[talentCheck],[moneyCheck],[loveCheck],[]];
  const free=[title,workTitle,moneyTitle,loveTitle,yearly].map((headline,i)=>({
-  label:labels[i],title:headline,keywords:(tags[i]??keys).replaceAll('|',' · '),greeting:call+', '+greetings[i],
+  label:labels[i],title:headline,keywords:(tags[i]??featureKeys).replaceAll('|',' · '),greeting:call+', '+greetings[i],
   paragraphs:core[i],checks:lists[i],closing:closers[i],unlock:sell[i],
  }));
  const skills=workList.split('|');
@@ -222,7 +223,7 @@ export function createReading(input){
     section('신중하게 살펴볼 점','이번에는 '+risk+'를 먼저 읽어보렴. '+(area?area+'에게서 생긴 일이 둘의 관계 전체처럼 느껴지는 날엔 조금 떼어 놓고 보자.':leak+'도 네가 돈 앞에서 급해지는 신호일 수 있다.')),
    ],r?r[5]:'할매 말보다 네가 직접 느낀 걸 먼저 기억해라.',[cash,job,heart,risk],i<2||i===11?'winter':i<5?'spring':i<8?'summer':'autumn',r?.[0]));
  }
- return {name,symbol:{image:base.image,label:base.label,title,keywords:keys.replaceAll('|',' · '),quip:closers[0]},free,chapters:book,preview,annualTopic:yearly,notes:[
+ return {name,call,annualCards:annualCards(annual.tenGod,y),symbol:{image:base.image,label:base.label,title,keywords:featureKeys.replaceAll('|',' · '),quip:closers[0]},free,chapters:book,preview,annualTopic:yearly,notes:[
   ...(!saju.birthTime?['태어난 시각에 따라 달라지는 해석과 긴 흐름의 시작 시점은 생략했어요.']:[]),
   ...(uncertain?['태어난 때의 경계는 단정하지 않고 계절을 중심으로 읽었어요.']:[]),
  ]};

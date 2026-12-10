@@ -130,7 +130,7 @@ function renderResult() {
  byId('symbol-image').src=artUrl(symbol.image);
  byId('symbol-image').alt=symbol.label;
  byId('offer-dedication').textContent=reading.name+' 님의 20장';
- byId('result-dialogue').textContent=reading.name+'아, 이리 좀 앉아봐라. 할매가 먼저 읽은 네 모습을 들려주마.';
+ byId('result-dialogue').textContent=reading.call+', 이리 좀 앉아봐라. 할매가 먼저 읽은 네 모습을 들려주마.';
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
   const node=element('article','','card topic-'+(index+1));
   const header=element('header','','topic-heading');
@@ -146,7 +146,16 @@ function renderResult() {
   else if(index===1)node.append(header,inlineSpeech(card.greeting,'amused'),image,body,chips(card.keywords.split(' · ')),echo,quote);
   else if(index===2)node.append(image,header,chips(card.keywords.split(' · ')),inlineSpeech(card.greeting,'amused'),body,echo,quote);
   else if(index===3)node.append(header,inlineSpeech(card.greeting,'thoughtful'),body,image,echo,quote);
-  else node.append(image,header,inlineSpeech(card.greeting,'thoughtful'),body,echo,quote);
+  else {
+   const annual=element('div','','annual-breakdown');
+   const signs=['◈','✦','♡','◷'];
+   annual.append(...reading.annualCards.map(({title,body},i)=>{
+    const area=element('section','');
+    area.append(element('h3',signs[i]+' '+title),element('p',body));
+    return area;
+   }));
+   node.append(image,header,inlineSpeech(card.greeting,'thoughtful'),body,annual,quote);
+  }
   node.append(element('p',card.unlock,'chapter-hint'));
   return node;
  }));
