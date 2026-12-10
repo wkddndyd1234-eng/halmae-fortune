@@ -17,11 +17,12 @@
  <section class="brand-opening">
   <div class="opening-copy">
    <p class="brand-wordmark">달명</p><p class="brand-subtitle">할매의 운명방</p>
-   <p class="muted">세상에 단 하나뿐인 너의 운명장부</p>
-   <h1 id="hero-title" tabindex="-1">왔느냐?<br><strong>네 이야기를 들려줄 때가 되었구나.</strong></h1>
+   <p class="muted">세상에 단 하나뿐인 너의 운명장부.</p>
+   <h1 id="hero-title" tabindex="-1">왔느냐?<br><strong>오래 기다렸단다.</strong></h1>
+   <p class="opening-intro">사람이 태어나면 저마다 운명장부가 한 권씩 생긴단다.<br>네 성격부터 돈복, 사랑과 인연, 그리고 2027년의 이야기까지. 어디, 네 장부를 한번 펼쳐 볼까?</p>
    <button id="start" class="primary" type="button">내 사주 무료로 보기 <span aria-hidden="true">→</span></button>
   </div>
-  <img class="opening-art" src="../art/master-home.webp" alt="달빛이 비치는 한옥에서 금박 장부를 펼쳐 든 할매" fetchpriority="high">
+  <img class="opening-art" src="../art/host.webp" alt="어두운 운명방에서 정면을 바라보는 달명" fetchpriority="high">
  </section>
  <section class="home-section home-story">
   <h2>할매가 들려주는 운명장부 이야기</h2>
@@ -35,10 +36,6 @@
    <article><img src="../art/master-work.webp" alt="" loading="lazy"><h3>재능과 직업운</h3><p>내가 타고난 진짜 재주는 뭘까?<br>나는 어디에서 가장 빛날까?</p></article>
    <article><img src="../art/master-year.webp" alt="" loading="lazy"><h3>2027년 신년운세</h3><p>어떤 변화가 찾아올까?<br>어느 달에 주목해야 할까?</p></article>
   </div>
- </section>
- <section class="home-section home-product">
-  <h2>오직 너만을 위한 한 권</h2>
-  <div class="home-product-cover"><img src="../art/final-ledger.webp" alt="달명의 금박 장부 표지" loading="lazy"><div><h3>달명의 프리미엄 운명장부</h3><p>본모습과 재능, 평생의 재물 성향, 사랑과 인연, 2027년 신년운세와 열두 달 상세 풀이.</p><p><strong class="price" data-price></strong><br>20장 · 365일 열람 · 한 번 결제</p></div></div>
  </section>
  <section class="home-section home-finale">
   <h2>이제 네 이야기가 좀 궁금해졌느냐?</h2>
@@ -89,27 +86,24 @@
  <div id="cards" class="cards"></div>
  <p id="reading-note" class="muted"></p>
  <section id="offer" class="panel offer" aria-labelledby="offer-title">
-  <h2 id="offer-title">잠깐, 벌써 가려고? 정작 중요한 이야기는 아직 남아 있단다.</h2>
-  <p class="muted" id="offer-focus"></p>
-  <p><strong class="price" data-price></strong><br><span class="muted">프리미엄 운명장부 20장 · 365일 열람 · 한 번 결제 · 정기결제 없음</span></p>
-  <figure class="personal-book">
-   <img id="offer-art" src="../art/final-ledger.webp" alt="달명의 금박 장부 표지" width="500" height="500" loading="lazy">
-   <figcaption><span class="tag">2027 · 개인 맞춤</span><strong>달명의 프리미엄 운명장부</strong><span id="offer-dedication"></span><img id="offer-symbol" alt="" width="52" height="52"></figcaption>
-  </figure>
-  <section id="preview" class="sample-leaf" aria-labelledby="preview-title">
-   <span class="tag">8장 · 실제 본문 발췌</span>
-   <img src="../art/master-year.webp" class="sample-art" alt="" loading="lazy"><h3 id="preview-title">2027년, 네 운명의 큰 흐름</h3><p id="excerpt"></p>
-  </section>
-  <details class="offer-examples"><summary>재물·인연·월별 장부 예시 보기</summary><p class="muted">가상 명식으로 생성한 유료 본문 예시</p><div id="offer-examples" class="sample-pages"></div></details>
+  <h2 id="offer-title">잠깐, 벌써 가려고?</h2>
+  <p class="offer-invite">네 이야기는 아직 끝나지 않았단다.</p>
+  <p id="offer-focus"></p>
+  <div class="offer-product">
+   <figure class="personal-book"><img id="offer-art" src="../art/final-ledger.webp" alt="달명의 금박 장부 표지" width="500" height="500" loading="lazy"><figcaption id="offer-dedication"></figcaption></figure>
+   <div><h3>달명의 프리미엄 운명장부</h3><ul class="offer-topics"><li>성격과 숨은 본모습</li><li>돈복과 돈 버는 재주</li><li>직업과 사업</li><li>사랑과 인연</li><li>2027년 신년운세와 열두 달 상세 풀이</li></ul></div>
+  </div>
+  <div class="offer-action">
+   <p><strong class="price" data-price></strong><br>개인 맞춤 20장 · 365일 열람<br>한 번 결제 · 정기결제 없음</p>
+   <button id="buy" class="primary" type="button">내 운명장부 지금 열기 · <span data-price></span> <span aria-hidden="true">→</span></button>
+   <p class="muted offer-access">결제가 승인되고 장부가 발급되면 바로 읽을 수 있어요. 검수본은 모의 결제로 열립니다.</p>
+  </div>
+  <details id="preview" class="offer-toc"><summary>내 장부 미리보기 · 8장 발췌</summary><div class="sample-leaf" id="preview-content"><h3 id="preview-title">2027년, 네 운명의 큰 흐름</h3><p id="excerpt"></p></div></details>
   <details class="offer-toc"><summary>운명장부 20장 목차</summary><ol id="offer-chapters"></ol></details>
-  <section class="calendar-leaf" aria-labelledby="calendar-title">
-   <h3 id="calendar-title">2027년 열두 달 운명 달력</h3>
-   <p class="muted">달을 고르면 장 제목을 미리 볼 수 있어요. 상세 풀이는 장부에서 열립니다.</p>
+  <details class="offer-toc calendar-leaf"><summary>2027년 열두 달 운명 달력</summary>
    <div id="calendar-grid" class="calendar-grid" role="group" aria-label="2027년 월 선택"></div>
    <p id="month-preview" class="month-preview" aria-live="polite"></p>
-  </section>
-  <ul class="value-list"><li><b aria-hidden="true">◈</b> 재물운 <span>나는 어떤 일로 돈이 붙고, 어디서 자꾸 새는 걸까?</span></li><li><b aria-hidden="true">♡</b> 인연운 <span>어떤 사람 앞에서 편하고, 나는 어떻게 마음을 표현할까?</span></li><li><b aria-hidden="true">✦</b> 직업운 <span>내 재주가 빛나고 제값을 받는 일은 무엇일까?</span></li><li><b aria-hidden="true">☾</b> 2027년 <span>열두 달 중 언제 힘을 싣고, 어느 때 한 번 더 살펴야 할까?</span></li><li><b aria-hidden="true">◇</b> 본모습 <span>내가 자꾸 힘을 빼앗기는 순간은 언제일까?</span></li></ul>
-  <button id="buy" class="primary" type="button">내 운명장부 지금 열기 · <span data-price></span> <span aria-hidden="true">→</span></button>
+  </details>
  </section>
  <button class="quiet" id="edit" type="button">출생정보 수정</button>
 </section>

@@ -54,7 +54,7 @@ function observeReading() {
  observer=new IntersectionObserver(entries=>{
   if(entries.some(entry=>entry.isIntersecting))track('preview_view');
  },{threshold:.15});
- observer.observe(byId('preview'));
+ observer.observe(byId('preview-content'));
 }
 addEventListener('scroll',updateSticky,{passive:true});
 addEventListener('resize',updateSticky);
@@ -130,14 +130,13 @@ function renderResult() {
  byId('symbol-image').src=artUrl(symbol.image);
  byId('symbol-image').alt=symbol.label;
  byId('offer-dedication').textContent=reading.name+' 님의 20장';
- byId('offer-symbol').src=artUrl(symbol.image);
- byId('offer-symbol').alt=symbol.label;
+
  byId('result-dialogue').textContent='허허, 찾았다. '+symbol.feature;
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
   const node=element('article','','card topic-'+(index+1));
   const header=element('header','','topic-heading');
   header.append(element('p',topicIcons[index]+' '+card.label,'tag'),element('h2',card.title));
-  const image=illustration(topicArt[index],'card-art');
+  const image=illustration(card.art??topicArt[index],'card-art');
   const body=element('div','','topic-body');
   body.append(...card.segments.map(([title,line])=>{
    const part=element('section','','free-meaning');
@@ -184,7 +183,7 @@ function renderResult() {
  });
  byId('calendar-grid').replaceChildren(...monthButtons);
  monthButtons[0].click();
- byId('offer-focus').textContent=reading.call+', ‘'+reading.free[1].title+'’라고 했지? 그 재주로 어떤 벌이를 할지, 누구 앞에서 마음이 편해질지 아직 안 읽어 줬잖니. 2027년 열두 달도 할매 손에 그대로 있단다.';
+ byId('offer-focus').textContent=reading.call+', 할매가 보여 준 건 아직 몇 장뿐이야. 네가 잘하는 일로 어떻게 돈을 벌지, 누구 앞에서 마음이 편할지, 2027년 어느 달을 눈여겨볼지 마저 읽어 볼래?';
  show('result');
  document.querySelector('.result-cover').classList.add('opened');
  track('reading_complete');
@@ -341,16 +340,4 @@ byId('prev').onclick=()=>renderChapter(chapterIndex-1);
 byId('next').onclick=()=>renderChapter(chapterIndex+1);
 byId('return-free').onclick=()=>show('result');
 syncBirth();
-function chapterSample(entry,index) {
- const article=element('article','','panel chapter sample-chapter');
- const header=element('header','','chapter-head');
- header.append(element('p','달명의 프리미엄 운명장부','chapter-series'),element('p','CHAPTER '+format(index+1)+' / 20','tag'),element('h4',entry.title));
- const part=element('section','','chapter-section');
- part.append(element('h5',entry.sections[0].title),element('p',entry.sections[0].body));
- article.append(header,illustration(entry.art,'chapter-art'),inlineSpeech(entry.lead,'welcome'),part);
- return article;
-}
-const sampleReading=createReading(examples[0]);
-for(const index of [3,5,8])byId('offer-examples').append(chapterSample(sampleReading.chapters[index],index));
-
 show('hero',false);
