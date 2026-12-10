@@ -11,7 +11,7 @@ const stage = {hero:'home_view',checkout:'checkout_view'};
 const topicArt=['person','work','money','love','year'];
 const topicIcons=['☾','✦','◈','♡','◷'];
 const sectionIcons=['◈','✦','◇','♡','◷'];
-const artUrl=key=>new URL('../art/master-'+key+'.webp',import.meta.url).href;
+const artUrl=key=>new URL('../art/'+(key.startsWith('classic-')?key.slice(8):'master-'+key)+'.webp',import.meta.url).href;
 const requiredLabels = ['출생정보 확인','개인정보 수집·이용 동의','이용약관 확인','청약철회 제한 확인','결제 후 즉시 제공 요청'];
 let current = 'hero';
 let reading;
@@ -131,7 +131,7 @@ function renderResult() {
  byId('symbol-image').alt=symbol.label;
  byId('offer-dedication').textContent=reading.name+' 님의 20장';
 
- byId('result-dialogue').textContent='허허, 찾았다. '+symbol.feature;
+ byId('result-dialogue').textContent='허허, 찾았다. '+reading.call+', '+symbol.feature;
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
   const node=element('article','','card topic-'+(index+1));
   const header=element('header','','topic-heading');
@@ -183,7 +183,8 @@ function renderResult() {
  });
  byId('calendar-grid').replaceChildren(...monthButtons);
  monthButtons[0].click();
- byId('offer-focus').textContent=reading.call+', 할매가 보여 준 건 아직 몇 장뿐이야. 네가 잘하는 일로 어떻게 돈을 벌지, 누구 앞에서 마음이 편할지, 2027년 어느 달을 눈여겨볼지 마저 읽어 볼래?';
+ byId('offer-title').textContent=reading.call+', 이제 네 장부의 나머지 이야기를 펼쳐 볼까?';
+ byId('offer-focus').textContent='돈이 들어오는 흐름, 너와 잘 맞는 인연, 네 재주가 빛나는 자리. 그리고 2027년 열두 달의 이야기가 아직 남아 있단다.';
  show('result');
  document.querySelector('.result-cover').classList.add('opened');
  track('reading_complete');

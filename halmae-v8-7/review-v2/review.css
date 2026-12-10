@@ -215,3 +215,13 @@ footer{padding:1rem 16px;display:flex;justify-content:center;align-items:center;
 }
 @media(max-width:375px) and (max-height:650px){.opening-art{height:25svh}}
 @media(min-width:700px){.opening-art{height:min(70vh,680px)}}
+
+.brand-opening{background:#15100d}
+.opening-art{object-fit:cover;object-position:center 36%;background:none;mask-image:linear-gradient(#000 78%,transparent)}
+.brand-wordmark{color:#eed49e;text-shadow:0 1px #85643b,0 6px 25px #a5713840}
+@media(min-width:700px){
+ .opening-art{mask-image:linear-gradient(to right,transparent,#000 24%);object-position:center 38%}
+}
+@media(max-width:480px) and (max-height:720px){
+ .opening-intro{font-size:.84rem;line-height:1.42}
+}
