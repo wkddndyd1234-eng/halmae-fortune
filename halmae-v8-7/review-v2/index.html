@@ -56,19 +56,31 @@
  <details class="samples"><summary>검수용 가상 명식 5종</summary><div id="samples"></div></details>
 </section>
 <section id="result" class="view frame flow" hidden aria-labelledby="result-title">
- <header class="result-cover">
-  <div><p class="tag">달명의 첫 장</p><h1 id="result-title" tabindex="-1"></h1></div>
+ <header class="result-cover symbol-cover">
+  <img id="symbol-image" alt="" width="500" height="500" fetchpriority="high">
+  <div><p class="tag" id="symbol-label"></p><h1 id="result-title" tabindex="-1"></h1><p id="symbol-tags" class="symbol-tags"></p></div>
  </header>
  <div class="host-line"><img src="../art/host.webp" alt="" width="58" height="58"><p id="result-dialogue"></p></div>
  <div id="cards" class="cards"></div>
  <p id="reading-note" class="muted"></p>
- <section id="preview" class="panel preview-card" aria-labelledby="preview-title">
-  <span class="tag">장부 8장 · 본문 발췌</span>
-  <h2 id="preview-title">2027년, 네 운명의 큰 흐름</h2><p id="excerpt"></p>
- </section>
  <section id="offer" class="panel offer" aria-labelledby="offer-title">
-  <h2 id="offer-title">잠깐, 벌써 가려고?<br>네가 궁금해할 이야기는<br>아직 남아 있단다.</h2>
+  <h2 id="offer-title">할매가 아직 들려주지 않은 이야기</h2>
   <p class="muted" id="offer-focus"></p>
+  <figure class="personal-book">
+   <img id="offer-art" alt="" width="500" height="500" loading="lazy">
+   <figcaption><span class="tag">2027 · 개인 맞춤</span><strong>달명의 운명장부</strong><span id="offer-dedication"></span></figcaption>
+  </figure>
+  <section id="preview" class="sample-leaf" aria-labelledby="preview-title">
+   <span class="tag">8장 · 실제 본문 발췌</span>
+   <h3 id="preview-title">2027년, 네 운명의 큰 흐름</h3><p id="excerpt"></p>
+  </section>
+  <details class="offer-toc"><summary>운명장부 20장 목차</summary><ol id="offer-chapters"></ol></details>
+  <section class="calendar-leaf" aria-labelledby="calendar-title">
+   <h3 id="calendar-title">2027년 열두 달 운명 달력</h3>
+   <p class="muted">달을 고르면 장 제목을 미리 볼 수 있어요. 상세 풀이는 장부에서 열립니다.</p>
+   <div id="calendar-grid" class="calendar-grid" role="group" aria-label="2027년 월 선택"></div>
+   <p id="month-preview" class="month-preview" aria-live="polite"></p>
+  </section>
   <ul class="value-list"><li>재물운 <span>돈이 들어오고 새는 습관</span></li><li>인연운 <span>내 마음이 닿는 말과 사람</span></li><li>직업운 <span>값을 받을 수 있는 나의 재주</span></li><li>2027년 <span>달마다 눈여겨볼 일 12편</span></li></ul>
   <p><strong class="price" data-price></strong><br><span class="muted">20장 · 365일 열람 · 한 번 결제</span></p>
   <button id="buy" class="primary" type="button">내 운명장부 구매하기 <span aria-hidden="true">→</span></button>

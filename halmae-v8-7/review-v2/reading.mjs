@@ -1,3 +1,4 @@
+import {symbolFor} from './symbols.mjs';
 import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
 
 const types = {
@@ -60,7 +61,7 @@ const loveCopy = {
  금:['한 사람을 좋아해도 믿을 만한지 시간을 두고 살필 수 있겠어.','마음이 걸린 기준이 있다면 시험하듯 지켜보기보다 이유를 말해 보렴.'],
  수:['마음은 움직여도 말로 옮기기까지 시간이 걸릴 수 있겠구나.','잘 정리된 마지막 말보다 “지금은 생각할 시간이 필요해”라는 첫마디가 도움이 돼.'],
 };
-const baseTitles = ['너는 대체 어떤 인간이냐','네가 타고난 재주는 따로 있다','돈복과 사람복은 좀 있느냐?','2027년, 네 운명에 찾아올 변화'];
+const baseTitles = ['성격과 본모습','타고난 재능','재물운','연애와 인연','2027년 신년운세 미리보기'];
 const chapterTitles = ['할매가 읽어낸 너의 진짜 모습','네가 타고난 재능과 성공의 열쇠','어떤 일을 해야 돈을 벌까?','타고난 돈복과 재물이 새는 이유','네 연애가 유독 어려운 이유','너와 잘 맞는 인연, 오래 갈 사람','인생의 변화와 조심해야 할 것들','2027년, 네 운명의 큰 흐름'];
 const area = {년:'가족이나 오래된 친구',월:'평소에 자주 마주치는 사람',일:'마음을 가까이 나누는 사람',시:'앞으로의 계획'};
 const statusCopy = {
@@ -97,7 +98,8 @@ export function createReading(input) {
  const cycle = fortuneCycles(input);
  const {saju, annual, monthly, luck, season} = cycle;
  const stable = saju.dateBoundaryUncertain ? season.chiefElement : saju.dayElement;
- const [headline,tags,scene,talent,quip] = types[stable];
+ const [,,scene,talent] = types[stable];
+ const symbol=symbolFor(saju,season);
  const busiest = Object.keys(saju.elements).sort((a,b) => saju.elements[b]-saju.elements[a])[0];
  const supporting = activities[busiest];
  const love = loveCopy[stable];
@@ -109,9 +111,10 @@ export function createReading(input) {
  const missing = !saju.birthTime ? '태어난 시각이 없어 그 시각에 달라지는 해석과 긴 흐름의 시작 시점은 생략했어요.' : '';
  const boundary = saju.dateBoundaryUncertain ? '태어난 날의 경계가 불확실해 성향은 계절을 중심으로 읽고, 시기별 풀이는 참고용으로 보여 드려요.' : '';
  const free = [
-  [headline,tags,[scene,quip,everyday[stable]]],
+  [symbol.title,symbol.keywords,[symbol.feature,scene,everyday[stable]]],
   ['네가 잘 쓰는 손','재능 · 생활 속 장면',[talent,supporting+'도 익숙할 수 있어. 돈을 받거나 인정을 얻으려면, 누구의 어떤 불편을 줄였는지부터 눈여겨보렴.']],
-  ['지갑과 마음에도 습관이 있다','돈 · 사랑 · 가까운 사람',[moneyCopy[stable],love[0],relationship]],
+  ['돈이 남는 데는 습관이 있다','지출 · 재주 · 내 몫',[moneyCopy[stable]]],
+  ['마음이 움직일 때의 너','마음 · 표현 · 가까운 사람',[love[0],relationship]],
   [saju.dateBoundaryUncertain?'확인할 것부터 하나씩':yearTitle,'2027년 · 살펴볼 흐름',saju.dateBoundaryUncertain?[preview]:[yearLine,transitLine(annual),'올해 생각해 보고 싶은 일을 딱 하나 떠올려 보렴. 아래 장부 한 대목에 네 경우를 대어 볼 수 있게 실어 뒀다.']],
  ].map(([title,keywords,paragraphs],i)=>({label:baseTitles[i],title,keywords,paragraphs}));
  const longTheme = !saju.dateBoundaryUncertain && annual.decades[0] ?
@@ -120,7 +123,7 @@ export function createReading(input) {
  const entries = [
   [deeperTraits[stable],'그럴 땐 네가 자연스럽게 손을 대는 일과, 남 눈치 때문에 떠맡은 일을 나눠 보렴. 방금 도운 사람이 고마워하는 지점이 어디였는지 떠올려 봐.'],
   [stable==='목'?'새로운 장난감을 찾는 것과 그 쓰는 법을 쉽게 알려 주는 건 다른 재주야. 네가 둘 다 좋아하는지 따로 살펴보렴.':'잘하는 일이 익숙해서 눈에 안 들어올 때도 있지. 같은 부탁을 두 번 받은 순간이 있었다면, 사람들이 어떤 도움을 얻었는지 물어보렴.','일주일 동안 부탁받은 일 중 네가 쉽게 끝냈는데 다른 사람은 어려워한 일 하나를 적어 봐. 그때 했던 방법을 다시 설명할 수 있다면 재주를 반복해서 쓸 수 있다는 뜻이야.'],
-  [supporting+'에 값을 붙이는 방법부터 볼까. 네가 해 준 뒤 상대의 시간이 줄었는지, 번거로움이 줄었는지 먼저 확인해 봐.','작은 용돈벌이라면 한 번에 하나만 제안하고, 들어간 시간과 손에 남는 돈을 같이 적어 보렴.'],
+  [activities[stable]+'에 값을 붙이는 방법부터 볼까. 네가 해 준 뒤 상대의 시간이 줄었는지, 번거로움이 줄었는지 먼저 확인해 봐.','작은 용돈벌이라면 한 번에 하나만 제안하고, 들어간 시간과 손에 남는 돈을 같이 적어 보렴.'],
   [spendingPatterns[stable],'지난달에 쓴 돈 중 사고 나서 좋았던 것 하나와 다음엔 줄이고 싶은 것 하나를 골라 봐. 줄인 돈을 어디에 쓰고 싶은지까지 정하면 덜 아깝단다.'],
   [deeperLove[stable],love[1]],
   ['말을 잘 맞춰 주는 사람보다 서로의 거절을 편하게 받아들이는 사람을 눈여겨보렴.','가까워질수록 작은 약속을 살펴봐. 지키기 어렵다는 말을 미리 하는지, 약속을 바꾸고 싶을 때 네 의견을 묻는지에서 배울 게 많단다.'],
@@ -135,8 +138,9 @@ export function createReading(input) {
  const reflections = [
   scene,
   everyday[stable],
+  moneyCopy[stable],
   relationship,
   saju.dateBoundaryUncertain?'요즘 가장 자주 고민하는 선택이 하나 있다.':yearAction,
  ];
- return {reflections,name:String(input.name||'').trim(), free, chapters, preview, notes:[missing,boundary].filter(Boolean), annualTopic:saju.dateBoundaryUncertain?'확인할 것부터 하나씩':yearTitle};
+ return {symbol,reflections,name:String(input.name||'').trim(), free, chapters, preview, notes:[missing,boundary].filter(Boolean), annualTopic:saju.dateBoundaryUncertain?'확인할 것부터 하나씩':yearTitle};
 }

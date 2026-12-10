@@ -96,3 +96,34 @@ footer{padding:1rem 16px;display:flex;justify-content:center;align-items:center;
 .result-cover.opened{animation:journal-reveal .43s ease-out both}
 @keyframes journal-reveal{from{opacity:.1;transform:translateY(5px) scale(.985)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.result-cover.opened{animation:none}}
+
+.symbol-cover{grid-template-columns:minmax(105px,.75fr) minmax(0,1fr);align-items:center;min-height:204px;background:linear-gradient(110deg,#32271c,#171512);gap:.15rem}
+.symbol-cover img{width:100%;height:100%;min-height:204px;max-height:285px;object-fit:cover;object-position:center}
+.symbol-cover div{padding:.85rem}
+.symbol-cover h1{font-size:clamp(1.35rem,5.6vw,2.25rem);overflow-wrap:anywhere}
+.symbol-tags{margin-top:.6rem;color:#ebd0a7;font-size:.8rem}
+.topic-icon{font-size:1.15em;margin-right:.45rem}
+.keyword-chips{display:flex;gap:.35rem;flex-wrap:wrap}
+.keyword-chips span{padding:.16rem .55rem;border-radius:20px;background:#cfb68f55;color:#582f1b;border:1px solid #a77a54;font-size:.78rem;font-weight:650}
+.card-lead{font-weight:720}
+.tale{border-top:1px solid #ac8b64;padding-top:.55rem}
+.card .tale-caption{color:#654b35;font-size:.75rem}
+#result .topic-2{background:#f1e7d0}
+#result .topic-3{background:#ead7ab}
+#result .topic-4{background:#eee0d8}
+#result .topic-5{background:#e2e0d0}
+.topic-3 .card-art,.topic-5 .card-art{aspect-ratio:3.65}
+.personal-book{display:grid;grid-template-columns:minmax(80px,.6fr) minmax(0,1fr);overflow:hidden;border:1px solid #aa7b49;background:#241813;border-radius:9px;margin:0;min-height:164px;box-shadow:inset 0 0 0 4px #af7d4838}
+.personal-book img{width:100%;height:100%;max-height:216px;object-fit:cover}
+.personal-book figcaption{display:grid;align-content:center;gap:.35rem;padding:.75rem;color:#f7ddae}
+.personal-book strong{font-size:1.28rem}
+.sample-leaf{background:#efdfbc;color:#342416;border-radius:8px;padding:.9rem;display:grid;gap:.45rem}
+.sample-leaf .tag{color:#744523}
+.offer-toc,.calendar-leaf{border:1px solid #725434;border-radius:9px;padding:.75rem}
+.offer-toc ol{padding-left:1.5rem;margin:.5rem 0 0}
+.calendar-leaf .muted{margin:.4rem 0 .7rem}
+.calendar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}
+.calendar-grid button{white-space:nowrap;padding:.25rem;font-size:.85rem}
+.calendar-grid button[aria-pressed=true]{border-color:#f3cc8e;color:#f3cc8e;background:#4a3524}
+.month-lock{font-size:.67rem;padding-left:.22rem}
+.month-preview{margin-top:.6rem;color:#f0d4a7;min-height:3em}

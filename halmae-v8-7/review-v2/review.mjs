@@ -8,11 +8,13 @@ const order = byId('order');
 const price = new Intl.NumberFormat('ko-KR').format(18900)+'원';
 const format = value => String(value).padStart(2,'0');
 const stage = {hero:'home_view',checkout:'checkout_view'};
-const topicArt = ['host.webp','story-work.webp','story-money.webp','hanok.webp'];
+const topicArt = ['dalmyeong-5.webp','story-work.webp','story-money.webp','story-love.webp','hanok.webp'];
+const topicIcons = ['☾','✦','◈','♡','◷'];
 const topicOpenings = [
  '이 첫 장부터 보자. 네가 평소에 어떻게 마음을 쓰는지 보이는구나.',
  '이번엔 네 손이 제일 잘하는 일을 들춰 보자꾸나.',
- '돈 쓰는 손이랑 마음 쓰는 손은 가끔 닮아 있더라.',
+ '돈이 들고 나는 자리는 네 생활에서 찾을 수 있단다.',
+ '좋아하는 마음이 들면 어떤 말부터 나오는지 보자꾸나.',
  '이제 내년 장을 펼쳐 보자. 네가 눈여겨볼 대목을 짚어 주마.',
 ];
 const requiredLabels = ['출생정보 확인','개인정보 수집·이용 동의','이용약관 확인','청약철회 제한 확인','결제 후 즉시 제공 요청'];
@@ -49,7 +51,7 @@ function showOffer() {
 function updateSticky() {
  const secondCard=byId('cards').children[1];
  const visible=current==='result'&&secondCard?.getBoundingClientRect().top<innerHeight*.45&&
-  scrollY>100&&byId('offer').getBoundingClientRect().top>innerHeight-55;
+  scrollY>100&&byId('buy').getBoundingClientRect().bottom>innerHeight-64;
  byId('sticky').hidden=!visible;
  document.body.classList.toggle('has-sticky',visible);
 }
@@ -89,8 +91,16 @@ function syncBirth() {
 form.addEventListener('change',syncBirth);
 
 function renderResult() {
- byId('result-title').textContent=reading.name ? reading.name+'의 장부, 어디 한번 보자.' : '네 장부, 어디 한번 보자.';
- byId('result-dialogue').textContent='찾았다. 네 장부 첫 장부터 같이 보자꾸나. 마음에 닿는 대목은 네 이야기와 견줘 보렴.';
+ const {symbol}=reading;
+ byId('result-title').textContent=symbol.title;
+ byId('symbol-label').textContent=reading.name+'의 장부 · '+symbol.label;
+ byId('symbol-tags').textContent=symbol.keywords;
+ const symbolUrl=new URL('../art/'+symbol.image+'.webp',import.meta.url).href;
+ byId('symbol-image').src=symbolUrl;
+ byId('symbol-image').alt=symbol.label;
+ byId('offer-art').src=symbolUrl;
+ byId('offer-dedication').textContent=reading.name+' 님의 20장';
+ byId('result-dialogue').textContent=symbol.quip;
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
   const node=element('article','','card');
   const art=element('img','','card-art');
@@ -103,13 +113,40 @@ function renderResult() {
   check.type='checkbox';
   label.prepend(check);
   reflection.append(element('summary','내 이야기와 견줘 보기'),element('p',reading.reflections[index]),label);
-  node.append(element('p',card.label,'tag'),element('h2',card.title),art,element('p',card.keywords,'keywords'),
-   element('p',topicOpenings[index],'speech'),...card.paragraphs.map(text=>element('p',text)),reflection);
+  const icon=element('span',topicIcons[index],'topic-icon');
+  icon.setAttribute('aria-hidden','true');
+  const category=element('p',card.label,'tag');
+  category.prepend(icon);
+  const [lead,...body]=card.paragraphs;
+  const keywords=element('div','','keyword-chips');
+  keywords.append(...card.keywords.split(' · ').map(word=>element('span',word)));
+  node.classList.add('topic-'+(index+1));
+  node.append(category,element('h2',index===0?'할매가 장부에서 발견한 너의 이야기':card.title),art,keywords,
+   element('p',topicOpenings[index],'speech'),element('p',lead,'card-lead'),
+   ...body.map(text=>element('p',text)));
+  if(index===0)node.append(element('p',symbol.story,'tale'),element('p','달명 세계관 속 짧은 이야기','tale-caption'));
+  node.append(reflection);
   return node;
  }));
  byId('reading-note').textContent=reading.notes.join(' ');
  byId('reading-note').hidden=reading.notes.length===0;
  byId('excerpt').textContent=reading.preview;
+ byId('offer-chapters').replaceChildren(...reading.chapters.map(chapter=>element('li',chapter.title)));
+ const monthButtons=reading.chapters.slice(8).map(({title},index)=>{
+  const button=element('button',(index+1)+'월');
+  button.type='button';
+  button.setAttribute('aria-pressed','false');
+  button.setAttribute('aria-label',(index+1)+'월 장 제목 미리보기, 상세 해석 잠김');
+  button.append(element('span','🔒','month-lock'));
+  button.lastChild.setAttribute('aria-hidden','true');
+  button.onclick=()=>{
+   for(const choice of monthButtons)choice.setAttribute('aria-pressed',String(choice===button));
+   byId('month-preview').textContent=title+' · 상세 풀이는 장부에서 열립니다.';
+  };
+  return button;
+ });
+ byId('calendar-grid').replaceChildren(...monthButtons);
+ monthButtons[0].click();
  byId('offer-focus').textContent='여기까지는 네 장부에서 먼저 펼친 이야기란다. 남은 장에는 돈과 인연, 그리고 ‘'+reading.annualTopic+'’ 이야기가 더 있어.';
  show('result');
  document.querySelector('.result-cover').classList.add('opened');
