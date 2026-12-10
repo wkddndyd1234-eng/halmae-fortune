@@ -1,4 +1,4 @@
-import {createReading, examples} from './reading.mjs';
+import {createReading, examples} from './manuscript.mjs';
 import {analyticsConsentKey, analyticsUtm, recordFunnel} from '../purchase.js';
 
 const byId = id => document.getElementById(id);
@@ -8,15 +8,10 @@ const order = byId('order');
 const price = new Intl.NumberFormat('ko-KR').format(18900)+'원';
 const format = value => String(value).padStart(2,'0');
 const stage = {hero:'home_view',checkout:'checkout_view'};
-const topicArt = ['final-year.webp','final-work.webp','final-money.webp','final-love.webp','final-year.webp'];
-const topicIcons = ['☾','✦','◈','♡','◷'];
-const topicOpenings = [
- '이 첫 장부터 보자. 네가 평소에 어떻게 마음을 쓰는지 보이는구나.',
- '이번엔 네 손이 제일 잘하는 일을 들춰 보자꾸나.',
- '돈이 들고 나는 자리는 네 생활에서 찾을 수 있단다.',
- '좋아하는 마음이 들면 어떤 말부터 나오는지 보자꾸나.',
- '이제 내년 장을 펼쳐 보자. 네가 눈여겨볼 대목을 짚어 주마.',
-];
+const topicArt=['person','work','money','love','year'];
+const topicIcons=['☾','✦','◈','♡','◷'];
+const sectionIcons=['◈','✦','◇','♡','◷'];
+const artUrl=key=>new URL('../art/master-'+key+'.webp',import.meta.url).href;
 const requiredLabels = ['출생정보 확인','개인정보 수집·이용 동의','이용약관 확인','청약철회 제한 확인','결제 후 즉시 제공 요청'];
 let current = 'hero';
 let reading;
@@ -90,41 +85,69 @@ function syncBirth() {
 }
 form.addEventListener('change',syncBirth);
 
+function inlineSpeech(message,expression='welcome'){
+ const box=element('div','','host-line');
+ const avatar=element('img','');
+ avatar.src=artUrl('host-'+expression);
+ avatar.alt='';
+ avatar.width=54;
+ avatar.height=54;
+ box.append(avatar,element('p',message));
+ return box;
+}
+function chips(items){
+ const grid=element('div','','keyword-chips');
+ grid.append(...items.map((entry,index)=>element('span',sectionIcons[index%sectionIcons.length]+' '+entry)));
+ return grid;
+}
+function checklist(items,interactive){
+ const list=element('ul','','reflection-list');
+ for(const value of items){
+  const item=element('li','');
+  if(interactive){
+   const label=element('label',value);
+   const check=element('input','');
+   check.type='checkbox';
+   label.prepend(check);
+   item.append(label);
+  }else item.append(element('span','✓','check-decoration'),element('span',value));
+  list.append(item);
+ }
+ return list;
+}
+function illustration(key,className){
+ const image=element('img','',className);
+ image.src=artUrl(key);
+ image.alt='';
+ image.loading='lazy';
+ return image;
+}
 function renderResult() {
  const {symbol}=reading;
  byId('result-title').textContent=symbol.title;
  byId('symbol-label').textContent=reading.name+'의 장부 · '+symbol.label;
- byId('symbol-tags').replaceChildren(...symbol.keywords.split(' · ').map((word,index)=>element('span',['✦','☾','◈','◇'][index]+' '+word)));
- const symbolUrl=new URL('../art/'+symbol.image+'.webp',import.meta.url).href;
- byId('symbol-image').src=symbolUrl;
+ byId('symbol-tags').replaceChildren(...symbol.keywords.split(' · ').map((word,index)=>element('span',sectionIcons[index]+' '+word)));
+ byId('symbol-image').src=artUrl(symbol.image);
  byId('symbol-image').alt=symbol.label;
  byId('offer-dedication').textContent=reading.name+' 님의 20장';
- byId('result-dialogue').textContent=symbol.quip;
+ byId('result-dialogue').textContent=reading.name+'아, 이리 좀 앉아봐라. 할매가 먼저 읽은 네 모습을 들려주마.';
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
-  const node=element('article','','card');
-  const art=element('img','','card-art');
-  art.src=new URL('../art/'+(index===0?symbol.image+'.webp':topicArt[index]),import.meta.url).href;
-  art.alt='';
-  art.loading='lazy';
-  const reflection=element('div','','reflection');
-  const label=element('label',card.reflection);
-  const check=element('input','');
-  check.type='checkbox';
-  label.prepend(check);
-  reflection.append(label);
-  const icon=element('span',topicIcons[index],'topic-icon');
-  icon.setAttribute('aria-hidden','true');
-  const category=element('p',card.label,'tag');
-  category.prepend(icon);
-  const [lead,...body]=card.paragraphs;
-  const keywords=element('div','','keyword-chips');
-  keywords.append(...card.keywords.split(' · ').map(word=>element('span',word)));
-  node.classList.add('topic-'+(index+1));
-  node.append(category,element('h2',index===0?'할매가 장부에서 발견한 너의 이야기':card.title),art,keywords,
-   element('p',topicOpenings[index],'speech'),element('p',lead,'card-lead'),
-   ...body.map(text=>element('p',text)));
-  if(index===0)node.append(element('p',symbol.story,'tale'),element('p','달명 세계관 속 짧은 이야기','tale-caption'));
-  node.append(reflection,element('p',card.unlock,'chapter-hint'));
+  const node=element('article','','card topic-'+(index+1));
+  const header=element('header','','topic-heading');
+  header.append(element('p',topicIcons[index]+' '+card.label,'tag'),element('h2',card.title));
+  const image=illustration(index===0&&symbol.image!=='gap'?symbol.image:topicArt[index],'card-art');
+  const body=element('div','','topic-body');
+  body.append(...card.paragraphs.map((line,i)=>element('p',line,i===0?'card-lead':'')));
+  const echo=element('div','','reflection');
+  echo.append(element('h3',index===0?'할매 말이 틀렸는지 봐라':'네 얘기 같으면 살짝 체크해 봐'),checklist(card.checks,true));
+  const quote=inlineSpeech(card.closing,'smile');
+  quote.classList.add('topic-closing');
+  if(index===0)node.append(header,image,chips(card.keywords.split(' · ')),body,echo,quote);
+  else if(index===1)node.append(header,inlineSpeech(card.greeting,'amused'),image,body,chips(card.keywords.split(' · ')),echo,quote);
+  else if(index===2)node.append(image,header,chips(card.keywords.split(' · ')),inlineSpeech(card.greeting,'amused'),body,echo,quote);
+  else if(index===3)node.append(header,inlineSpeech(card.greeting,'thoughtful'),body,image,echo,quote);
+  else node.append(image,header,inlineSpeech(card.greeting,'thoughtful'),body,echo,quote);
+  node.append(element('p',card.unlock,'chapter-hint'));
   return node;
  }));
  byId('reading-note').textContent=reading.notes.join(' ');
@@ -252,12 +275,30 @@ byId('payment-cancel').onclick=()=>show('checkout');
 
 function renderChapter(index,focus=true) {
  chapterIndex=index;
- const {title,paragraphs}=reading.chapters[index];
- byId('chapter').replaceChildren(element('p',(index+1)+'장 / 20장','tag'),element('h2',title),
-  ...paragraphs.map(text=>element('p',text)));
+ const entry=reading.chapters[index];
+ const chapter=byId('chapter');
+ chapter.dataset.layout=index>=8?'month':['identity','skill','skill','money','bond','bond','year','year'][index];
+ const header=element('header','','chapter-head');
+ const sequence=element('p','CHAPTER '+String(index+1).padStart(2,'0')+' / 20','tag');
+ header.append(element('p','달명의 프리미엄 운명장부','chapter-series'),sequence,element('h2',entry.title));
+ const art=illustration(entry.art,'chapter-art');
+ art.loading='eager';
+ const spoken=inlineSpeech(entry.lead,index===3?'amused':index>=8?'thoughtful':'welcome');
+ const body=element('div','','chapter-sections');
+ for(const [n,item] of entry.sections.entries()){
+  const section=element('section','','chapter-section');
+  section.append(element('h3',sectionIcons[n%sectionIcons.length]+' '+item.title),element('p',item.body));
+  if(item.items.length)section.append(checklist(item.items,false));
+  body.append(section);
+ }
+ const closing=element('aside','','chapter-closing');
+ closing.append(element('h3',index>=8?'이달의 할매 한마디':'할매의 마지막 한마디'),inlineSpeech(entry.closing,'smile'));
+ const nextTitle=reading.chapters[index+1]?.title;
+ chapter.replaceChildren(header,art,spoken,...(entry.keywords.length?[chips(entry.keywords)]:[]),body,closing,
+  element('p',nextTitle?'다음 장 · '+nextTitle:'달명이 네 이야기를 다 읽었다.','chapter-hint'));
  byId('prev').disabled=index===0;
  byId('next').disabled=index===reading.chapters.length-1;
- if(focus)byId('chapter').focus();
+ if(focus)chapter.focus();
 }
 byId('approve').onclick=()=>{
  order.reset();

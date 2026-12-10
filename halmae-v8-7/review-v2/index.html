@@ -29,7 +29,7 @@
 </aside>
 <section id="input" class="view frame flow" hidden aria-labelledby="input-title">
  <h1 id="input-title" tabindex="-1">장부를 찾을 생일을 알려다오</h1>
- <div class="host-line"><img src="../art/host.webp" alt="" width="58" height="58"><p>이름과 태어난 날을 알려 다오. 책장 사이에서 네 장부를 찾아볼 테니.</p></div>
+ <div class="host-line"><img src="../art/master-host-welcome.webp" alt="" width="58" height="58"><p>이름과 태어난 날을 알려 다오. 책장 사이에서 네 장부를 찾아볼 테니.</p></div>
  <form id="birth">
   <label>이름<input name="name" maxlength="20" placeholder="할매가 부를 이름" required pattern=".*\S.*" autocomplete="off"></label>
   <fieldset><legend>성별</legend><div class="choices" aria-describedby="gender-purpose">
@@ -61,20 +61,20 @@
   <img id="symbol-image" alt="" width="500" height="500" fetchpriority="high">
   <div><p class="tag" id="symbol-label"></p><h1 id="result-title" tabindex="-1"></h1><div id="symbol-tags" class="symbol-tags"></div></div>
  </header>
- <div class="host-line"><img src="../art/host.webp" alt="" width="58" height="58"><p id="result-dialogue"></p></div>
+ <div class="host-line"><img src="../art/master-host-welcome.webp" alt="" width="58" height="58"><p id="result-dialogue"></p></div>
  <div id="cards" class="cards"></div>
  <p id="reading-note" class="muted"></p>
  <section id="offer" class="panel offer" aria-labelledby="offer-title">
   <h2 id="offer-title">할매가 아직 들려주지 않은 이야기</h2>
   <p class="muted" id="offer-focus"></p>
-  <p><strong class="price" data-price></strong><br><span class="muted">20장 · 365일 열람 · 한 번 결제</span></p>
+  <p><strong class="price" data-price></strong><br><span class="muted">프리미엄 운명장부 20장 · 365일 열람 · 한 번 결제 · 정기결제 없음</span></p>
   <figure class="personal-book">
    <img id="offer-art" src="../art/final-ledger.webp" alt="달명의 금박 장부 표지" width="500" height="500" loading="lazy">
    <figcaption><span class="tag">2027 · 개인 맞춤</span><strong>달명의 운명장부</strong><span id="offer-dedication"></span></figcaption>
   </figure>
   <section id="preview" class="sample-leaf" aria-labelledby="preview-title">
    <span class="tag">8장 · 실제 본문 발췌</span>
-   <h3 id="preview-title">2027년, 네 운명의 큰 흐름</h3><p id="excerpt"></p>
+   <img src="../art/master-year.webp" class="sample-art" alt="" loading="lazy"><h3 id="preview-title">2027년, 네 운명의 큰 흐름</h3><p id="excerpt"></p>
   </section>
   <details class="offer-toc"><summary>운명장부 20장 목차</summary><ol id="offer-chapters"></ol></details>
   <section class="calendar-leaf" aria-labelledby="calendar-title">
@@ -89,7 +89,7 @@
  <button class="quiet" id="edit" type="button">출생정보 수정</button>
 </section>
 <section id="checkout" class="view frame flow" hidden aria-labelledby="checkout-title">
- <div><h1 id="checkout-title" tabindex="-1">달명의 운명장부</h1><strong data-price class="price"></strong><p class="muted">20장 · 365일 열람 · 한 번 결제</p></div>
+ <div><h1 id="checkout-title" tabindex="-1">달명의 운명장부</h1><strong data-price class="price"></strong><p class="muted">프리미엄 운명장부 20장 · 365일 열람 · 한 번 결제 · 정기결제 없음</p></div>
  <div class="panel birth-summary"><p id="birth-summary"></p><button type="button" id="edit-order" class="quiet">수정</button></div>
  <form id="order">
   <p class="test-strip">모의 주문이에요. 예시 정보만 사용해 주세요.</p>
@@ -112,7 +112,7 @@
  <div class="panel"><p class="tag">모의 결제</p><h1 id="payment-title" tabindex="-1">카드 결제 확인</h1><p data-price class="price"></p><p class="muted">카드 정보 입력과 실제 청구 없이 장부 발급 화면을 검수합니다.</p><button id="approve" class="primary" type="button">모의 결제 승인</button><button id="payment-cancel" class="quiet" type="button">결제 취소</button></div>
 </section>
 <section id="book" class="view frame flow" hidden aria-labelledby="book-title">
- <div class="host-line"><img src="../art/host.webp" alt="" width="58" height="58"><p id="book-handoff"></p></div>
+ <div class="host-line"><img src="../art/master-host-welcome.webp" alt="" width="58" height="58"><p id="book-handoff"></p></div>
  <div class="book-head panel"><img class="book-cover-image" src="../art/final-ledger.webp" alt="달명의 금박 장부 표지" width="420" height="530"><p class="tag">모의 발급 · 20장</p><h1 id="book-title" tabindex="-1">달명의 운명장부</h1><p class="book-dedication" id="book-dedication"></p><div class="pair"><button id="toc-open" type="button">전체 목차</button><button id="year-open" type="button">2027년 바로 보기</button></div></div>
  <details id="toc" class="panel"><summary>20장 목차</summary><ol id="chapter-list"></ol></details>
  <article id="chapter" class="panel chapter" tabindex="-1"></article>
