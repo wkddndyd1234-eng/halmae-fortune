@@ -132,12 +132,12 @@ function renderResult() {
  byId('offer-dedication').textContent=reading.name+' 님의 20장';
  byId('offer-symbol').src=artUrl(symbol.image);
  byId('offer-symbol').alt=symbol.label;
- byId('result-dialogue').textContent=reading.call+', 이리 좀 앉아봐라. 할매가 먼저 읽은 네 모습을 들려주마.';
+ byId('result-dialogue').textContent='허허, 찾았다. '+symbol.feature;
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
   const node=element('article','','card topic-'+(index+1));
   const header=element('header','','topic-heading');
   header.append(element('p',topicIcons[index]+' '+card.label,'tag'),element('h2',card.title));
-  const image=illustration(index===0&&symbol.image!=='gap'?symbol.image:topicArt[index],'card-art');
+  const image=illustration(topicArt[index],'card-art');
   const body=element('div','','topic-body');
   body.append(...card.segments.map(([title,line])=>{
    const part=element('section','','free-meaning');
@@ -154,13 +154,13 @@ function renderResult() {
   else if(index===3)node.append(header,inlineSpeech(card.greeting,'thoughtful'),body,image,chips(card.keywords.split(' · ')),echo,quote);
   else {
    const annual=element('div','','annual-breakdown');
-   const signs=['◈','✦','♡','☾','◷'];
+   const signs=['◈','✦','♡','☾','✧','◇','◷'];
    annual.append(...reading.annualCards.map(({title,body},i)=>{
     const area=element('section','');
     area.append(element('h3',signs[i]+' '+title),element('p',body));
     return area;
    }));
-   node.append(image,header,inlineSpeech(card.greeting,'thoughtful'),body,chips(card.keywords.split(' · ')),annual,quote);
+   node.append(image,header,inlineSpeech(card.greeting,'thoughtful'),body,chips(card.keywords.split(' · ')),annual,echo,quote);
   }
   node.append(element('p',card.unlock,'chapter-hint'));
   return node;
@@ -184,12 +184,13 @@ function renderResult() {
  });
  byId('calendar-grid').replaceChildren(...monthButtons);
  monthButtons[0].click();
- byId('offer-focus').textContent='여기까지는 네 장부에서 먼저 펼친 이야기란다. 남은 장에는 돈과 인연, 그리고 ‘'+reading.annualTopic+'’ 이야기가 더 있어.';
+ byId('offer-focus').textContent=reading.call+', ‘'+reading.free[1].title+'’라고 했지? 그 재주로 어떤 벌이를 할지, 누구 앞에서 마음이 편해질지 아직 안 읽어 줬잖니. 2027년 열두 달도 할매 손에 그대로 있단다.';
  show('result');
  document.querySelector('.result-cover').classList.add('opened');
  track('reading_complete');
 }
 function submitBirth(input) {
+ byId('birth-status').hidden=false;
  try {
   if(!input.name?.trim()||!['male','female'].includes(input.gender))throw Error('이름과 성별을 확인해 주세요.');
   reading=createReading(input);
@@ -201,6 +202,8 @@ function submitBirth(input) {
  } catch(error) {
   byId('birth-error').textContent=error.message;
   byId('birth-error').hidden=false;
+ } finally {
+  byId('birth-status').hidden=true;
  }
 }
 form.addEventListener('submit',event=>{
@@ -348,12 +351,6 @@ function chapterSample(entry,index) {
  return article;
 }
 const sampleReading=createReading(examples[0]);
-const sampleCard=sampleReading.free[0];
-const sampleCardNode=element('article','','card topic-1');
-sampleCardNode.append(element('header','','topic-heading'),illustration('person','card-art'),chips(sampleCard.keywords.split(' · ')),inlineSpeech(sampleCard.greeting,'welcome'),element('p',sampleCard.paragraphs[0]),checklist(sampleCard.checks.slice(0,2),true));
-sampleCardNode.firstChild.append(element('h3',sampleCard.title));
-byId('home-free').append(sampleCardNode);
-for(const index of [3,8])byId('home-paid').append(chapterSample(sampleReading.chapters[index],index));
 for(const index of [3,5,8])byId('offer-examples').append(chapterSample(sampleReading.chapters[index],index));
 
 show('hero',false);

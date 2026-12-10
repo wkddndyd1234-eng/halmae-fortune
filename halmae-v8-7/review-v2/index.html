@@ -36,15 +36,9 @@
    <article><img src="../art/master-year.webp" alt="" loading="lazy"><h3>2027년 신년운세</h3><p>어떤 변화가 찾아올까?<br>어느 달에 주목해야 할까?</p></article>
   </div>
  </section>
- <section class="home-section">
-  <h2>할매는 이렇게 읽어 준단다</h2>
-  <p class="muted">가상 명식의 무료 풀이 예시</p>
-  <div id="home-free"></div>
- </section>
  <section class="home-section home-product">
   <h2>오직 너만을 위한 한 권</h2>
   <div class="home-product-cover"><img src="../art/final-ledger.webp" alt="달명의 금박 장부 표지" loading="lazy"><div><h3>달명의 프리미엄 운명장부</h3><p>본모습과 재능, 평생의 재물 성향, 사랑과 인연, 2027년 신년운세와 열두 달 상세 풀이.</p><p><strong class="price" data-price></strong><br>20장 · 365일 열람 · 한 번 결제</p></div></div>
-  <div id="home-paid" class="sample-pages" aria-label="가상 명식의 유료 장부 예시"></div>
  </section>
  <section class="home-section home-finale">
   <h2>이제 네 이야기가 좀 궁금해졌느냐?</h2>
@@ -80,6 +74,7 @@
    <label><input name="relationship" type="radio" value="unspecified" checked><span>답변하지 않음</span></label>
   </div><p id="relationship-purpose" class="muted field-note">선택한 상황에 맞춰 인연 이야기만 달라져요.</p></fieldset>
   <p class="muted field-note">이름은 장부의 호칭에 쓰고, 생일과 시각은 사주 계산에 써요. 검수본에서는 브라우저 안에서만 처리해요.</p>
+  <p id="birth-status" role="status" hidden>잠깐만 기다려 보거라. 할매가 네 장부를 찾아볼 테니.</p>
   <p id="birth-error" role="alert" class="warning" hidden></p>
   <button class="primary" type="submit">할매에게 장부 펼쳐달라 하기 <span aria-hidden="true">→</span></button>
  </form>
@@ -105,7 +100,7 @@
    <span class="tag">8장 · 실제 본문 발췌</span>
    <img src="../art/master-year.webp" class="sample-art" alt="" loading="lazy"><h3 id="preview-title">2027년, 네 운명의 큰 흐름</h3><p id="excerpt"></p>
   </section>
-  <section class="offer-examples"><h3>구매 후 읽게 될 장부</h3><p class="muted">가상 명식으로 생성한 유료 본문 예시</p><div id="offer-examples" class="sample-pages"></div></section>
+  <details class="offer-examples"><summary>재물·인연·월별 장부 예시 보기</summary><p class="muted">가상 명식으로 생성한 유료 본문 예시</p><div id="offer-examples" class="sample-pages"></div></details>
   <details class="offer-toc"><summary>운명장부 20장 목차</summary><ol id="offer-chapters"></ol></details>
   <section class="calendar-leaf" aria-labelledby="calendar-title">
    <h3 id="calendar-title">2027년 열두 달 운명 달력</h3>
@@ -114,7 +109,7 @@
    <p id="month-preview" class="month-preview" aria-live="polite"></p>
   </section>
   <ul class="value-list"><li><b aria-hidden="true">◈</b> 재물운 <span>나는 어떤 일로 돈이 붙고, 어디서 자꾸 새는 걸까?</span></li><li><b aria-hidden="true">♡</b> 인연운 <span>어떤 사람 앞에서 편하고, 나는 어떻게 마음을 표현할까?</span></li><li><b aria-hidden="true">✦</b> 직업운 <span>내 재주가 빛나고 제값을 받는 일은 무엇일까?</span></li><li><b aria-hidden="true">☾</b> 2027년 <span>열두 달 중 언제 힘을 싣고, 어느 때 한 번 더 살펴야 할까?</span></li><li><b aria-hidden="true">◇</b> 본모습 <span>내가 자꾸 힘을 빼앗기는 순간은 언제일까?</span></li></ul>
-  <button id="buy" class="primary" type="button">내 운명장부 지금 열기 <span aria-hidden="true">→</span></button>
+  <button id="buy" class="primary" type="button">내 운명장부 지금 열기 · <span data-price></span> <span aria-hidden="true">→</span></button>
  </section>
  <button class="quiet" id="edit" type="button">출생정보 수정</button>
 </section>
