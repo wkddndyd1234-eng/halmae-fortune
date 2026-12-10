@@ -133,6 +133,20 @@ const monthlyScenes = [
  ['옷장과 지갑이 말해 주는 것','추워지면 익숙한 것에 손이 먼저 가. 계속 쓰는 물건이나 자주 만나는 사람을 돌아보면, 네가 무엇에서 편안함을 얻는지 선명해져.'],
  ['끝까지 남을 얼굴','한 해 마지막에는 잘된 일보다 같이 웃었던 얼굴이 더 생생할 때가 있어. 내년에 다시 곁에 두고 싶은 관계와 솜씨를 하나씩 떠올려 봐라.'],
 ];
+const monthCuts=[
+ '돈을 쓴 뒤 물건이 남았는지만 따지지는 마. 같은 돈으로 만나게 된 사람이나 다시 가지게 된 여유가 있다면, 그건 다음에도 써 볼 만한 값이야.',
+ '새 인연은 첫날에 자랑하고 싶은 얼굴과 일이 어긋났을 때 믿고 싶은 얼굴이 다를 때가 있다. 두 번째 만남에서 네 말이 더 편해졌는지를 보렴.',
+ '배운 것을 꼭 팔아야 할 필요는 없어. 다만 누군가 또 알려 달라고 찾아오면, 네가 방금 배운 것 중 무엇을 쉽게 풀어 줬는지 기억해 둬.',
+ '서운함을 바로 풀 수 없는 날엔 내게 한 말과 내가 그 말에서 들은 뜻을 나눠 봐라. 둘이 다르면 묻기 좋은 자리가 생긴다.',
+ '값보다 분위기에 끌렸다면 시간이 지나 생각났을 때도 같은 걸 고를지 봐. 오래 남는 즐거움이라면 작게 시작해도 맛이 난다.',
+ '스스로 쉬운 일만 했다고 여기기 전에, 전에 어려워하던 사람이 네 결과를 어떻게 받아보는지 보렴. 거기에 스스로 못 본 성장도 있다.',
+ '만나고 나서 기분이 가라앉는지, 혼자 돌아와도 편안한지 봐. 즐거운 사진보다 돌아오는 마음이 관계의 온도를 더 잘 알려준다.',
+ '손을 떼고 싶다는 생각도 결론은 아니야. 가볍게 다시 해 봤는데 기분이 돌아오면 쉴 때를 놓친 것, 계속 다르게 느껴지면 마음이 옮아간 것일 수 있다.',
+ '한 해 해 온 것 중 돈은 덜 됐어도 다시 찾는 사람이 있었는지 봐. 처음 보는 사람만 쫓다가 이미 알아본 얼굴은 놓치기 쉽단다.',
+ '오래 묵힌 말이라도 전부 쏟을 필요는 없어. 내가 아직 함께하고 싶은 이유 한 줄을 먼저 꺼내면 서운함만 남는 대화가 덜해진다.',
+ '남이 보기엔 같은 물건인데 네가 손이 먼저 가는 쪽에는 익숙한 편안함이 있어. 일도 비슷해. 오래 계속할 수 있는 이유를 허술하게 여기지 마라.',
+ '마지막에 떠오른 사람이나 일이 꼭 제일 큰 성과를 만들어 준 건 아닐 거야. 오래 기억나는 이유가 정인지 실력인지, 다음 해에 가져갈 건 무엇인지 보렴.',
+];
 const areas={년:'가족이나 오래 본 친구',월:'공부나 일에서 보는 사람',일:'마음을 가까이 나누는 사람',시:'혼자 품어 온 다음 계획'};
 const links={충:'익숙한 방식과 달라지는 요구가 맞부딪치기 쉬워.',형:'몇 번 돌고 돌아 같은 서운함에 닿을 수 있어.',해:'겉으로 안 보이던 사소한 오해가 마음에 남을 수 있어.',육합:'말이 적어도 서로 먼저 알아채는 순간이 있을 수 있겠어.'};
 function relationText(period) {
@@ -204,7 +218,7 @@ export function createReading(input){
  for(const [index,period] of monthly.entries()){
   const [timing,scene]=monthlyScenes[index];
   const direction=saju.dateBoundaryUncertain?null:themes[period.tenGod];
-  chapters.push({title:(index+1)+'월 · '+timing,glimpse:direction?.[0],paragraphs:[...(direction?[monthlyAngles[period.tenGod]]:[]),scene,
+  chapters.push({title:(index+1)+'월 · '+timing,glimpse:direction?.[0],paragraphs:[...(direction?[monthlyAngles[period.tenGod]]:[]),scene,monthCuts[index],
    ...(!saju.dateBoundaryUncertain?[relationText(period)||'이달의 화두는 ‘'+direction[0]+'’야. 요란한 변화가 없어도, 위 장면에서 평소와 다른 선택이 눈에 띄는지 살피렴.']:[]) ]});
  }
  return {symbol,name:String(input.name||'').trim(),free,chapters,preview,annualTopic:year[0],notes:[

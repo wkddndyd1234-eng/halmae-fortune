@@ -8,7 +8,7 @@ const order = byId('order');
 const price = new Intl.NumberFormat('ko-KR').format(18900)+'원';
 const format = value => String(value).padStart(2,'0');
 const stage = {hero:'home_view',checkout:'checkout_view'};
-const topicArt = ['dalmyeong-5.webp','story-work.webp','story-money.webp','story-love.webp','hanok.webp'];
+const topicArt = ['final-year.webp','final-work.webp','final-money.webp','final-love.webp','final-year.webp'];
 const topicIcons = ['☾','✦','◈','♡','◷'];
 const topicOpenings = [
  '이 첫 장부터 보자. 네가 평소에 어떻게 마음을 쓰는지 보이는구나.',
@@ -32,13 +32,13 @@ function readConsent() {
 function track(event) {
  if(consent==='yes') recordFunnel(event); // Review source leaves third-party/production delivery disabled.
 }
-function show(view) {
+function show(view, focusHeading=true) {
  current=view;
  for(const section of views) section.hidden=section.id!==view;
  observer?.disconnect();
  updateSticky();
  window.scrollTo(0,0);
- byId(view).querySelector('h1')?.focus({preventScroll:true});
+ if(focusHeading)byId(view).querySelector('h1')?.focus({preventScroll:true});
  byId('consent').hidden=view!=='hero'||consent!==null;
  if(stage[view])track(stage[view]);
  if(view==='result')observeReading();
@@ -103,7 +103,7 @@ function renderResult() {
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
   const node=element('article','','card');
   const art=element('img','','card-art');
-  art.src=new URL('../art/'+topicArt[index],import.meta.url).href;
+  art.src=new URL('../art/'+(index===0?symbol.image+'.webp':topicArt[index]),import.meta.url).href;
   art.alt='';
   art.loading='lazy';
   const reflection=element('div','','reflection');
@@ -282,4 +282,4 @@ byId('prev').onclick=()=>renderChapter(chapterIndex-1);
 byId('next').onclick=()=>renderChapter(chapterIndex+1);
 byId('return-free').onclick=()=>show('result');
 syncBirth();
-show('hero');
+show('hero',false);
