@@ -237,3 +237,15 @@ footer{padding:1rem 16px;display:flex;justify-content:center;align-items:center;
  .opening-world{order:3;margin:.65rem 0 0}
  .opening-address{font-size:.84rem;line-height:1.38;margin-bottom:.35rem}
 }
+
+.brand-wordmark,.opening-copy h1{
+ font-family:"Nanum Brush Script","AppleMyungjo","Nanum Myeongjo","Noto Serif CJK KR",Batang,serif;
+}
+.opening-world-title{font-size:clamp(.83rem,3.2vw,1rem);line-height:1.45;word-break:keep-all}
+@media(max-width:699px){
+ .opening-art{height:clamp(142px,34svh,315px)}
+ .opening-world-title{margin:.28rem 0 .12rem}
+}
+@media(max-width:375px) and (max-height:650px){
+ .opening-art{height:23svh}
+}

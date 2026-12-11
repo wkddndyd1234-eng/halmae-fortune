@@ -4,6 +4,7 @@ import {directAddress,salesCopyFor,annualCards} from './sales-copy.mjs';
 import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
 import {symbolFor} from './symbols.mjs';
 import {portraits} from './editorial.mjs';
+import {readingDepth} from './reading-depth.mjs';
 import {currents,monthStory} from './calendar-editorial.mjs';
 
 const labels=['성격과 본모습','타고난 재능','돈복과 재물운','사랑과 인연','2027년 신년운세'];
@@ -60,6 +61,7 @@ export function createReading(input){
  const hourRole=uncertain?null:currents[stemTenGods[3]];
  const luck=uncertain?null:currents[annual.decades[0]?.tenGod];
  const relation=relationshipCopy[input.relationship]??relationshipCopy.unspecified;
+ const depth=readingDepth(saju,symbol,stemTenGods[1],annual.tenGod);
  const freeDetail=deeperFree(id,null);
  const personalityArt=id==='gap'&&!uncertain?'person':'classic-'+id;
  const gain=uncertain?null:monthly.find(m=>m.dayBranchCombine&&!m.dayBranchClash);
@@ -73,11 +75,12 @@ export function createReading(input){
  const [featureKeys]=salesCopyFor(id);
  const titles=[uncertain?'태어난 계절로 읽은 네 모습':face,ability,moneyTitle,loveTitle,annualTitle];
  const freeSegments=[
-  [['할매 눈에는 이렇게 보인다',character],['친구들 사이에선',monthRole?'가끔 네 모습이 더 또렷해지는 자리도 있지. 할매는 ‘'+monthRole[4]+'’ 앞에서 네가 조금 달라질 수 있다고 봐.':'아직 낯선 자리에서 보이는 얼굴과 편해졌을 때 보이는 얼굴에 차이가 있을 수 있단다.']],
-  [['네가 잘하는 한 가지',talent]],
-  [['벌 때와 쓸 때',money]],
-  [['마음이 먼저 움직일 때',love],relation],
+  [['할매 눈에는 이렇게 보인다',character],['겉으로 보이는 것과 마음속',depth.natal?.[0]??'같은 사람도 처음 보는 자리와 아는 얼굴만 모인 자리에서 다른 표정을 보여. 한쪽만 네 성격이라고 정해 놓으면 나머지 반쪽이 섭섭하겠구나.']],
+  [['네가 잘하는 한 가지',talent],['네 재주가 보이는 순간',depth.natal?.[1]??'대단한 일이 있어야 재주가 보이는 건 아니지. 생각보다 쉽게 끝낸 일이 있었다면, 처음 손댄 곳부터 거꾸로 떠올려 보렴. 남이라면 어디서 망설였을까?']],
+  [['벌 때와 쓸 때',money],['돈이 들어오는 길',depth.natal?.[2]??'같은 일을 해도 네가 찾아가서 일감을 얻는 경우와, 예전에 본 사람이 다시 찾아오는 경우의 벌이는 다르지. 앞쪽은 나갈 품부터, 뒤쪽은 다시 부를 이유부터 보렴.']],
+  [['마음이 먼저 움직일 때',love],['오래 마음이 가는 쪽',depth.natal?.[3]??'같이 있을 때 웃는 일도 좋지만 약속이 어긋났을 때 새 약속을 편히 잡을 수 있는 사람도 눈여겨보렴. 마음이 놓이는 데는 이유가 있어.'],relation],
   [['한 해의 첫머리',annualLead]],
+
  ];
  const freeClosing=[
   '다른 사람은 못 봐도 너는 네 웃는 얼굴과 참는 얼굴을 구별할 줄 알아야 한단다.',
@@ -121,10 +124,12 @@ export function createReading(input){
   add(2,'어디서 일하느냐에 따라 네 재주 값이 달라','잘하는 일도 자리를 잘못 고르면 네가 왜 힘든지 모른 채 오래 버틸 수 있지.',[
    ['네가 힘을 내기 좋은 일터',career],
    ['직장 안에서 일할 때','직함보다 누구한테 네 일을 보여 주고 누가 방법을 바꿀 수 있게 해 주는지부터 봐. 해 보라고 하고 결정은 다 가져가는 자리에서는 작은 차이도 만들기 어렵지.'],
+   ...(depth.natal?[['업종보다 먼저 볼 일터의 조건',depth.natal[4]]]:[]),
    ['내 이름으로 일을 받는다면','첫 손님에게 내가 다 해 준다고 말하면 그다음에도 다 해야 돼. 네가 잘 끝낼 수 있는 결과 하나부터 약속하면, 처음 만난 사람도 뭘 맡길지 곧바로 알아듣는다.'],
   ],'붙잡고 버틸 자리보다 네 솜씨가 쓰인 게 눈에 보이는 자리를 골라라.',['일의 범위','결정권','내 이름으로 받는 일']),
   add(3,'수입은 어떻게 들어오고 어디서 빠지냐','지갑이 두꺼워지는 때보다 한 번 벌고도 다음 일을 할 돈이 남는지가 더 궁금하구나.',[
    ['네게 맞는 벌이의 모양',moneyModel],
+   ...(depth.natal?[['같은 솜씨로 벌이를 나누는 법',depth.natal[5]]]:[]),
    ['월급과 내 벌이 사이','월급처럼 예상되는 돈에는 앞날을 준비할 여유가 있고, 건별 벌이에는 값을 스스로 정할 수 있는 재미가 있어. 무엇이 맞는지 보려면 한창 잘될 때보다 일이 뜸할 때도 다시 해낼 수 있는 쪽을 보렴.'],
    ['2027년에 실제로 셈해 볼 것',role?'‘'+role[2]+'’ 쪽에 돈이 오갈 수 있어. 받을 액수만 적지 말고 다음에도 같은 일을 받으려면 드는 시간과 비용도 적어 봐.':'가까운 시기나 액수를 정해 주기보다, 최근 두 번 이상 부탁받은 일이 비슷한 수입을 남겼는지 살펴보렴.'],
   ],'네 재주도 손님도 귀하지만 벌어 놓은 돈도 네 편이란다.',freeDetail.keys[1].split('|')),
@@ -140,6 +145,7 @@ export function createReading(input){
     partnered:'오래 전 좋아했던 일을 같이 해 보고 둘 중 누가 먼저 다른 걸 고르고 싶어 하는지 봐. 서로 변한 부분을 인정하기 좋은 작은 기회야.',
     married:'지금 상대 몫이라고 생각하는 일 하나를 서로 바꿔 해 보면 좋은 때가 있어. 고마웠던 부분이 설명 없이 눈에 보이기도 하거든.',
    }[input.relationship]??'어떤 사이든 네가 어렵다고 말을 꺼낼 때 기분부터 탓하는지 사정을 들어 주는지 살펴봐라. 같이 있기 편한 건 그럴 때 보인다.'],
+   ...(annualShift?.position==='일'?[['가까운 사이에서 바뀌는 약속',annualShift.type==='육합'?'둘이 전에 안 하던 일을 함께 시작할 여지가 있어. 좋아하는 쪽으로만 맞춰 주다 끝내지 말고 네가 함께 해보고 싶은 몫도 꺼내 놓으렴.':'예전에는 그냥 넘겼던 말이 자꾸 마음에 걸릴 수 있지. 관계를 당장 판단하기보다 지금 둘이 중요하게 여기는 약속이 전과 같은지부터 보렴.']]:[]),
    ['다른 의견을 두고도 다시 만날 수 있나','비슷한 취향은 친해지기 좋지만 서로 달라도 바뀌지 않는 약속이 있어야 오래 가는 법이야. 어긋난 다음날에 상대가 먼저 말을 붙일 수 있는지도 봐.'],
   ],'다 맞는 사람을 찾다가 너만 전부 맞추고 있지는 말거라.',['끌림','약속','싸운 뒤에 돌아오는 길']),
   add(6,'요즘과 다음 몇 해에 바꿔 볼 자리','같은 나라도 해가 지나면 똑같이 지낼 수만은 없어.',[
@@ -149,6 +155,7 @@ export function createReading(input){
   ],'방향을 바꾸는 날에도 네가 걸어온 길까지 못난 길이 되는 건 아니야.',['긴 흐름','새로 정하는 것','남겨 둘 재주']),
   add(7,'2027년, 네가 먼저 힘을 줄 이야기','열두 달을 넘기기 전에 한 해가 너한테 어떤 선택을 가져오는지부터 보자.',[
    ['돈이 움직일 때 먼저 볼 것',preview],
+   ...(depth.year?[['2027년의 큰 줄기',depth.year]]:[]),
    ['일과 사업에서 먼저 맡아 볼 것',role?'‘'+role[3]+'’부터 눈여겨봐. 처음부터 크게 맡겠다고 하지 말고 네가 고를 수 있는 부분을 실제 일에서 확인해 봐라.':'한 해를 단정하긴 어려워도, 배우려는 일과 지금 바로 해낼 일의 차이는 네가 직접 볼 수 있단다.'],
    ['사랑과 인연에서 달라질 것',role?'할매 눈에는 이런 쪽이 보이네. ‘'+role[4]+'’. 새로운 인연이든 오래 본 얼굴이든 네가 편히 대답할 수 있는지부터 보렴.':'얼굴이나 만날 날짜를 콕 집기는 어려워. 지금 곁에서 걱정과 즐거움을 둘 다 말할 수 있는 사람이 누구인지 생각해 봐.'],
    ['한 해를 움직이는 때',gain&&pause
@@ -161,7 +168,7 @@ export function createReading(input){
   const seasonArt=i<2||i===11?'winter':i<5?'spring':i<8?'summer':'autumn';
   chapters.push(chapter(cycle.month+'월 · '+m.title,call+', '+m.lead,m.sections,m.closing,m.keywords,seasonArt));
  }
- return {name,call,annualCards:sectors,symbol:{image:id,label:symbol.label,title:uncertain?symbol.title:introTitle,keywords:uncertain?symbol.keywords:introKeys.split('|').join(' · '),feature:uncertain?symbol.feature:introText},
+ return {name,call,annualCards:sectors,symbol:{image:id,label:symbol.label,title:uncertain?symbol.title:introTitle,keywords:uncertain?symbol.keywords:introKeys.split('|').join(' · '),feature:(uncertain?symbol.feature:introText)+' '+depth.basis},
   free,chapters,preview,annualTopic:annualTitle,notes:[
    ...(!saju.birthTime?['태어난 시각에 따라 달라지는 해석과 긴 흐름의 시작 시점은 생략했어요.']:[]),
    ...(uncertain?['태어난 때의 경계는 단정하지 않고 계절을 중심으로 읽었어요.']:[]),
