@@ -369,6 +369,12 @@ test(`페이앱 ${tier}${premium?' 18,900원 20장':''}: ${cancelBeforeApproval?
   const previewResult=await preview(purchaseRequest({...details,name:'민준'}));
   assert.equal(previewResult.status,200);
   assert(!(await previewResult.json()).chapters.some(c=>c.sections||c.paragraphs));
+  process.env.PAYMENT_LIVE_SALES_ENABLED='false';
+  try{
+   assert.equal((await preview(purchaseRequest({...details,name:'민준'}))).status,200);
+   assert.equal((await (await checkoutState()).json()).enabled,false);
+  }finally{process.env.PAYMENT_LIVE_SALES_ENABLED='true';}
+
  }
  if(pilot){
   const password='fixture-pilot-password';

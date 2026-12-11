@@ -317,6 +317,7 @@ form.addEventListener('submit', async event => {
     });
   } catch (error) {
     if(error.restartCheckout) (payapp?forgetPayappAttempt:forgetCheckoutAttempt)();
+    if(customer&&live&&payapp&&error.paymentRequestUnconfirmed) recordFunnel('payment_request_error');
     const cancelled = ['USER_CANCEL','PAY_PROCESS_CANCELED'].includes(error.code);
     if (customer) recordConversion(cancelled?'test_payment_cancel':'test_payment_failure');
     msg.textContent = payapp && error instanceof TypeError

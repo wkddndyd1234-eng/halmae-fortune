@@ -25,7 +25,7 @@ const conversionKey = 'halmae-conversion-counts';
 const variantKey = 'halmae-reading-variant';
 const variants = new Set(['ledger','story']);
 const funnelKey='halmae-funnel-v1';
-const funnelStages=new Set(['home_view','reading_start','reading_complete','preview_view','purchase_click','checkout_view','payment_approved','test_payment_approved']);
+const funnelStages=new Set(['home_view','reading_start','reading_complete','reading_view','preview_view','purchase_click','checkout_view','payment_request_error','payment_approved','test_payment_approved']);
 const campaignKey='halmae-campaign-v1';
 const campaignBuildEnabled=false;
 let campaignPaused=false;
@@ -137,6 +137,7 @@ export async function post(name, body, token) {
     const error=Error(result.error || '요청을 처리하지 못했습니다.');
     error.status=response.status;
     error.restartCheckout=result.restartCheckout===true;
+    error.paymentRequestUnconfirmed=result.paymentRequestUnconfirmed===true;
     throw error;
   }
   return result;

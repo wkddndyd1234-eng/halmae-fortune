@@ -36,7 +36,7 @@ export async function preparePayappCheckout(store,config,order,phone,email,trans
   },phone,transport);
   return result({orderId:order.orderId,amount:order.amount,provider:'payapp',checkoutUrl:checkout.checkoutUrl});
  }catch{
-  return result({error:'결제창 응답을 확인하지 못했어요. 잠시 후 결제 버튼을 다시 눌러 기존 주문을 확인해 주세요. 계속되면 주문번호 '+order.orderId+'로 고객센터에 문의해 주세요.'},503);
+  return result({paymentRequestUnconfirmed:true,error:'결제창 응답을 확인하지 못했어요. 잠시 후 결제 버튼을 다시 눌러 기존 주문을 확인해 주세요. 계속되면 주문번호 '+order.orderId+'로 고객센터에 문의해 주세요.'},503);
  }
 }
 

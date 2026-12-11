@@ -53,9 +53,15 @@ function updateSticky() {
 }
 function observeReading() {
  observer=new IntersectionObserver(entries=>{
-  if(entries.some(entry=>entry.isIntersecting))track('preview_view');
+  for(const entry of entries){
+   if(!entry.isIntersecting) continue;
+   track(entry.target.id==='preview-content'?'preview_view':'reading_view');
+   observer.unobserve(entry.target);
+  }
  },{threshold:.15});
  observer.observe(byId('preview-content'));
+ const firstCard=byId('cards').firstElementChild;
+ if(firstCard)observer.observe(firstCard);
 }
 addEventListener('scroll',updateSticky,{passive:true});
 addEventListener('resize',updateSticky);

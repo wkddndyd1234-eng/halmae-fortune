@@ -1,5 +1,6 @@
+import {browserStages as stageNames} from './campaign-stages.mjs';
+
 const dayMs=86400000;
-const stageNames=['home_view','reading_start','reading_complete','preview_view','purchase_click','checkout_view'];
 const datedKey=/^stage-v2\/(\d{4}-\d{2}-\d{2})\/(\w+)\/[a-z0-9_-]+\/[a-z0-9_-]+\/[a-z0-9_-]+\/([a-f0-9]{64})\/[a-f0-9]{64}$/;
 const oldKey=/^stage\/\w+\/[a-z0-9_-]+\/[a-z0-9_-]+\/[a-z0-9_-]+\/[a-f0-9]{64}$/;
 const orderKey=/^order\/[a-f0-9]{64}$/;

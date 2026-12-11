@@ -153,3 +153,24 @@ test('collection defaults off and earlier orders cannot acquire campaign credit'
  await store.setJSON('settings/collection',{enabled:false,startedAt:100});
  assert.equal(await campaignCollectionActive(store,100),false);
 });
+
+test('free reading and unconfirmed requests are separate from provider-confirmed cancellations',async()=>{
+ const store=fixtureStore('campaign-outcomes-fixture');
+ const context=campaignContext({attribution,visit:randomUUID()});
+ const now=Date.now();
+ for(const stage of ['reading_complete','reading_view','payment_request_error']){
+  assert.equal(await recordStage(store,context,stage,randomUUID(),now),true);
+ }
+ assert.equal(await recordStage(store,context,'payment_canceled',randomUUID(),now),false);
+ await linkCampaign(store,'fixture-canceled',attribution,context.visit,now);
+ const request={orderId:'fixture-canceled',createdAt:now,cancellationObservedAt:now,status:'request-canceled'};
+ const {records}=await scan(store,'stage-v2/');
+ const {total}=await campaignReport(store,[],records,[],[request,request]);
+ assert.equal(total.events.reading_view,1);
+ assert.equal(total.events.payment_request,1);
+ assert.equal(total.events.payment_canceled,1);
+ assert.equal(total.events.payment_request_error,1);
+ assert.equal(total.events.payment_approved,0);
+ assert.equal(total.gross,0);
+ assert.equal(total.dropoff.payment_canceled,undefined);
+});

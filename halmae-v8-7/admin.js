@@ -205,9 +205,10 @@ byId('campaign-spend').addEventListener('submit',event=>{
  });
 });
 const campaignStages={
- home_view:'홈페이지 방문',reading_start:'무료 사주 시작',reading_complete:'무료 사주 완료',
+ home_view:'홈페이지 방문',reading_start:'무료 사주 시작',reading_complete:'정보 입력 완료',reading_view:'무료 풀이 열람',
  preview_view:'유료 장부 미리보기',purchase_click:'구매 클릭',checkout_view:'주문서 진입',
- payment_request:'결제 요청',payment_approved:'결제 완료',
+ payment_request:'결제 요청',payment_approved:'결제 완료',payment_canceled:'미승인 결제 요청 취소',
+ payment_request_error:'결제 요청 응답 확인 실패',
 };
 const platforms={instagram:'인스타그램',facebook:'페이스북',youtube:'유튜브',naver_clip:'네이버 클립',direct:'직접 접속',other:'기타·미확인'};
 const rate=value=>value===null?'—':(value*100).toFixed(2)+'%';
@@ -224,7 +225,7 @@ byId('campaign-refresh').addEventListener('click',event=>run(event.currentTarget
   (collectionActive?'수집 중 · ':'수집 중단 · ')+'구매 전환율 '+rate(total.conversion)+' · 조회 기간에 방문과 결제 완료가 모두 연결된 세션 기준. 미리보기는 건너뛸 수 있습니다.';
  fill('campaign-funnel',Object.entries(campaignStages).map(([key,label])=>[label,
   '이벤트 '+total.events[key], '세션 '+total.sessions[key],
-  ...(key==='home_view'?[]:['직전 단계 이후 미도달 '+total.dropoff[key]])]),'수집 기록이 없습니다.');
+  ...(Number.isFinite(total.dropoff[key])?['직전 단계 이후 미도달 '+total.dropoff[key]]:[])]),'수집 기록이 없습니다.');
  fill('campaign-history',historical.filter(day=>Object.keys(day.statistics??{}).length).map(day=>[day.date+' 보존 통계',
   ...Object.entries(day.statistics).map(([key,row])=>campaignStages[key]+' '+row.events+'회 / 일별 세션 '+row.sessions)]),
   '보존된 일별 통계가 없습니다.');

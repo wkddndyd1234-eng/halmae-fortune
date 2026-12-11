@@ -7,7 +7,7 @@ import {checkoutProduct,PREMIUM_VERSION} from '../lib/products.mjs';
 export default async req=>{
  if(req.method!=='POST') return json({error:'Method not allowed'},405);
  const config=paymentConfig(req);
- if(!config?.salesEnabled || checkoutProduct(config).version!==PREMIUM_VERSION) return json({error:'준비 중입니다.'},404);
+ if(checkoutProduct(config).version!==PREMIUM_VERSION) return json({error:'준비 중입니다.'},404);
  const input=await parse(req);
  try{
   const name=typeof input?.name==='string'?input.name.trim():'';

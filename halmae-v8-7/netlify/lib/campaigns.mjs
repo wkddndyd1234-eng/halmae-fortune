@@ -5,7 +5,10 @@ import {paymentConfig} from './payment-config.mjs';
 import {productForOrder} from './products.mjs';
 import {payappFinance,scan,summarize} from './admin-ledger.mjs';
 
-export const stages=['home_view','reading_start','reading_complete','preview_view','purchase_click','checkout_view','payment_request','payment_approved'];
+import {browserStages} from './campaign-stages.mjs';
+
+const pathStages=browserStages.filter(stage=>stage!=='payment_request_error');
+export const stages=[...pathStages,'payment_request','payment_approved','payment_canceled','payment_request_error'];
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const slug=/^[a-z][a-z0-9_-]{0,47}$/;
 export const campaignStore=()=>getStore({name:'halmae-live-campaigns',consistency:'strong'});
@@ -38,7 +41,7 @@ const orderKey=orderId=>'order/'+digest(orderId);
 
 const day=at=>Number.isFinite(at)?new Date(at+9*3600000).toISOString().slice(0,10):null;
 export async function recordStage(store,context,stage,event,now=Date.now()){
- if(!stages.slice(0,-2).includes(stage) || !uuid.test(event??'')) return false;
+ if(!browserStages.includes(stage) || !uuid.test(event??'')) return false;
  const key=['stage-v2',day(now),stage,group(context.attribution),digest(context.visit),digest(event)].join('/');
  await store.setJSON(key,true,{onlyIfNew:true});
  return true;
@@ -103,7 +106,7 @@ export async function campaignReport(store,verified,stageRecords,spendRecords,re
   const legacy=parts[0]==='stage';
   const [,date,stage,source,medium,name,session]=legacy?[parts[0],null,...parts.slice(1)]:parts;
   const attribution=campaign({source,medium,campaign:name});
-  if(attribution && stages.slice(0,-2).includes(stage) && includes(date)) event(destinations(attribution),stage,session);
+  if(attribution && browserStages.includes(stage) && includes(date)) event(destinations(attribution),stage,session);
  }
  if(!range) for(const {value} of spendRecords){
   const attribution=campaign(value?.attribution);
@@ -123,9 +126,10 @@ export async function campaignReport(store,verified,stageRecords,spendRecords,re
   if(link && (!link.createdAt || link.createdAt>Date.now()-90*86400000)) links.set(id,link);
  }));
  for(const item of requestById.values()){
-  if(!includes(day(item.createdAt))) continue;
   const link=links.get(item.orderId);
-  event(destinations(campaign(link?.attribution)),'payment_request',link?.session);
+  const targets=destinations(campaign(link?.attribution));
+  if(includes(day(item.createdAt)))event(targets,'payment_request',link?.session);
+  if(item.status==='request-canceled' && includes(day(item.cancellationObservedAt)))event(targets,'payment_canceled',link?.session);
  }
  for(const item of approvals){
   const approved=includes(day(Date.parse(item.approvedAt)));
@@ -147,8 +151,8 @@ export async function campaignReport(store,verified,stageRecords,spendRecords,re
   const converted=[...row.sessions.payment_approved].filter(id=>visitors.has(id)).length;
   return {...row,sessions:Object.fromEntries(stages.map(stage=>[stage,row.sessions[stage].size])),
    conversion:visitors.size?converted/visitors.size:null,
-   dropoff:Object.fromEntries(stages.slice(1).map((stage,index)=>{
-    const prior=row.sessions[stages[index]];
+   dropoff:Object.fromEntries([...pathStages,'payment_request','payment_approved'].slice(1).map((stage,index)=>{
+    const prior=row.sessions[pathStages[index]??'payment_request'];
     return [stage,[...prior].filter(id=>!row.sessions[stage].has(id)).length];
    })),
    estimatedContribution:row.spend===null?null:row.netSales-row.spend,
