@@ -307,7 +307,7 @@ function renderChapter(index,focus=true) {
  const chapter=byId('chapter');
  chapter.dataset.layout=index>=8?'month':['identity','skill','skill','money','bond','bond','year','year'][index];
  const header=element('header','','chapter-head');
- const sequence=element('p','CHAPTER '+String(index+1).padStart(2,'0')+' / 20','tag');
+ const sequence=element('p','제'+(index+1)+'장 / 총 '+reading.chapters.length+'장','tag');
  header.append(element('p','달명의 프리미엄 운명장부','chapter-series'),sequence,element('h2',entry.title));
  const art=illustration(entry.art,'chapter-art');
  art.loading='eager';

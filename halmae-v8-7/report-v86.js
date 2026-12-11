@@ -20,7 +20,7 @@ function element(tag,className,text){
  return node;
 }
 
-function renderChapter(chapter,index,total){
+function renderChapter(chapter,index,total,premium=false){
  const id='chapter-'+(index+1);
  const title=chapter.story?.title??chapter.displayTitle??chapter.title;
  const link=element('a','',title);
@@ -33,7 +33,7 @@ function renderChapter(chapter,index,total){
  const section=element('section','chapter');
  section.id=id;
  section.append(
-  element('p','eyebrow',(index+1)+'편'),
+  element('p','eyebrow',premium?'제'+(index+1)+'장 / 총 '+total+'장':(index+1)+'편'),
   element('h2','chapter-title',title),
   ...(!chapter.story&&chapter.opening?[element('p','chapter-opening',chapter.opening)]:[]),
   ...(!chapter.story?[element('p','chapter-lead',chapter.displayLead??chapter.lead)]:[]),
@@ -145,7 +145,7 @@ async function readReport(version){
  byId('chapter-jump').options.length=1;
  byId('cover-name').textContent=report.meta.name+'님의 인생 장부';
  byId('cover-date').textContent=[report.meta.solarDate+' 양력',report.meta.weekday,report.meta.birthTime==='미상'?'출생 시각 미상':report.meta.birthTime].join(' · ');
- report.chapters.forEach((chapter,index)=>renderChapter(chapter,index,report.chapters.length));
+ report.chapters.forEach((chapter,index)=>renderChapter(chapter,index,report.chapters.length,report.meta.productVersion==='dalmyeong-2-2027'));
  for(const note of report.meta.calculationNotes??[]) byId('calculation-notes').append(element('li','',note));
  byId('status').textContent=report.demo?'관리자 테스트 발급 · 실제 결제 없음':report.paymentMode==='live'?'승인 시각부터 365일 웹 열람':'카드 결제 테스트 · 승인 시각부터 365일 웹 열람';
  byId('test-footer').hidden=report.paymentMode==='live';
