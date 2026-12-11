@@ -1,10 +1,11 @@
 import {characterCopy} from './character-copy.mjs';
 import {deeperFree} from './deep-copy.mjs';
 import {directAddress,salesCopyFor,annualCards} from './sales-copy.mjs';
+import {pillarElements} from '../netlify/lib/saju.mjs';
 import {fortuneCycles} from '../netlify/lib/fortune-cycles.mjs';
 import {symbolFor} from './symbols.mjs';
 import {portraits} from './editorial.mjs';
-import {readingDepth} from './reading-depth.mjs';
+import {readingDepth,editorialDepth} from './reading-depth.mjs';
 import {currents,monthStory} from './calendar-editorial.mjs';
 
 const labels=['성격과 본모습','타고난 재능','돈복과 재물운','사랑과 인연','2027년 신년운세'];
@@ -39,6 +40,7 @@ export const examples=[
  ['하린','1990-03-10','07:30','single'],['민지','1995-07-15','','partnered'],['준서','1992-01-18','13:10','married'],['서연','1988-10-23','18:20','unspecified'],['도윤','2000-02-20','09:50','single'],
 ].map(([name,birthDate,birthTime,relationship])=>({name,birthDate,birthTime,relationship,gender:'female',calendarType:'solar'}));
 
+const confirmedDayElements=pillar=>Object.fromEntries(['목','화','토','금','수'].map(element=>[element,pillarElements(pillar).filter(value=>value===element).length]));
 const section=(title,body)=>({title,body,items:[]});
 function chapter(title,lead,blocks,closing,keywords,art){
  const sections=blocks.map(([heading,body])=>section(heading,body));
@@ -62,6 +64,7 @@ export function createReading(input){
  const luck=uncertain?null:currents[annual.decades[0]?.tenGod];
  const relation=relationshipCopy[input.relationship]??relationshipCopy.unspecified;
  const depth=readingDepth(saju,symbol,stemTenGods[1],annual.tenGod);
+ const additional=editorialDepth(saju,stemTenGods[1]);
  const freeDetail=deeperFree(id,null);
  const personalityArt=id==='gap'&&!uncertain?'person':'classic-'+id;
  const gain=uncertain?null:monthly.find(m=>m.dayBranchCombine&&!m.dayBranchClash);
@@ -82,6 +85,9 @@ export function createReading(input){
   [['한 해의 첫머리',annualLead]],
 
  ];
+ if(additional.free) for(const [index,body] of additional.free.entries()){
+  freeSegments[index].push([['달의 기운을 더 읽으면','네 손에서 달라지는 것','한 번 오는 돈과 다시 오는 돈','마음이 놓이는 사이'][index],body]);
+ }
  const freeClosing=[
   '다른 사람은 못 봐도 너는 네 웃는 얼굴과 참는 얼굴을 구별할 줄 알아야 한단다.',
   '뭘 잘하는지 모르겠으면 남들이 어디서 네 이름을 부르는지 들어 봐.',
@@ -125,11 +131,13 @@ export function createReading(input){
    ['네가 힘을 내기 좋은 일터',career],
    ['직장 안에서 일할 때','직함보다 누구한테 네 일을 보여 주고 누가 방법을 바꿀 수 있게 해 주는지부터 봐. 해 보라고 하고 결정은 다 가져가는 자리에서는 작은 차이도 만들기 어렵지.'],
    ...(depth.natal?[['업종보다 먼저 볼 일터의 조건',depth.natal[4]]]:[]),
+   ...(additional.paid?[['자리를 옮기기 전에 볼 점',additional.paid[0]]]:[]),
    ['내 이름으로 일을 받는다면','첫 손님에게 내가 다 해 준다고 말하면 그다음에도 다 해야 돼. 네가 잘 끝낼 수 있는 결과 하나부터 약속하면, 처음 만난 사람도 뭘 맡길지 곧바로 알아듣는다.'],
   ],'붙잡고 버틸 자리보다 네 솜씨가 쓰인 게 눈에 보이는 자리를 골라라.',['일의 범위','결정권','내 이름으로 받는 일']),
   add(3,'수입은 어떻게 들어오고 어디서 빠지냐','지갑이 두꺼워지는 때보다 한 번 벌고도 다음 일을 할 돈이 남는지가 더 궁금하구나.',[
    ['네게 맞는 벌이의 모양',moneyModel],
    ...(depth.natal?[['같은 솜씨로 벌이를 나누는 법',depth.natal[5]]]:[]),
+   ...(additional.paid?[['돈이 들어오기까지',additional.paid[1]]]:[]),
    ['월급과 내 벌이 사이','월급처럼 예상되는 돈에는 앞날을 준비할 여유가 있고, 건별 벌이에는 값을 스스로 정할 수 있는 재미가 있어. 무엇이 맞는지 보려면 한창 잘될 때보다 일이 뜸할 때도 다시 해낼 수 있는 쪽을 보렴.'],
    ['2027년에 실제로 셈해 볼 것',role?'‘'+role[2]+'’ 쪽에 돈이 오갈 수 있어. 받을 액수만 적지 말고 다음에도 같은 일을 받으려면 드는 시간과 비용도 적어 봐.':'가까운 시기나 액수를 정해 주기보다, 최근 두 번 이상 부탁받은 일이 비슷한 수입을 남겼는지 살펴보렴.'],
   ],'네 재주도 손님도 귀하지만 벌어 놓은 돈도 네 편이란다.',freeDetail.keys[1].split('|')),
@@ -146,11 +154,13 @@ export function createReading(input){
     married:'지금 상대 몫이라고 생각하는 일 하나를 서로 바꿔 해 보면 좋은 때가 있어. 고마웠던 부분이 설명 없이 눈에 보이기도 하거든.',
    }[input.relationship]??'어떤 사이든 네가 어렵다고 말을 꺼낼 때 기분부터 탓하는지 사정을 들어 주는지 살펴봐라. 같이 있기 편한 건 그럴 때 보인다.'],
    ...(annualShift?.position==='일'?[['가까운 사이에서 바뀌는 약속',annualShift.type==='육합'?'둘이 전에 안 하던 일을 함께 시작할 여지가 있어. 좋아하는 쪽으로만 맞춰 주다 끝내지 말고 네가 함께 해보고 싶은 몫도 꺼내 놓으렴.':'예전에는 그냥 넘겼던 말이 자꾸 마음에 걸릴 수 있지. 관계를 당장 판단하기보다 지금 둘이 중요하게 여기는 약속이 전과 같은지부터 보렴.']]:[]),
+   ...(!uncertain?[['처음 끌림과 오래 남는 마음','만났을 때 네가 먼저 보는 것과 헤어진 뒤에 곱씹는 게 같은지 보렴. 둘이 다르면 처음 반한 이유로 계속 만날 이유까지 정하려 들지 않아도 돼. 앞 장에서는 네가 마음을 내보이는 모습, 이 장에서는 그 모습을 받아 주는 사람을 살폈단다.']]:[]),
    ['다른 의견을 두고도 다시 만날 수 있나','비슷한 취향은 친해지기 좋지만 서로 달라도 바뀌지 않는 약속이 있어야 오래 가는 법이야. 어긋난 다음날에 상대가 먼저 말을 붙일 수 있는지도 봐.'],
   ],'다 맞는 사람을 찾다가 너만 전부 맞추고 있지는 말거라.',['끌림','약속','싸운 뒤에 돌아오는 길']),
   add(6,'요즘과 다음 몇 해에 바꿔 볼 자리','같은 나라도 해가 지나면 똑같이 지낼 수만은 없어.',[
    ['길게 이어지는 변화',luck?'지금 긴 흐름에서는 ‘'+luck[3]+'’이 중요해질 수 있어. 새로운 간판보다 예전에는 네가 고르지 못하던 무엇을 이제 직접 고를 수 있는지 봐.':'태어난 시각이나 경계가 분명하지 않아 긴 흐름의 시작 시점을 단정하진 않을게. 평소 네가 바꾸고 싶던 것과 2027년에 바꿔 볼 만한 일을 따로 읽어 봐.'],
    ['네가 움직일 때 주변에서 달라지는 것',positionCopy[annualShift?.position]??'큰 결정을 한꺼번에 하지 말고 네 하루 중 먼저 바뀌는 부분을 봐. 한번 바꿔도 나머지 생활을 이어 갈 수 있는 것부터 움직이렴.'],
+   ...(luck?[['긴 흐름과 한 해를 나누어 읽으면','큰 흐름은 몇 해에 걸쳐 익숙해지는 역할을 보고, 2027년 흐름은 그 안에서 두드러질 선택을 본단다. 해가 바뀐다고 오래 해온 역할이 한꺼번에 바뀌는 건 아니니, 새 제안을 받아도 몇 해 더 키울 수 있는 몫인지 함께 보렴.']]:[]),
    ['그대로 두어도 되는 것','다음 단계에 간다고 예전부터 잘해 오던 일을 모조리 접을 필요는 없어. 네가 오래 해온 것 중 다른 자리에서도 그대로 통할 것을 하나 남겨 두렴.'],
   ],'방향을 바꾸는 날에도 네가 걸어온 길까지 못난 길이 되는 건 아니야.',['긴 흐름','새로 정하는 것','남겨 둘 재주']),
   add(7,'2027년, 네가 먼저 힘을 줄 이야기','열두 달을 넘기기 전에 한 해가 너한테 어떤 선택을 가져오는지부터 보자.',[
@@ -163,12 +173,34 @@ export function createReading(input){
     :role?'2027년엔 특히 조심할 때가 있어. ‘'+role[5]+'’. 더 크게 하기보다 계속할 수 있는지 확인하렴.':'장부의 날짜만 기다리면서 하고 싶은 일을 미룰 필요는 없어. 작은 시험으로 네가 잘 맞는 때부터 찾아.'],
   ],'운이 좋다는 말보다 무엇을 할 때 네가 움직이는지 기억해 가렴.',['재물','일과 사업','사랑과 인연','주목할 시기']),
  ];
+ const earlierRoles=new Set();
  for(const [i,cycle] of monthly.entries()){
-  const m=monthStory(cycle,i,uncertain);
+  const m=monthStory(cycle,i,uncertain,earlierRoles.has(cycle.tenGod));
+  earlierRoles.add(cycle.tenGod);
   const seasonArt=i<2||i===11?'winter':i<5?'spring':i<8?'summer':'autumn';
   chapters.push(chapter(cycle.month+'월 · '+m.title,call+', '+m.lead,m.sections,m.closing,m.keywords,seasonArt));
  }
- return {name,call,annualCards:sectors,symbol:{image:id,label:symbol.label,title:uncertain?symbol.title:introTitle,keywords:uncertain?symbol.keywords:introKeys.split('|').join(' · '),feature:(uncertain?symbol.feature:introText)+' '+depth.basis},
+ const chart=uncertain?{pillars:[null,null,saju.pillars[2],null],elements:confirmedDayElements(saju.pillars[2])}:
+  {pillars:saju.pillars,elements:saju.elements};
+ const natalRelation=uncertain?null:stemTenGods[1];
+ const natalEvidence=[
+  '태어난 날의 첫 글자와 계절의 바탕을 함께 보았어요. 오행의 개수만으로 기운의 강약을 단정하지 않아요.',
+  '일간과 월간의 관계는 '+natalRelation+'입니다. 그 관계와 날의 자연 상징을 토대로 재주를 발휘하는 장면을 골랐어요.',
+  '태어난 달의 첫 글자가 일간과 맺는 '+natalRelation+'의 관계에서 일이 편해지는 조건을 해석했어요.',
+  '일간과 월간 사이의 '+natalRelation+'을 재물을 보는 관점에 참고했어요. 실제 수입이나 재산을 점치지 않아요.',
+  '태어난 날의 상징을 표현 성향에 참고했어요. 입력한 관계 상태는 소재를 고르는 데만 사용해요.',
+  annualShift?.position==='일'
+   ?'2027년 지지가 태어난 날의 지지와 '+annualShift.type+'으로 만나는 지점을 반영했어요. 상대방의 사주나 관계 결과를 단정하지 않아요.'
+   :'태어난 날의 상징과 선택한 관계 상태를 함께 보았어요. 상대방의 사주를 판단하는 궁합 풀이가 아니에요.',
+ ];
+ for(const [index,entry] of chapters.slice(0,8).entries()){
+  const explanation=index===6
+   ?(luck?'확인된 출생시각으로 절입 간격을 구한 근사 대운과 2027년의 관계를 나눠 보았어요. 출생지 태양시는 보정하지 않았어요.':'시각 또는 경계가 확정되지 않아 대운 시작 시점은 특정하지 않았어요.')
+   :uncertain?'경계가 불분명해 확정하지 못한 기둥의 세부 관계나 달을 사용하지 않았어요.':
+   index===7?'정미 세운과 일간의 '+annual.tenGod+' 관계를 읽고, 월별로 일지가 어울리거나 맞서는 시기를 구분했어요.':natalEvidence[index];
+  entry.evidence=[section('풀이에 쓴 기준',explanation)];
+ }
+ return {name,call,chart,annualCards:sectors,symbol:{image:id,label:symbol.label,title:uncertain?symbol.title:introTitle,keywords:uncertain?symbol.keywords:introKeys.split('|').join(' · '),feature:(uncertain?symbol.feature:introText)+' '+depth.basis},
   free,chapters,preview,annualTopic:annualTitle,notes:[
    ...(!saju.birthTime?['태어난 시각에 따라 달라지는 해석과 긴 흐름의 시작 시점은 생략했어요.']:[]),
    ...(uncertain?['태어난 때의 경계는 단정하지 않고 계절을 중심으로 읽었어요.']:[]),

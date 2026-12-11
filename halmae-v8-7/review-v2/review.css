@@ -249,3 +249,14 @@ footer{padding:1rem 16px;display:flex;justify-content:center;align-items:center;
 @media(max-width:375px) and (max-height:650px){
  .opening-art{height:23svh}
 }
+
+.preserved-story summary,.reading-evidence summary{cursor:pointer;color:var(--gold);font-weight:700}
+.preserved-story figure{margin:1rem 0}
+.preserved-story figure img{display:block;width:100%;height:auto}
+.preserved-story figcaption{font-size:.85rem;color:var(--muted)}
+.reading-evidence .element-summary-values{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0;gap:.4rem;list-style:none;text-align:center}
+.reading-evidence .element-summary-item{display:grid;gap:.3rem;font-size:.82rem}
+.reading-evidence .element-summary-bar{height:66px;display:flex;align-items:end;justify-content:center;background:var(--bg);border-radius:4px}
+.reading-evidence .element-summary-fill{width:45%;background:var(--gold);border-radius:4px 4px 0 0}
+.reading-evidence .chart-toggle{margin:.25rem .25rem .25rem 0;display:inline-flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.reading-evidence .chart-explanation{padding:.6rem 0;color:var(--muted)}

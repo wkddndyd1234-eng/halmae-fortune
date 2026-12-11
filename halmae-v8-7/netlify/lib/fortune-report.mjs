@@ -48,7 +48,7 @@ export function buildFortuneReport(order,{now=Date.now()}={}){
     illustration:c.art.startsWith('classic-')?c.art.slice(8):'master-'+c.art, intro:[c.lead],sections:[
       ...c.sections.map(part=>({title:part.title,paragraphs:[part.body,...part.items]})),
       {title:'할매의 한마디',paragraphs:[c.closing]},
-    ],evidence:[],
+    ],evidence:(c.evidence??[]).map(part=>({title:part.title,paragraphs:[part.body]})),
    }})),
   };
  }

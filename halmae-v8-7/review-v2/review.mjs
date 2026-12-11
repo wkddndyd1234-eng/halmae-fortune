@@ -1,6 +1,8 @@
 import {createReading, examples} from './manuscript.mjs';
 import {analyticsConsentKey, analyticsUtm, recordFunnel} from '../purchase.js';
 
+import {renderReadingChart,renderElementSummary} from '../reading-chart.js';
+
 const liveExperience=false;
 const byId = id => document.getElementById(id);
 const views = document.querySelectorAll('.view');
@@ -139,6 +141,9 @@ function renderResult() {
  byId('offer-dedication').textContent=reading.name+' 님의 20장';
 
  byId('result-dialogue').textContent='허허, 찾았다. '+reading.call+', '+symbol.feature;
+ renderElementSummary(byId('review-elements'),reading.chart.elements);
+ renderReadingChart(byId('review-pillars'),byId('review-element-details'),reading.chart);
+ byId('share-symbol-status').textContent='';
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
   const node=element('article','','card topic-'+(index+1));
   const header=element('header','','topic-heading');
@@ -259,6 +264,15 @@ byId('analytics-settings').onclick=()=>{
  byId('consent').scrollIntoView({block:'center'});
  byId('accept').focus({preventScroll:true});
 };
+byId('share-symbol').onclick=async()=>{
+ const status=byId('share-symbol-status');
+ try{
+  await navigator.clipboard.writeText('달명 · 할매의 운명방\n나의 자연 상징은 '+reading.symbol.label+'\nhttps://halmae.jector.kr/');
+  status.textContent='이름과 생년월일 없이 공유 문구를 복사했어요.';
+ }catch{
+  status.textContent='복사를 허용하지 않는 브라우저예요.';
+ }
+};
 byId('home').onclick=()=>show('hero');
 for(const id of ['start','start-bottom'])byId(id).onclick=()=>{show('input');track('reading_start');};
 byId('edit').onclick=()=>show('input');
@@ -327,8 +341,12 @@ function renderChapter(index,focus=true) {
  }
  const closing=element('aside','','chapter-closing');
  closing.append(element('h3',index>=8?'이달의 할매 한마디':'할매의 마지막 한마디'),inlineSpeech(entry.closing,'smile'));
+ const notes=element('details','','reading-evidence');
+ if(entry.evidence?.length){
+  notes.append(element('summary','내 사주 풀이 근거 보기'),...entry.evidence.map(part=>element('p',part.body,'muted')));
+ }
  const nextTitle=reading.chapters[index+1]?.title;
- chapter.replaceChildren(header,art,spoken,...(entry.keywords.length?[chips(entry.keywords)]:[]),body,closing,
+ chapter.replaceChildren(header,art,spoken,...(entry.keywords.length?[chips(entry.keywords)]:[]),body,closing,...(entry.evidence?.length?[notes]:[]),
   element('p',nextTitle?'다음 장 · '+nextTitle:'달명이 네 이야기를 다 읽었다.','chapter-hint'));
  byId('prev').disabled=index===0;
  byId('next').disabled=index===reading.chapters.length-1;
