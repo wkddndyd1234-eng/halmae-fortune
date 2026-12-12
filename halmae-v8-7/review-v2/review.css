@@ -7,6 +7,8 @@ button,input,select{font:inherit}
 button{cursor:pointer;touch-action:manipulation;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:var(--lift);padding:.62rem .8rem;min-height:44px}
 button:disabled{opacity:.52;cursor:default}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* The result heading receives focus for announcement, but is not a control. */
+#result-title:focus{outline:none}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{line-height:1.24;letter-spacing:-.043em;word-break:keep-all;overflow-wrap:anywhere}
 h1{font-size:clamp(1.75rem,7vw,3.05rem);color:var(--gold)}
