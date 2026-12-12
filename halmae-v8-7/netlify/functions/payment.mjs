@@ -13,7 +13,7 @@ export default async (req,context) => {
     const adminPreview = isPreview(req) && (process.env.DEMO_ACCESS_CODE?.length ?? 0)>=12;
     const enabled=Boolean(config?.salesEnabled && (!config.pilot || await pilotOperator(req,context).catch(()=>false)));
     const product=checkoutProduct(config);
-    return json({enabled,...(enabled&&product.version===PREMIUM_VERSION?{product}:{}),...(config?.mode==='live'?{paymentMode:'live',...(config.provider?{provider:config.provider}:{}),...(config.merchant?{merchant:config.merchant}:{}),...(enabled?{legal:config.legal,policyVersion:config.policyVersion,policyDigest:config.policy.digest}:{})}:{}),...(mailConfig(config)?{recoveryEnabled:true}:{}),
+    return json({enabled,...(product.version===PREMIUM_VERSION?{product}:{}),...(config?.mode==='live'?{paymentMode:'live',...(config.provider?{provider:config.provider}:{}),...(config.merchant?{merchant:config.merchant}:{}),...(enabled?{legal:config.legal,policyVersion:config.policyVersion,policyDigest:config.policy.digest}:{})}:{}),...(mailConfig(config)?{recoveryEnabled:true}:{}),
       ...(adminPreview?{adminPreview:true}:{})});
   }
   if (req.method !== 'POST') return json({error:'Method not allowed'},405);

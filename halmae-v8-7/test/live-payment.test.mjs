@@ -372,7 +372,11 @@ test(`페이앱 ${tier}${premium?' 18,900원 20장':''}: ${cancelBeforeApproval?
   process.env.PAYMENT_LIVE_SALES_ENABLED='false';
   try{
    assert.equal((await preview(purchaseRequest({...details,name:'민준'}))).status,200);
-   assert.equal((await (await checkoutState()).json()).enabled,false);
+   const paused=await (await checkoutState()).json();
+   assert.equal(paused.enabled,false);
+   assert.deepEqual([paused.product.amount,paused.product.chapters,paused.product.days],[18900,20,365]);
+   assert.equal(paused.policyDigest,undefined);
+   assert.equal((await startPurchase(details)).status,503);
   }finally{process.env.PAYMENT_LIVE_SALES_ENABLED='true';}
 
  }

@@ -1,5 +1,7 @@
 import {copyFile,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
 
+import {premiumProduct} from './netlify/lib/products.mjs';
+
 const output = new URL('./dist/',import.meta.url);
 const publicFiles = [
   'admin.html','admin.js','admin.css','merchant.html','merchant.js','index.html','checkout.html','payment-result.html','report.html',
@@ -92,6 +94,15 @@ if(process.env.PAYMENT_RUNTIME_TIER==='production' &&
   .replace('<footer>','<footer><nav aria-label="구매 및 사업자 안내"><a href="/merchant.html">사업자 정보</a> · <a href="mailto:valueseeker123@naver.com">고객 문의</a> · <a href="https://www.ftc.go.kr/www/biz/bizCommList.do?key=5375">사업자 확인</a> · <a href="/payment-result.html">구매한 장부 다시 보기</a> · <a href="/premium-terms.html">이용약관</a> · <a href="/premium-privacy.html">개인정보처리방침</a> · <a href="/premium-refund.html">취소·환불 안내</a></nav>')
   .replaceAll('../art/','/art/').replace('./review.css','/review-v2/review.css').replace('./review.mjs','/review-v2/review.mjs');
  await writeFile(new URL('index.html',output),html);
+ const checkoutFile=new URL('checkout.html',output);
+ const {amount,chapters,days,name}=premiumProduct;
+ const price=new Intl.NumberFormat('ko-KR').format(amount)+'원';
+ const checkout=await readFile(checkoutFile,'utf8');
+ await writeFile(checkoutFile,checkout
+  .replace('<h1>달명의 운명장부</h1>',`<h1>${name}</h1>`)
+  .replaceAll('24,900원',price)
+  .replace('26편 · 365일 열람',`${chapters}장 · ${days}일 열람`)
+  .replace('장부 26편 제공',`장부 ${chapters}장 제공`));
  const ui=await readFile(new URL('review-v2/review.mjs',import.meta.url),'utf8');
  await writeFile(new URL('review.mjs',review),ui.replace('./manuscript.mjs','./public-reading.mjs').replace('const liveExperience=false;','const liveExperience=true;'));
  for(const file of ['review.css','public-reading.mjs']) await copyFile(new URL('review-v2/'+file,import.meta.url),new URL(file,review));

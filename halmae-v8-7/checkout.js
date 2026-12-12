@@ -175,23 +175,20 @@ fetch(endpoint+'payment',{cache:'no-store'})
       form.elements.termsAccepted.required=true;
       for(const [id,url] of Object.entries(legal)) for(const link of document.querySelectorAll('a[href="/'+id+'.html"]')) link.href=url;
       document.querySelector('#consent-copy').textContent='을 읽었고 장부 발급을 위한 정보 처리에 동의합니다.';
-      checkoutProduct=product;
-      if(product){
-        const price=new Intl.NumberFormat('ko-KR').format(product.amount)+'원';
-        document.querySelector('.checkout-cover h1').textContent=product.name;
-        document.querySelector('#checkout-total strong').textContent=price;
-        document.querySelector('#checkout-total span').textContent=product.chapters+'편 · '+product.days+'일 열람 · 한 번 결제';
-        document.querySelector('#immediate-delivery span').textContent='결제 승인 즉시 장부 '+product.chapters+'편 제공을 요청합니다.';
-        buy.textContent=price+' 카드 결제하기';
-        if(product.version!=='legacy'){
-          document.querySelector('#checkout-sample').hidden=true;
-          document.querySelector('#checkout-relationship').hidden=false;
-          form.elements.relationship.value=draft?.relationship??'unspecified';
-          for(const [kind,url] of Object.entries(legal)){
-            for(const link of document.querySelectorAll('a[href="/'+kind+'.html"]')) link.href=url;
-          }
-        }
+      if(product && product.version!=='legacy'){
+        document.querySelector('#checkout-relationship').hidden=false;
+        form.elements.relationship.value=draft?.relationship??'unspecified';
       }
+    }
+    checkoutProduct=product;
+    if(product){
+      const price=new Intl.NumberFormat('ko-KR').format(product.amount)+'원';
+      document.querySelector('.checkout-cover h1').textContent=product.name;
+      document.querySelector('#checkout-total strong').textContent=price;
+      document.querySelector('#checkout-total span').textContent=product.chapters+'장 · '+product.days+'일 열람 · 한 번 결제';
+      document.querySelector('#immediate-delivery span').textContent='결제 승인 즉시 장부 '+product.chapters+'장 제공을 요청합니다.';
+      buy.textContent=price+' 카드 결제하기';
+      document.querySelector('#checkout-sample').hidden=true;
     }
     if(payapp){
       requiredDetail.open=false;
