@@ -103,7 +103,6 @@ if(process.env.PAYMENT_RUNTIME_TIER==='production' &&
  const price=new Intl.NumberFormat('ko-KR').format(amount)+'원';
  const checkout=await readFile(checkoutFile,'utf8');
  await writeFile(checkoutFile,checkout
-  .replace('<span class="ledger-seal" aria-hidden="true">封</span>', '<img class="checkout-book-cover" src="/art/final-ledger.webp" width="60" height="80" alt="">')
   .replace('<h1>달명의 운명장부</h1>',`<h1>${name}</h1>`)
   .replaceAll('24,900원',price)
   .replace('26편 · 365일 열람',`${chapters}장 · ${days}일 열람`)

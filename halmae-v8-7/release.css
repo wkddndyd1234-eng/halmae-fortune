@@ -206,7 +206,6 @@ footer.footer a{color:#e2c18c}
 
 .compact-checkout .checkout-cover { display:flex; align-items:center; gap:.55rem; margin:.3rem 0; padding:.35rem 0; background:none; border:0; }
 .compact-checkout .checkout-cover .ledger-seal { flex:none; margin:0; }
-.compact-checkout .checkout-book-cover { flex:none; width:60px; height:80px; object-fit:contain; border-radius:.3rem; }
 .compact-checkout .ledger-terms { border:0; background:none; padding:0; }
 .compact-checkout .ledger-terms p { margin:.15rem 0; }
 .compact-checkout .check { padding:.3rem 0; margin:.06rem 0; }
