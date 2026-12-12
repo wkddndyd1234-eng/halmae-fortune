@@ -62,6 +62,7 @@ export function renderReadingChart(pillarsContainer,elementsContainer,saju) {
   return [button,panel];
  }));
 
+ if(!elementsContainer) return;
  const total=Object.values(saju.elements).reduce((sum,count)=>sum+count,0);
  elementsContainer.replaceChildren(...Object.entries(saju.elements).flatMap(([element,count],index)=>{
   const track=node('span','chart-track');
@@ -81,7 +82,9 @@ export function renderReadingChart(pillarsContainer,elementsContainer,saju) {
 
 const elementGlyphs={목:'木',화:'火',토:'土',금:'金',수:'水'};
 
-export function renderElementSummary(container,counts) {
+const elementIllustrations={목:'gap',화:'jeong',토:'mu',금:'sin',수:'im'};
+
+export function renderElementSummary(container,counts,{illustrated=false}={}) {
  const total=Object.values(counts).reduce((sum,count)=>sum+count,0);
  container.replaceChildren(...Object.entries(elementGlyphs).map(([element,glyph])=>{
   const count=counts[element];
@@ -91,8 +94,23 @@ export function renderElementSummary(container,counts) {
   bar.setAttribute('aria-hidden','true');
   const fill=node('span','element-summary-fill');
   fill.style.height=(total?count/total*100:0)+'%';
+  if(illustrated){
+   fill.style.height='';
+   fill.style.width=(total?count/total*100:0)+'%';
+  }
   bar.append(fill);
-  item.append(node('strong','',count+'회'),bar,node('span','',element+'('+glyph+')'));
+  if(illustrated){
+   const details=node('details','element-entry');
+   const caption=node('summary','element-caption');
+   const illustration=node('img','element-illustration');
+   illustration.src=new URL('./art/'+elementIllustrations[element]+'.webp',import.meta.url).href;
+   illustration.alt='';
+   illustration.width=32;
+   illustration.height=32;
+   caption.append(illustration,node('span','element-label',element+'('+glyph+')'),bar,node('strong','',count+'회'));
+   details.append(caption,node('p','muted',descriptions[element][1]));
+   item.append(details);
+  }else item.append(node('strong','',count+'회'),bar,node('span','',element+'('+glyph+')'));
   return item;
  }));
 }

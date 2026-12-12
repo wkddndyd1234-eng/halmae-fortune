@@ -74,7 +74,13 @@
    <label><input name="relationship" type="radio" value="unspecified" checked><span>답변하지 않음</span></label>
   </div><p id="relationship-purpose" class="muted field-note">선택한 상황에 맞춰 인연 이야기만 달라져요.</p></fieldset>
   <p class="muted field-note">이름은 장부의 호칭에 쓰고, 생일과 시각은 사주 계산에 써요. 검수본에서는 브라우저 안에서만 처리해요.</p>
-  <div id="birth-status" class="birth-status" role="status" hidden><img src="../art/final-ledger.webp" alt="" width="78" height="78"><p>잠시 기다려 보거라.<br>할매가 네 장부를 찾고 있단다.</p></div>
+  <dialog id="birth-status" class="birth-status" aria-labelledby="birth-wait-title" aria-describedby="birth-wait-copy">
+   <div class="birth-scene">
+    <img src="../art/final-ledger.webp" alt="" width="500" height="500">
+    <p id="birth-wait-title" autofocus tabindex="-1">잠시 기다려 보거라.</p>
+    <p id="birth-wait-copy">할매가 네 장부를 펼치고 있단다.</p>
+   </div>
+  </dialog>
   <p id="birth-error" role="alert" class="warning" hidden></p>
   <button class="primary" type="submit">할매에게 장부 펼쳐달라 하기 <span aria-hidden="true">→</span></button>
  </form>
@@ -89,9 +95,8 @@
  <details class="panel reading-evidence">
   <summary>오행 그래프와 내 사주 풀이 근거 보기</summary>
   <ul class="element-summary-values" id="review-elements" aria-label="오행별 글자 수"></ul>
-  <p class="muted">막대는 확인된 글자 수를 보여 줍니다. 기운의 강약이나 운세 점수로 보지 않아요.</p>
+  <p class="muted">막대는 확인된 글자 수를 나타냅니다. 기운의 강약이나 운세 점수는 아니에요.</p>
   <div id="review-pillars"></div>
-  <div id="review-element-details"></div>
  </details>
  <button class="quiet" id="share-symbol" type="button">기질 카드 공유 문구 복사</button>
  <p id="share-symbol-status" class="muted" role="status"></p>

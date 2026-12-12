@@ -7,6 +7,8 @@ const liveExperience=false;
 const byId = id => document.getElementById(id);
 const views = document.querySelectorAll('.view');
 const form = byId('birth');
+const birthStatus=byId('birth-status');
+birthStatus.addEventListener('cancel',event=>event.preventDefault());
 const order = byId('order');
 const price = new Intl.NumberFormat('ko-KR').format(18900)+'원';
 const format = value => String(value).padStart(2,'0');
@@ -140,8 +142,8 @@ function renderResult() {
  byId('offer-dedication').textContent=reading.name+' 님의 20장';
 
  byId('result-dialogue').textContent='허허, 찾았다. '+reading.call+', '+symbol.feature;
- renderElementSummary(byId('review-elements'),reading.chart.elements);
- renderReadingChart(byId('review-pillars'),byId('review-element-details'),reading.chart);
+ renderElementSummary(byId('review-elements'),reading.chart.elements,{illustrated:true});
+ renderReadingChart(byId('review-pillars'),null,reading.chart);
  byId('share-symbol-status').textContent='';
  byId('cards').replaceChildren(...reading.free.map((card,index)=>{
   const node=element('article','','card topic-'+(index+1));
@@ -211,20 +213,22 @@ async function submitBirth(input) {
  if(submit.disabled) return;
  submit.disabled=true;
  byId('birth-error').hidden=true;
- byId('birth-status').hidden=false;
  try {
+  birthStatus.showModal();
   if(!input.name?.trim()||!['male','female'].includes(input.gender))throw Error('이름과 성별을 확인해 주세요.');
   reading=await createReading(input);
   birth=input;
   if(!liveExperience){order.reset();syncRequired();}
   byId('birth-error').hidden=true;
+  birthStatus.close();
   renderResult();
  } catch(error) {
   byId('birth-error').textContent=error.message;
   byId('birth-error').hidden=false;
  } finally {
-  byId('birth-status').hidden=true;
+  if(birthStatus.open) birthStatus.close();
   submit.disabled=false;
+  if(!byId('birth-error').hidden) submit.focus();
  }
 }
 form.addEventListener('submit',event=>{
