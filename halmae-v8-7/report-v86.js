@@ -143,9 +143,14 @@ async function readReport(version){
  byId('chapters').replaceChildren();
  byId('calculation-notes').replaceChildren();
  byId('chapter-jump').options.length=1;
+ const premium=report.meta.productVersion==='dalmyeong-2-2027';
+ document.body.classList.toggle('premium-ledger',premium);
+ const cover=byId('book').querySelector('.cover');
+ cover.querySelector('h1').textContent=premium?'달명의 프리미엄 운명장부':'달명의 운명장부';
+ cover.querySelector('.cover-sub').textContent=premium?'개인 맞춤 20장':'태어난 순간부터 앞으로의 선택까지';
  byId('cover-name').textContent=report.meta.name+'님의 인생 장부';
  byId('cover-date').textContent=[report.meta.solarDate+' 양력',report.meta.weekday,report.meta.birthTime==='미상'?'출생 시각 미상':report.meta.birthTime].join(' · ');
- report.chapters.forEach((chapter,index)=>renderChapter(chapter,index,report.chapters.length,report.meta.productVersion==='dalmyeong-2-2027'));
+ report.chapters.forEach((chapter,index)=>renderChapter(chapter,index,report.chapters.length,premium));
  for(const note of report.meta.calculationNotes??[]) byId('calculation-notes').append(element('li','',note));
  byId('status').textContent=report.demo?'관리자 테스트 발급 · 실제 결제 없음':report.paymentMode==='live'?'승인 시각부터 365일 웹 열람':'카드 결제 테스트 · 승인 시각부터 365일 웹 열람';
  byId('test-footer').hidden=report.paymentMode==='live';

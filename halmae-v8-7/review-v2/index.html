@@ -50,10 +50,6 @@
   <button id="start-bottom" class="primary" type="button">내 운명장부 무료로 펼쳐보기 <span aria-hidden="true">→</span></button>
  </section>
 </section>
-<aside id="consent" class="consent frame" hidden aria-labelledby="analytics-heading">
- <div><strong id="analytics-heading">이용 분석 설정</strong><p>동의하면 방문 출처와 이용 단계가 분석에 쓰여요. 검수본에서는 이 탭에서만 확인합니다.</p></div>
- <div class="consent-actions"><button id="accept" type="button">동의</button><button id="decline" type="button">거부</button></div>
-</aside>
 <section id="input" class="view frame flow" hidden aria-labelledby="input-title">
  <h1 id="input-title" tabindex="-1">장부를 찾을 생일을 알려다오</h1>
  <div class="host-line"><img src="../art/master-host-welcome.webp" alt="" width="58" height="58"><p>이름과 태어난 날을 알려 다오. 책장 사이에서 네 장부를 찾아볼 테니.</p></div>
@@ -78,7 +74,7 @@
    <label><input name="relationship" type="radio" value="unspecified" checked><span>답변하지 않음</span></label>
   </div><p id="relationship-purpose" class="muted field-note">선택한 상황에 맞춰 인연 이야기만 달라져요.</p></fieldset>
   <p class="muted field-note">이름은 장부의 호칭에 쓰고, 생일과 시각은 사주 계산에 써요. 검수본에서는 브라우저 안에서만 처리해요.</p>
-  <p id="birth-status" role="status" hidden>잠깐만 기다려 보거라. 할매가 네 장부를 찾아볼 테니.</p>
+  <div id="birth-status" class="birth-status" role="status" hidden><img src="../art/final-ledger.webp" alt="" width="78" height="78"><p>잠시 기다려 보거라.<br>할매가 네 장부를 찾고 있단다.</p></div>
   <p id="birth-error" role="alert" class="warning" hidden></p>
   <button class="primary" type="submit">할매에게 장부 펼쳐달라 하기 <span aria-hidden="true">→</span></button>
  </form>
@@ -155,7 +151,7 @@
 </section>
 </main>
 <div id="sticky" class="sticky" hidden><button id="sticky-buy" type="button" class="primary">내 장부 구매하기 <span data-price></span> <span aria-hidden="true">→</span></button></div>
-<footer><button class="quiet" id="analytics-settings" type="button">분석 설정</button><span>달명은 가상의 인물이며, 풀이는 전통 명리에 따른 참고 콘텐츠입니다.</span></footer>
+<footer><details class="analytics-choice"><summary>이용 분석 설정</summary><p>동의하면 방문 출처와 이용 단계를 분석합니다. 설정은 언제든 바꿀 수 있어요.</p><a id="analytics-policy" href="/analytics-privacy.html" hidden>분석 동의·철회</a><div id="review-consent-actions" class="consent-actions"><button id="accept" type="button">동의</button><button id="decline" type="button">거부</button></div></details><span>달명은 가상의 인물이며, 풀이는 전통 명리에 따른 참고 콘텐츠입니다.</span></footer>
 <script type="module" src="./review.mjs"></script>
 </body>
 </html>

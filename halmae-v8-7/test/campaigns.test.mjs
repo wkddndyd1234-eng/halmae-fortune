@@ -174,3 +174,30 @@ test('free reading and unconfirmed requests are separate from provider-confirmed
  assert.equal(total.gross,0);
  assert.equal(total.dropoff.payment_canceled,undefined);
 });
+
+test('internal QA survives storage and remains separate through the eight conversion stages',async()=>{
+ const store=fixtureStore('dalmyeong-cutover-fixture');
+ const qa={source:'internal_qa',medium:'qa',campaign:'dalmyeong2_cutover_20261212'};
+ const visit=randomUUID();
+ const browserStages=['home_view','reading_start','reading_complete','reading_view','purchase_click','checkout_view'];
+ const now=Date.parse('2026-12-12T03:00:00Z');
+ for(const stage of browserStages){
+  assert.equal(await recordStage(store,{attribution:qa,visit},stage,randomUUID(),now),true);
+ }
+ await recordStage(store,{attribution,visit:randomUUID()},'home_view',randomUUID(),now);
+ const orderId='qa-order';
+ await linkCampaign(store,orderId,qa,visit,now);
+ const {records}=await scan(store,'stage-v2/');
+ const approval={value:{orderId,productVersion:'dalmyeong-2-2027',status:'DONE',amount:18900,balanceAmount:18900,approvedAt:new Date(now).toISOString()}};
+ const {rows,total}=await campaignReport(store,[approval,approval],records,[],[{orderId,createdAt:now}],campaignRange('today',now));
+ const qaRow=rows.find(row=>row.attribution?.source==='internal_qa');
+ for(const stage of [...browserStages,'payment_request','payment_approved']){
+  assert.equal(qaRow.events[stage],1,stage);
+  assert.equal(qaRow.sessions[stage],1,stage);
+ }
+ assert.equal(qaRow.gross,18900);
+ assert.equal(total.events.home_view,1);
+ assert.equal(total.events.payment_approved,0);
+ assert.equal(total.gross,0);
+ assert.equal(rows.find(row=>row.attribution?.source==='naver').gross,0);
+});

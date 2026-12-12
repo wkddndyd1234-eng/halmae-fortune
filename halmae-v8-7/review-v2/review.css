@@ -260,3 +260,24 @@ footer{padding:1rem 16px;display:flex;justify-content:center;align-items:center;
 .reading-evidence .element-summary-fill{width:45%;background:var(--gold);border-radius:4px 4px 0 0}
 .reading-evidence .chart-toggle{margin:.25rem .25rem .25rem 0;display:inline-flex;gap:.35rem;align-items:center;flex-wrap:wrap}
 .reading-evidence .chart-explanation{padding:.6rem 0;color:var(--muted)}
+
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem .85rem;width:100%}
+footer nav a,footer summary{color:var(--gold);text-underline-offset:.25em}
+footer nav a,footer summary{padding:.45rem .15rem}
+.analytics-choice{text-align:center}
+.analytics-choice .consent-actions{justify-content:center;margin-top:.45rem}
+.consent-actions button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.reading-evidence .element-summary-item{--element-color:#b38a4c}
+.reading-evidence [data-element="목"]{--element-color:#568466}
+.reading-evidence [data-element="화"]{--element-color:#b75f59}
+.reading-evidence [data-element="토"]{--element-color:#b78a50}
+.reading-evidence [data-element="금"]{--element-color:#e1b875}
+.reading-evidence [data-element="수"]{--element-color:#547da6}
+.reading-evidence .element-summary-fill{background:var(--element-color)}
+.reading-evidence .element-summary-item>span:last-child{border-bottom:2px solid var(--element-color);padding-bottom:.3rem}
+.birth-status{display:flex;align-items:center;gap:1rem;padding:.75rem;border:1px solid var(--line);border-radius:.7rem;background:#30251a;color:var(--gold);position:relative;isolation:isolate}
+.birth-status img{object-fit:contain}
+.brand-opening::after,.birth-status::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 18% 20%,#f1cf91 0 1px,transparent 2px),radial-gradient(circle at 68% 12%,#f1cf91 0 1px,transparent 2px),radial-gradient(circle at 84% 32%,#efdfc7 0 1px,transparent 2px),radial-gradient(circle at 91% 68%,#e1b875 0 1px,transparent 2px);opacity:.36;animation:ledger-glow 6s ease-in-out 2 alternate}
+@keyframes ledger-glow{from{opacity:.16}to{opacity:.56}}
+@media(prefers-reduced-motion:reduce){.brand-opening::after,.birth-status::after{animation:none}}
+.reading-evidence #review-element-details .chart-track{display:none}

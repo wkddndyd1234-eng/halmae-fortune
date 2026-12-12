@@ -82,3 +82,13 @@
 
 .chapter-story-title { color:#795025; line-height:1.45; text-wrap:balance; word-break:keep-all; }
 .chapter-story-art { display:block; width:100%; max-height:220px; object-fit:cover; border-radius:.5rem; margin:.8rem 0 1.15rem; }
+
+.premium-ledger .ledger-open-cover{
+  background:linear-gradient(#18130e0a,#18130e 82%),url('/art/final-ledger.webp') center top/contain no-repeat,#18130e;
+  padding-top:clamp(16rem,55vw,27rem);
+}
+.premium-ledger #chapters .chapter{color:#efdfc7;background:#30251a;border-color:#685033}
+.premium-ledger #chapters :is(.chapter-title,.chapter-subtitle,.eyebrow){color:#f1cf91}
+.premium-ledger #chapters :is(.chapter-text,.chapter-quote){color:#efdfc7}
+.premium-ledger #chapters :is(.chapter-subtitle,.chapter-navigation){border-color:#685033}
+.premium-ledger #chapters .chapter-back{color:#f1cf91}

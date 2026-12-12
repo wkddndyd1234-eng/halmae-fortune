@@ -82,16 +82,20 @@ if(process.env.PAYMENT_RUNTIME_TIER==='production' &&
  process.env.LIVE_POLICY_VERSION==='dalmyeong-2-2027-v1'){
  const review=new URL('review-v2/',output);
  await mkdir(review);
+ const purchaseFile=new URL('purchase.js',output);
+ const purchase=await readFile(purchaseFile,'utf8');
+ await writeFile(purchaseFile,purchase.replace('halmae-analytics-consent-v1','halmae-analytics-consent-v2'));
  let html=await readFile(new URL('review-v2/index.html',import.meta.url),'utf8');
  html=html.replace(/<section id="checkout"[\s\S]*?(?=<\/main>)/,'')
   .replace(/<details class="samples">[\s\S]*?<\/details>/,'')
   .replace(/<span class="test-label">.*?<\/span>/,'')
+  .replace(/<div id="review-consent-actions"[^>]*>.*?<\/div>/,'')
   .replace(' | 2.0 검수','')
   .replace('<meta name="robots" content="noindex,nofollow">','').replace("connect-src 'none'","connect-src 'self'")
   .replace(' 검수본에서는 이 탭에서만 확인합니다.','')
   .replace(' 검수본은 모의 결제로 열립니다.','')
   .replace(' 검수본에서는 브라우저 안에서만 처리해요.','')
-  .replace('<footer>','<footer><nav aria-label="구매 및 사업자 안내"><a href="/merchant.html">사업자 정보</a> · <a href="mailto:valueseeker123@naver.com">고객 문의</a> · <a href="https://www.ftc.go.kr/www/biz/bizCommList.do?key=5375">사업자 확인</a> · <a href="/payment-result.html">구매한 장부 다시 보기</a> · <a href="/premium-terms.html">이용약관</a> · <a href="/premium-privacy.html">개인정보처리방침</a> · <a href="/premium-refund.html">취소·환불 안내</a></nav>')
+  .replace('<footer>','<footer><nav aria-label="구매 및 사업자 안내"><a href="/merchant.html">사업자 정보</a><a href="mailto:valueseeker123@naver.com">고객 문의</a><a href="https://www.ftc.go.kr/www/biz/bizCommList.do?key=5375">사업자 확인</a><a href="/payment-result.html">구매한 장부 다시 보기</a><a href="/premium-terms.html">이용약관</a><a href="/premium-privacy.html">개인정보처리방침</a><a href="/premium-refund.html">취소·환불 안내</a></nav>')
   .replaceAll('../art/','/art/').replace('./review.css','/review-v2/review.css').replace('./review.mjs','/review-v2/review.mjs');
  await writeFile(new URL('index.html',output),html);
  const checkoutFile=new URL('checkout.html',output);
@@ -102,7 +106,8 @@ if(process.env.PAYMENT_RUNTIME_TIER==='production' &&
   .replace('<h1>달명의 운명장부</h1>',`<h1>${name}</h1>`)
   .replaceAll('24,900원',price)
   .replace('26편 · 365일 열람',`${chapters}장 · ${days}일 열람`)
-  .replace('장부 26편 제공',`장부 ${chapters}장 제공`));
+  .replace('장부 26편 제공',`장부 ${chapters}장 제공`)
+  .replace('<details id="checkout-sample"','<details hidden id="checkout-sample"'));
  const ui=await readFile(new URL('review-v2/review.mjs',import.meta.url),'utf8');
  await writeFile(new URL('review.mjs',review),ui.replace('./manuscript.mjs','./public-reading.mjs').replace('const liveExperience=false;','const liveExperience=true;'));
  for(const file of ['review.css','public-reading.mjs']) await copyFile(new URL('review-v2/'+file,import.meta.url),new URL(file,review));

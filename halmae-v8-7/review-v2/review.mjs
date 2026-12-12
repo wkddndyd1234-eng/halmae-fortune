@@ -37,7 +37,6 @@ function show(view, focusHeading=true) {
  updateSticky();
  window.scrollTo(0,0);
  if(focusHeading)byId(view).querySelector('h1')?.focus({preventScroll:true});
- byId('consent').hidden=view!=='hero'||consent!==null;
  if(stage[view])track(stage[view]);
  if(view==='result')observeReading();
 }
@@ -208,6 +207,10 @@ function syncRequired(){
  byId('agree-all').textContent=agreed?'구매 필수 5개 동의 해제':'구매 필수 5개에 동의';
 }
 async function submitBirth(input) {
+ const submit=form.querySelector('button[type=submit]');
+ if(submit.disabled) return;
+ submit.disabled=true;
+ byId('birth-error').hidden=true;
  byId('birth-status').hidden=false;
  try {
   if(!input.name?.trim()||!['male','female'].includes(input.gender))throw Error('이름과 성별을 확인해 주세요.');
@@ -221,6 +224,7 @@ async function submitBirth(input) {
   byId('birth-error').hidden=false;
  } finally {
   byId('birth-status').hidden=true;
+  submit.disabled=false;
  }
 }
 form.addEventListener('submit',event=>{
@@ -254,16 +258,23 @@ function setConsent(value) {
    if(attribution)sessionStorage.setItem('halmae-v2-review-utm',JSON.stringify(attribution));
   }else sessionStorage.removeItem('halmae-v2-review-utm');
  } catch { /* Browsing, reading and mock purchase do not rely on storage. */ }
- byId('consent').hidden=true;
+ syncConsentButtons();
  if(value==='yes'&&current==='hero')track('home_view');
 }
-byId('accept').onclick=()=>setConsent('yes');
-byId('decline').onclick=()=>setConsent('no');
-byId('analytics-settings').onclick=()=>{
- byId('consent').hidden=false;
- byId('consent').scrollIntoView({block:'center'});
- byId('accept').focus({preventScroll:true});
-};
+if(liveExperience){
+ const tags=analyticsUtm(location.search);
+ const link=byId('analytics-policy');
+ if(tags) link.hash=new URLSearchParams(Object.entries(tags).map(([key,value])=>['utm_'+key,value]));
+ link.hidden=false;
+}else{
+ byId('accept').onclick=()=>setConsent('yes');
+ byId('decline').onclick=()=>setConsent('no');
+ syncConsentButtons();
+}
+function syncConsentButtons(){
+ byId('accept').setAttribute('aria-pressed',String(consent==='yes'));
+ byId('decline').setAttribute('aria-pressed',String(consent==='no'));
+}
 byId('share-symbol').onclick=async()=>{
  const status=byId('share-symbol-status');
  try{

@@ -87,10 +87,11 @@ export async function campaignReport(store,verified,stageRecords,spendRecords,re
   if(!map.has(key)) map.set(key,make(attribution));
   return map.get(key);
  };
- const destinations=attribution=>[
-  rowFor(rows,group(attribution),attribution),
-  rowFor(platforms,platform(attribution?.source),platform(attribution?.source)),total,
- ];
+ const destinations=attribution=>{
+  const row=rowFor(rows,group(attribution),attribution);
+  if(attribution?.source==='internal_qa') return [row];
+  return [row,rowFor(platforms,platform(attribution?.source),platform(attribution?.source)),total];
+ };
  const includes=date=>!range || Boolean(date && date>=range.from && date<=range.to);
  const event=(targets,stage,session)=>{
   for(const row of targets){

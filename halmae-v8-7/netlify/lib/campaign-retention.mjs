@@ -28,7 +28,7 @@ export async function pruneCampaignRecords(store,now=Date.now()){
   if(!await store.get(key,{type:'json'})){
    const statistics={};
    for(const stage of stageNames){
-    const hits=events.filter(event=>event.stage===stage);
+    const hits=events.filter(event=>event.stage===stage&&event.key.split('/')[3]!=='internal_qa');
     const sessions=new Set(hits.map(event=>event.session)).size;
     if(sessions>=5) statistics[stage]={events:hits.length,sessions};
    }

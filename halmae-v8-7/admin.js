@@ -229,8 +229,9 @@ byId('campaign-refresh').addEventListener('click',event=>run(event.currentTarget
  fill('campaign-history',historical.filter(day=>Object.keys(day.statistics??{}).length).map(day=>[day.date+' 보존 통계',
   ...Object.entries(day.statistics).map(([key,row])=>campaignStages[key]+' '+row.events+'회 / 일별 세션 '+row.sessions)]),
   '보존된 일별 통계가 없습니다.');
- fill('campaign-performance',[{...total,label:'전체'},...channels,...rows].map(row=>[row.label??campaignLabel(row.attribution),
+ fill('campaign-performance',[{...total,label:'전체 · 검수 제외'},...channels,...rows].map(row=>[row.label??campaignLabel(row.attribution),
   '방문 '+row.sessions.home_view, '승인 '+row.approved, '전환 '+rate(row.conversion),
+  ...(row.attribution?.source==='internal_qa'?Object.entries(campaignStages).map(([stage,label])=>label+' '+row.events[stage]+'회 / 세션 '+row.sessions[stage]):[]),
   '총매출 '+amount(row.gross),'취소·환불 '+amount(row.refund),'순매출 '+amount(row.netSales),
   '광고비 '+(row.spend===null?'—':amount(row.spend)),'순매출 ÷ 광고비 '+rate(row.roas)]),'수집 기록이 없습니다.');
 }));
