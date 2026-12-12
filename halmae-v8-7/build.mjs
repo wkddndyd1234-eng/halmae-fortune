@@ -88,6 +88,7 @@ if(process.env.PAYMENT_RUNTIME_TIER==='production' &&
   .replace('<meta name="robots" content="noindex,nofollow">','').replace("connect-src 'none'","connect-src 'self'")
   .replace(' 검수본에서는 이 탭에서만 확인합니다.','')
   .replace(' 검수본은 모의 결제로 열립니다.','')
+  .replace(' 검수본에서는 브라우저 안에서만 처리해요.','')
   .replace('<footer>','<footer><nav aria-label="구매 및 사업자 안내"><a href="/merchant.html">사업자 정보</a> · <a href="mailto:valueseeker123@naver.com">고객 문의</a> · <a href="https://www.ftc.go.kr/www/biz/bizCommList.do?key=5375">사업자 확인</a> · <a href="/payment-result.html">구매한 장부 다시 보기</a> · <a href="/premium-terms.html">이용약관</a> · <a href="/premium-privacy.html">개인정보처리방침</a> · <a href="/premium-refund.html">취소·환불 안내</a></nav>')
   .replaceAll('../art/','/art/').replace('./review.css','/review-v2/review.css').replace('./review.mjs','/review-v2/review.mjs');
  await writeFile(new URL('index.html',output),html);
