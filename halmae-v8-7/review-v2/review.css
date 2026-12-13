@@ -201,9 +201,10 @@ footer{padding:1rem 16px;display:flex;justify-content:center;align-items:center;
 .opening-art{object-fit:contain}
 .offer-invite{color:var(--gold);font-weight:700}
 .offer-product{display:grid;grid-template-columns:minmax(97px,1fr) minmax(0,1.65fr);align-items:center;gap:.68rem}
-.offer-product .personal-book{margin:0;position:static;grid-template-columns:minmax(0,1fr)}
-.offer-product #offer-art{display:block;width:100%;height:auto;object-fit:contain;max-height:175px}
-.offer-product .personal-book figcaption{position:static;text-align:center;font-size:.8rem;padding:.26rem;color:var(--gold);background:none}
+.offer-product .personal-book{width:min(100%,164px);justify-self:center;margin:0;position:static;grid-template-columns:minmax(0,1fr);border:0;background:none;box-shadow:none}
+.offer-product #offer-art{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border:1px solid var(--line);border-radius:8px}
+.offer-product .personal-book figcaption{position:static;text-align:center;font-size:.8rem;padding:.3rem .1rem 0;color:var(--gold);background:none;overflow-wrap:anywhere}
+.offer-product .personal-book small{color:var(--muted);font-size:.72rem}
 .offer-product h3{font-size:1rem}
 .offer-topics{padding-inline-start:1rem;margin:.45rem 0 0;font-size:.81rem;line-height:1.48;word-break:keep-all}
 .offer-action{display:grid;gap:.48rem;padding:.6rem 0}

@@ -18,7 +18,7 @@ await Promise.all(publicFiles.map(file=>copyFile(new URL(file,import.meta.url),n
 await Promise.all(['saju.mjs','calendar-data.mjs','lunar-conversion.mjs','fortune-cycles.mjs','reading-name.mjs','dalmyeong-reading.mjs','dalmyeong-tales.mjs','dalmyeong-dialogue.mjs'].map(file=>
   copyFile(new URL('./netlify/lib/'+file,import.meta.url),new URL(file,output))));
 
-const artNames = [...Array.from({length:6},(_,i)=>'dalmyeong-'+(i+1)),'gap','eul','byeong','jeong','mu','gi','gyeong','sin','im','gye','story-money','story-work','story-love',...Array.from({length:10},(_,index)=>'episode-'+(index+1))];
+const artNames = ['final-work',...[2,4,5,7,8,9,10,12].map(month=>'ledger-month-'+month),...Array.from({length:6},(_,i)=>'dalmyeong-'+(i+1)),'gap','eul','byeong','jeong','mu','gi','gyeong','sin','im','gye','story-money','story-work','story-love',...Array.from({length:10},(_,index)=>'episode-'+(index+1))];
 await mkdir(new URL('art/',output));
 await Promise.all(artNames.map(name=>{
   const path='art/'+name+'.webp';

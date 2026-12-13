@@ -101,11 +101,6 @@ fetch('/.netlify/functions/recovery',{cache:'no-store'}).then(r=>r.json()).then(
 }).catch(()=>{});
 
 async function showReport({token,orderId,purchaseExpiresAt,paymentMode,contractAvailable},{fresh=false}={}) {
-  document.querySelector('#opened-ledger').hidden=true;
-  let contractFailed=false;
-  if(contractAvailable){
-    try{await showContract(orderId);}catch{contractFailed=true;}
-  }
   const live=paymentMode==='live';
   if(live) document.querySelector('h1').textContent='결제 결과';
   const order = document.querySelector('#order-number');
@@ -126,7 +121,11 @@ async function showReport({token,orderId,purchaseExpiresAt,paymentMode,contractA
   ledger.hidden = link.hidden = false;
   if (fresh) ledger.classList.add('ledger-unseal');
   status.textContent = live?'결제가 완료됐어요. 지금 장부를 열 수 있어요.':'테스트 결제가 완료됐어요. 지금 장부를 열 수 있어요. 실제로 청구된 금액은 없어요.';
-  if(contractFailed) status.textContent+=' 계약서면을 불러오지 못했어요. 아래에서 다시 확인하거나 고객센터에 문의해 주세요.';
+  if(contractAvailable){
+    try{await showContract(orderId);}
+    catch{status.textContent+=' 계약서면은 아래에서 다시 확인해 주세요.';}
+  }
+
 }
 
 const checkout = read(checkoutKey);
@@ -141,10 +140,10 @@ if(payappReturn || params.get('restore')==='1' && recentOrder()){
     rememberReport(result);
     saveBirthDraft(null);
     forgetCheckoutAttempt();
-    await showReport(result);
+    await showReport(result,{fresh:payappReturn});
   }catch(error){
     if(payappReturn) renew.elements.orderId.value=params.get('orderId')||recentOrder()||'';
-    status.textContent=payappReturn?'페이앱 승인 통지를 확인 중이에요. 잠시 후 아래에서 주문번호로 다시 확인해 주세요.':error.message;
+    status.textContent=payappReturn?'아직 결제 승인과 장부 열람 권한을 확인하지 못했어요. 아래에서 주문번호로 다시 확인해 주세요.':error.message;
   }
 } else if (failure) {
   forgetCheckout();
@@ -162,8 +161,13 @@ if(payappReturn || params.get('restore')==='1' && recentOrder()){
     retry.addEventListener('click',confirm);
     await confirm();
   } else if (saved?.expiresAt > Date.now()) {
-    try { await showReport(saved); }
-    catch(error){status.textContent=error.message;}
+    try {
+      const response=await fetch('/.netlify/functions/report?access=1',{
+        headers:{Authorization:'Bearer '+saved.token},cache:'no-store',
+      });
+      if(!response.ok) throw Error('열람 권한을 확인하지 못했어요. 아래에서 새 열람 링크를 받아 주세요.');
+      await showReport({...saved,...await response.json()});
+    } catch(error){status.textContent=error.message;}
   } else {
     forgetReport();
     status.textContent = '결제 완료일부터 365일 동안 웹 열람할 수 있습니다. 이 브라우저에 결제 당시 열람 정보가 남아 있다면 주문번호로 다시 열 수 있어요. 이메일 복구에 동의했다면 브라우저나 기기를 바꿔도 복구를 요청할 수 있어요.';

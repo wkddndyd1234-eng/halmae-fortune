@@ -139,7 +139,7 @@ function renderResult() {
  byId('symbol-tags').replaceChildren(...symbol.keywords.split(' · ').map((word,index)=>element('span',sectionIcons[index]+' '+word)));
  byId('symbol-image').src=artUrl(symbol.image);
  byId('symbol-image').alt=symbol.label;
- byId('offer-dedication').textContent=reading.name+' 님의 20장';
+ byId('offer-dedication').textContent=reading.name+'님의 운명장부';
 
  byId('result-dialogue').textContent='허허, 찾았다. '+reading.call+', '+symbol.feature;
  renderElementSummary(byId('review-elements'),reading.chart.elements,{illustrated:true});

@@ -637,6 +637,15 @@ test(`페이앱 ${tier}${premium?' 18,900원 20장':''}: ${cancelBeforeApproval?
  assert.equal(mails.length,countBeforeApproval+1);
 
  const purchase=await (await access(request({orderId:secondOrder},{cookie:ownBrowser}))).json();
+ const accessCheck=request(null,{token:purchase.token,url:origin+'/.netlify/functions/report?access=1'});
+ const status=await report(accessCheck);
+ assert.equal(status.status,200);
+ assert.deepEqual(await status.json(),{
+   orderId:secondOrder,purchaseExpiresAt:purchase.purchaseExpiresAt,paymentMode:'live',contractAvailable:true,
+ });
+ assert.ok(!records.has('delivery/'+secondOrder));
+ assert.ok(!records.has('first-delivery/'+secondOrder));
+ assert.equal((await report(request(null,{url:accessCheck.url}))).status,403);
  assert.equal((await (await report(request(null,{token:purchase.token}))).json()).chapters.length,count);
  const savedRecords=structuredClone(records);
  records.clear();

@@ -66,7 +66,7 @@ export function createReading(input){
  const depth=readingDepth(saju,symbol,stemTenGods[1],annual.tenGod);
  const additional=editorialDepth(saju,stemTenGods[1]);
  const freeDetail=deeperFree(id,null);
- const personalityArt=id==='gap'&&!uncertain?'person':'classic-'+id;
+ const personalityArt=id==='gap'&&!uncertain?'person':'classic-episode-2';
  const gain=uncertain?null:monthly.find(m=>m.dayBranchCombine&&!m.dayBranchClash);
  const pause=uncertain?null:monthly.find(m=>m.dayBranchClash);
  const annualTitle=role?role[0]:'태어난 계절에서 살펴보는 2027년';
@@ -113,8 +113,8 @@ export function createReading(input){
   ?marked.month+'월은 ‘'+currents[marked.tenGod][2]+'’부터 살펴볼 만해. 한 번 크게 들어온 일과 작아도 다시 들어오는 일은 네게 서로 다른 값을 남겨. 얻은 돈뿐 아니라 같은 일을 한 번 더 할 수 있는지도 보렴.'
   :role?'2027년 장부에서 눈에 띄는 건 ‘'+role[2]+'’ 쪽이야. 일을 받기 전부터 무엇을 해줘서 돈을 받는지 말할 수 있으면, 단발 부탁과 키울 만한 벌이가 갈라져 보여.':'한 해를 미리 정하기 어려울 때는 지금 다시 부탁받고 있는 일을 봐라. 처음 돈을 받은 때보다 두 번째에도 그 일이 통하는지에 답이 있단다.';
 
- const art=['identity','work','work','money','love','love','year','year'];
- art[0]='classic-'+id;
+ const art=['episode-5','final-work','story-work','episode-7','episode-8','story-love','episode-10','dalmyeong-4']
+  .map(asset=>'classic-'+asset);
  const add=(index,title,intro,sections,closing,keywords=[])=>chapter(title,call+', '+intro,sections,closing,keywords,art[index]);
  const chapters=[
   add(0,'남들 앞에선 이 얼굴, 편한 사람 앞에선 저 얼굴','남이 처음 기억하는 너와 가까운 사람이 아는 너는 좀 다르겠구나.',[
@@ -173,12 +173,15 @@ export function createReading(input){
     :role?'2027년엔 특히 조심할 때가 있어. ‘'+role[5]+'’. 더 크게 하기보다 계속할 수 있는지 확인하렴.':'장부의 날짜만 기다리면서 하고 싶은 일을 미룰 필요는 없어. 작은 시험으로 네가 잘 맞는 때부터 찾아.'],
   ],'운이 좋다는 말보다 무엇을 할 때 네가 움직이는지 기억해 가렴.',['재물','일과 사업','사랑과 인연','주목할 시기']),
  ];
+ const monthArt=[
+  'winter','classic-ledger-month-2','spring','classic-ledger-month-4','classic-ledger-month-5','summer',
+  'classic-ledger-month-7','classic-ledger-month-8','classic-ledger-month-9','classic-ledger-month-10','autumn','classic-ledger-month-12',
+ ];
  const earlierRoles=new Set();
  for(const [i,cycle] of monthly.entries()){
   const m=monthStory(cycle,i,uncertain,earlierRoles.has(cycle.tenGod));
   earlierRoles.add(cycle.tenGod);
-  const seasonArt=i<2||i===11?'winter':i<5?'spring':i<8?'summer':'autumn';
-  chapters.push(chapter(cycle.month+'월 · '+m.title,call+', '+m.lead,m.sections,m.closing,m.keywords,seasonArt));
+  chapters.push(chapter(cycle.month+'월 · '+m.title,call+', '+m.lead,m.sections,m.closing,m.keywords,monthArt[cycle.month-1]));
  }
  const chart=uncertain?{pillars:[null,null,saju.pillars[2],null],elements:confirmedDayElements(saju.pillars[2])}:
   {pillars:saju.pillars,elements:saju.elements};

@@ -171,7 +171,7 @@ async function load(){
  const version=++loadVersion;
  byId('book').hidden=true;
  byId('report-help').hidden=true;
- byId('status').textContent='발급 권한을 확인하고 있습니다…';
+ byId('status').textContent='열람 권한을 확인하고 장부를 펼치고 있어요…';
  try {await readReport(version);}
  catch {
   if(version===loadVersion) showIssue('보고서를 불러오지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.',true);

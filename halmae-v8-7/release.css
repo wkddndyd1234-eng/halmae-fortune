@@ -285,3 +285,12 @@ html, body { background-color:#100e0b; color-scheme:dark; }
 .ledger-interlude h3 { margin:.3rem 0 .65rem; color:#e9c98d; }
 .ledger-interlude .ledger-quick-link { margin-bottom:.35rem; }
 #reportSample { scroll-margin-top:1rem; }
+
+.ledger-envelope{display:grid;justify-items:center;gap:.6rem;text-align:center;padding:clamp(.8rem,3vw,1.5rem)}
+.ledger-envelope[hidden]{display:none}
+.ledger-envelope img{display:block;width:min(100%,208px);height:auto;border:1px solid #685033;border-radius:10px}
+.ledger-envelope h2,.ledger-envelope p{margin:0}
+@media(prefers-reduced-motion:no-preference){
+ .ledger-envelope.ledger-unseal img{animation:ledger-envelope-arrive .35s ease-out both}
+ @keyframes ledger-envelope-arrive{from{transform:translateY(7px);opacity:.65}to{transform:none;opacity:1}}
+}

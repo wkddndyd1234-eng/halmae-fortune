@@ -28,6 +28,11 @@ export default async req => {
     return json({error:'완료된 카드 결제를 확인하지 못했습니다.'},403);
    }
   }
+  if(new URL(req.url).searchParams.get('access')==='1'){
+    if(!purchase) return json({error:'구매 열람 권한을 확인하지 못했어요.'},403);
+    return json({orderId:o.orderId,purchaseExpiresAt:purchase.purchaseExpiresAt,
+      paymentMode:config.mode,contractAvailable:Boolean(o.contractTerms)});
+  }
   const result=config?.mode==='live'?await materializeReport(store,purchase,buildReport,financeStore()):buildReport(o);
   return json({...result,demo,expiresAt:claim.exp,...(!demo?{
     orderId:o.orderId,purchaseExpiresAt:purchase.purchaseExpiresAt,...(config.mode==='live'?{paymentMode:'live'}:{})
