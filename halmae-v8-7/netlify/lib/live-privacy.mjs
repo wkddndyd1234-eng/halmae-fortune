@@ -21,6 +21,7 @@ export async function eraseCustomerOrder(store,orderId,kind){
   const updated={...current.data};
   delete updated.recoveryEmail;
   delete updated.recoveryEmailHash;
+  delete updated.recoveryEnrollment;
   if((await store.setJSON(orderId,updated,{onlyIfMatch:current.etag})).modified) return;
  }
  throw Error('Recovery consent update pending');

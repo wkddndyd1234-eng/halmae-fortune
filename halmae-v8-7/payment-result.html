@@ -20,6 +20,14 @@
     <a class="ledger-cta" id="report" hidden>내 운명장부 열기</a>
     <p id="purchase-expiry" hidden></p>
   </section>
+  <form id="recovery-enrollment" hidden>
+    <h2>다른 기기에서 장부 다시 보기</h2>
+    <label>구매 계약서면을 받은 이메일<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+    <label><input name="consent" type="checkbox" required> 이 이메일을 장부 복구에 사용하는 데 동의합니다.</label>
+    <p class="small">선택 기능이며 열람 기간 동안 복구에 사용됩니다. 동의 철회 방법은 <a href="/privacy.html">개인정보처리방침</a>에서 확인할 수 있어요.</p>
+    <button type="submit">등록 확인 메일 받기</button>
+    <p id="enrollment-status" role="status"></p>
+  </form>
   <p id="order-number" hidden></p>
   <p><a id="recover" href="/recovery.html" hidden>이메일로 장부 복구</a></p>
   <section id="contract" aria-labelledby="contract-heading" hidden>

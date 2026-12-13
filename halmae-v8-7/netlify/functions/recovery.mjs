@@ -3,6 +3,8 @@ import {paymentConfig,recoveryScope} from '../lib/payment-config.mjs';
 import {eligibleOrder,fingerprint,orderPattern,reportLink,verifiedPurchase} from '../lib/entitlement.mjs';
 import {mailConfig,recoveryEmail,sendRecovery} from '../lib/recovery-mail.mjs';
 
+import {enrollRecovery} from '../lib/recovery-enrollment.mjs';
+
 const accepted = () => json({accepted:true},202);
 const denied = () => json({error:'유효한 구매 또는 복구 링크를 확인하지 못했습니다. 필요하면 새 링크를 요청해 주세요.'},403);
 const interval = 15*60_000;
@@ -15,6 +17,9 @@ export default async req => {
   if (!mail) return json({error:'이메일 복구는 현재 제공되지 않습니다.'},503);
   try {
     const input = await parse(req);
+    if (['enrollment-status','enrollment-start','enrollment-confirm'].includes(input?.action)) {
+      return await enrollRecovery(req,input,config,mail);
+    }
     const exchange = input?.action === 'exchange';
     if (!exchange && input?.action !== 'request') return json({error:'복구 요청을 확인해 주세요.'},400);
     const claim = exchange ? verifyProvider(input.token,config) : null;

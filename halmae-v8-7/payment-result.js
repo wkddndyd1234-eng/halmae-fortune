@@ -4,6 +4,41 @@ import {checkoutKey,callbackKey,post,recordConversion,recordFunnel,reportKey,cle
 const status = document.querySelector('#status');
 const retry = document.querySelector('#retry');
 const renew = document.querySelector('#renew');
+const enrollment=document.querySelector('#recovery-enrollment');
+const enrollmentStatus=document.querySelector('#enrollment-status');
+let enrollmentCheck=0;
+let enrollmentOrder;
+async function showEnrollment(orderId,live){
+  const check=++enrollmentCheck;
+  enrollment.hidden=true;
+  enrollmentOrder=undefined;
+  enrollment.reset();
+  enrollmentStatus.textContent='';
+  if(!live||!orderId) return;
+  try{
+    const {available}=await post('recovery',{action:'enrollment-status',orderId});
+    if(check===enrollmentCheck&&available){
+      enrollmentOrder=orderId;
+      enrollment.hidden=false;
+    }
+  }catch { /* Registration is optional; ordinary viewing remains available. */ }
+}
+enrollment.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=event.submitter;
+  const check=enrollmentCheck;
+  button.disabled=true;
+  try{
+    await post('recovery',{action:'enrollment-start',orderId:enrollmentOrder,
+      email:enrollment.elements.email.value,consent:enrollment.elements.consent.checked});
+    if(check===enrollmentCheck){
+      enrollment.reset();
+      enrollmentStatus.textContent='확인 메일을 보냈어요. 이메일의 링크에서 등록을 완료해 주세요.';
+    }
+  }catch(error){
+    if(check===enrollmentCheck) enrollmentStatus.textContent=error.message;
+  }finally{button.disabled=false;}
+});
 const contract = document.querySelector('#contract');
 const contractBody = document.querySelector('#contract-body');
 const documentTime=new Intl.DateTimeFormat('ko-KR',{dateStyle:'long',timeStyle:'long',timeZone:'Asia/Seoul'});
@@ -121,6 +156,7 @@ async function showReport({token,orderId,purchaseExpiresAt,paymentMode,contractA
   ledger.hidden = link.hidden = false;
   if (fresh) ledger.classList.add('ledger-unseal');
   status.textContent = live?'결제가 완료됐어요. 지금 장부를 열 수 있어요.':'테스트 결제가 완료됐어요. 지금 장부를 열 수 있어요. 실제로 청구된 금액은 없어요.';
+  void showEnrollment(orderId,live);
   if(contractAvailable){
     try{await showContract(orderId);}
     catch{status.textContent+=' 계약서면은 아래에서 다시 확인해 주세요.';}

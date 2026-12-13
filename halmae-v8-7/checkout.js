@@ -235,7 +235,7 @@ function updateRecoveryFields(){
   email.required=separateEmail;
   email.value=separateEmail?email.value:'';
   document.querySelector('#recovery-consent-copy').textContent=payapp
-    ? '다른 기기에서 다시 보기 · 선택 (계약서면 이메일 사용)'
+    ? '이 이메일로 장부 다시 보기 · 선택'
     :'새 기기에서 다시 볼 수 있도록 복구 이메일을 등록할게요.';
 }
 form.elements.recoveryConsent.addEventListener('change',updateRecoveryFields);

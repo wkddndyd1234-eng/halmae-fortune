@@ -521,6 +521,8 @@ test(`페이앱 ${tier}${premium?' 18,900원 20장':''}: ${cancelBeforeApproval?
  assert.deepEqual(mails[0].to,['contract@example.test']);
  assert.equal(mails[0].from,'할매의 운명방 <sender@example.test>');
  assert.equal(mails[0].reply_to,'valueseeker123@naver.com');
+ assert.ok(mails[0].text.includes('https://halmae.jector.kr/payment-result.html'));
+ assert.ok(mails[0].text.includes('https://halmae.jector.kr/recovery.html'));
  assert.doesNotMatch(mails[0].text,/1988-10-08|01000000000|buyer@example\.test|checkoutToken|recoveryEmailHash/);
  assert.ok([...records.values()].some(({data})=>data.state==='customer-support'&&data.receipt==='unverified'));
  const wrong='__Host-halmae-preview='+'2'.repeat(64);
@@ -656,6 +658,39 @@ test(`페이앱 ${tier}${premium?' 18,900원 20장':''}: ${cancelBeforeApproval?
  assert.equal(restoredBook.chapters.length,count);
  assert.equal(restoredBook.meta.birthDate,birth.birthDate);
  assert.equal((await (await access(request({orderId:secondOrder,action:'contract'},{cookie:ownBrowser}))).json()).amount,amount);
+ if(premium){
+  const send=(action,fields={},browser=ownBrowser)=>recovery(request({action,orderId:secondOrder,...fields},{cookie:browser}));
+  const fields={email:'statement-only@example.test',consent:true};
+  const beforeEnrollment=mails.length;
+  assert.deepEqual(await (await send('enrollment-status')).json(),{available:true});
+  assert.equal((await send('enrollment-start',fields,null)).status,403);
+  assert.equal((await send('enrollment-start',{...fields,consent:false})).status,400);
+  assert.equal((await send('enrollment-start',{...fields,email:'different@example.test'})).status,400);
+  assert.equal(mails.length,beforeEnrollment);
+  assert.equal((await send('enrollment-start',fields)).status,202);
+  assert.equal((await send('enrollment-start',fields)).status,429);
+  assert.equal(mails.length,beforeEnrollment+1);
+  assert.deepEqual(mails.at(-1).to,[fields.email]);
+  assert.ok(![...records.values()].find(({data})=>data.orderId===secondOrder&&data.browserHash)?.data.recoveryEmailHash);
+  const token=mails.at(-1).text.split('#enroll:').at(-1);
+  assert.equal((await send('exchange',{token},null)).status,403);
+  assert.equal((await send('enrollment-confirm',{token:token+'x'},null)).status,403);
+  assert.equal((await send('enrollment-confirm',{token},null)).status,200);
+  assert.equal((await send('enrollment-confirm',{token},null)).status,403);
+  assert.deepEqual(await (await send('enrollment-status')).json(),{available:false});
+  const registered=[...records.values()].find(({data})=>data.orderId===secondOrder&&data.browserHash).data;
+  assert.equal(registered.amount,amount);
+  assert.equal(registered.purchaseExpiresAt,purchase.purchaseExpiresAt);
+  assert.equal(registered.paymentKey,'131');
+  assert.ok(registered.recoveryEmailHash);
+  assert.ok(registered.recoveryEnrollment.consentedAt<=registered.recoveryEnrollment.verifiedAt);
+  assert.equal(registered.recoveryEmail,undefined);
+  assert.equal((await send('request',{email:fields.email},null)).status,202);
+  const recoveryToken=mails.at(-1).text.split('#').at(-1);
+  const recovered=await (await send('exchange',{token:recoveryToken},null)).json();
+  assert.equal((await (await report(request(null,{token:recovered.token}))).json()).chapters.length,count);
+ }
+
 
 });
 }

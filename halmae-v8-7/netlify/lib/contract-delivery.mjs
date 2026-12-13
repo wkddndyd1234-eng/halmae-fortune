@@ -15,7 +15,8 @@ export async function sendContractCopy({key,from,to,document},transport){
   document.delivery,document.withdrawal,
   '구매 당시 약관·개인정보처리방침·환불 기준',
   ...['terms','privacy','refund'].map(name=>document.policyOriginals[name].text),
-  '장부와 계약서면은 구매 확인 화면에서 다시 확인할 수 있어요. 복구 이메일을 등록했다면 주문번호로 장부 복구를 요청할 수 있어요.',
+  '결제한 브라우저에서 장부와 계약서면 다시 보기\nhttps://halmae.jector.kr/payment-result.html',
+  '복구 이메일을 등록했다면 주문번호와 등록한 이메일로 다른 기기에서도 장부를 열 수 있어요.\nhttps://halmae.jector.kr/recovery.html',
  ].join('\n\n');
  for(let attempt=1;attempt<=2;attempt++){
   try {

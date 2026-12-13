@@ -22,11 +22,11 @@ export function mailConfig(config) {
   return {origin:config.origin,from,key,mode:config.mode,tokenSecret:config.tokenSecret};
 }
 
-export async function sendRecovery(config,order,email,rateKey,now=Date.now()) {
+export async function sendRecovery(config,order,email,rateKey,now=Date.now(),enrollment) {
   const expires = Math.min(order.purchaseExpiresAt,now+lifetime);
   if (expires<=now) return;
-  const token = sign({orderId:order.orderId,scope:recoveryScope(config),exp:expires,nonce:config.mode==='live'?createHmac('sha256',config.tokenSecret).update(rateKey).digest('hex'):randomBytes(16).toString('hex')},config.tokenSecret);
-  const url = config.origin+'/recovery.html#'+token;
+  const token = sign({orderId:order.orderId,scope:recoveryScope(config),...enrollment,exp:expires,nonce:config.mode==='live'?createHmac('sha256',config.tokenSecret).update(rateKey).digest('hex'):randomBytes(16).toString('hex')},config.tokenSecret);
+  const url = config.origin+'/recovery.html#'+(enrollment?'enroll:':'')+token;
   const response = await fetch('https://api.resend.com/emails',{
     method:'POST',
     headers:{
@@ -36,8 +36,8 @@ export async function sendRecovery(config,order,email,rateKey,now=Date.now()) {
     },
     body:JSON.stringify({
       from:config.mode==='live'?'할매의 운명방 <'+config.from+'>':config.from,
-      ...(config.mode==='live'?{reply_to:merchantIdentity.email}:{}),to:[email],subject:'운명장부 복구',
-      text:'주문 번호 '+order.orderId+'\n\n아래 링크에서 운명장부를 복구할 수 있습니다. 링크는 최대 15분 동안 한 번만 유효합니다. 요청한 적이 없으면 이 메일을 무시해 주세요.\n'+url,
+      ...(config.mode==='live'?{reply_to:merchantIdentity.email}:{}),to:[email],subject:enrollment?'운명장부 복구 이메일 등록 확인':'운명장부 복구',
+      text:enrollment?'아래 링크에서 복구 이메일 등록을 완료할 수 있어요. 최대 15분 동안 한 번만 유효합니다. 요청한 적이 없으면 무시해 주세요.\n'+url:'주문 번호 '+order.orderId+'\n\n아래 링크에서 운명장부를 복구할 수 있습니다. 링크는 최대 15분 동안 한 번만 유효합니다. 요청한 적이 없으면 이 메일을 무시해 주세요.\n'+url,
     }),
     signal:AbortSignal.timeout(4000),redirect:'error',
   });
