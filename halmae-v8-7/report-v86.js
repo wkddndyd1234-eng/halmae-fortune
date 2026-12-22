@@ -151,6 +151,15 @@ async function readReport(version){
  byId('cover-name').textContent=report.meta.name+'님의 인생 장부';
  byId('cover-date').textContent=[report.meta.solarDate+' 양력',report.meta.weekday,report.meta.birthTime==='미상'?'출생 시각 미상':report.meta.birthTime].join(' · ');
  report.chapters.forEach((chapter,index)=>renderChapter(chapter,index,report.chapters.length,premium));
+ byId('focus-chapter-link')?.remove();
+ try{
+  const saved=JSON.parse(sessionStorage.getItem('dalmyeong-order-focus'));
+  const map={money:[4,'재물과 돈복'],work:[3,'직업과 사업'],love:[5,'사랑과 인연'],year:[8,'2027년 운세']};
+  const choice=map[saved?.focus];
+  if(premium&&saved?.orderId===report.orderId&&choice){
+   const a=element('a','cover-foot',choice[1]+' 먼저 읽기');a.id='focus-chapter-link';a.href='#chapter-'+choice[0];cover.append(a);
+  }
+ }catch{}
  for(const note of report.meta.calculationNotes??[]) byId('calculation-notes').append(element('li','',note));
  byId('status').textContent=report.demo?'관리자 테스트 발급 · 실제 결제 없음':report.paymentMode==='live'?'승인 시각부터 365일 웹 열람':'카드 결제 테스트 · 승인 시각부터 365일 웹 열람';
  byId('test-footer').hidden=report.paymentMode==='live';

@@ -99,7 +99,16 @@ export function renderElementSummary(container,counts,{illustrated=false}={}) {
    fill.style.width=(total?count/total*100:0)+'%';
   }
   bar.append(fill);
-  if(illustrated){
+  if(illustrated==='tiles'){
+   const illustration=node('img','element-tile-art');
+   illustration.src=new URL('./art/'+elementIllustrations[element]+'.webp',import.meta.url).href;
+   illustration.alt='';illustration.width=96;illustration.height=96;
+   const label=node('span','element-tile-label',element);
+   label.append(node('small','element-tile-glyph',glyph));
+   const number=node('strong','element-tile-count',String(count));
+   number.append(node('small','','개'));
+   item.append(illustration,label,number,bar);
+  }else if(illustrated){
    const details=node('details','element-entry');
    const caption=node('summary','element-caption');
    const illustration=node('img','element-illustration');

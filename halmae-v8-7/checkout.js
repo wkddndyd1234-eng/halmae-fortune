@@ -32,7 +32,7 @@ function syncRequired(){
   const all=requiredFields.every(field=>!field.disabled&&field.checked);
   checkRequired.disabled=birthConfirmed.disabled;
   checkRequired.setAttribute('aria-pressed',String(all));
-  checkRequired.textContent=all?'구매 필수 5개 동의 해제':'구매 필수 5개에 동의';
+  checkRequired.textContent=all?'필수 구매 조건 동의 해제':'필수 구매 조건 5개에 동의';
 }
 checkRequired.addEventListener('click',()=>{
   const checked=checkRequired.getAttribute('aria-pressed')!=='true';
@@ -153,7 +153,7 @@ document.querySelector('#checkout-sample').addEventListener('toggle',event=>{
 });
 let payapp=false;
 fetch(endpoint+'payment',{cache:'no-store'})
-  .then(response => response.ok ? response.json() : {enabled:false})
+  .then(response => {if(!response.ok) throw Error('Checkout unavailable');return response.json();})
   .then(({enabled,recoveryEnabled,adminPreview,paymentMode,provider,legal,policyVersion,policyDigest,product}) => {
     live=paymentMode==='live';
     payapp=live&&enabled&&provider==='payapp';
@@ -210,6 +210,7 @@ fetch(endpoint+'payment',{cache:'no-store'})
       document.querySelector('#recover').hidden = false;
       updateRecoveryFields();
     }
+    if(!enabled) document.querySelector('#availability').textContent='현재 신규 주문을 받을 수 없어요. 잠시 후 다시 확인해 주세요.';
     if (enabled) {
       if (!live) {
         buy.textContent='테스트 카드 결제하기';
@@ -224,7 +225,7 @@ fetch(endpoint+'payment',{cache:'no-store'})
       if(!live) availability.textContent='토스 테스트 결제 · 실제 청구 없음';
     }
   }).catch(() => {
-    document.querySelector('#availability').textContent = '결제 가능 여부를 확인하지 못했어요. 잠시 후 새로고침해 주세요.';
+    document.querySelector('#availability').textContent = '주문 정보를 불러오지 못했어요. 새로고침해 주세요.';
   });
 
 function updateRecoveryFields(){
@@ -268,7 +269,7 @@ form.addEventListener('submit', async event => {
   busy = true;
   buy.disabled = admin.disabled = true;
   next.hidden = true;
-  msg.textContent = live?'주문을 준비하고 있습니다…':'테스트 주문을 준비하고 있습니다…';
+  msg.textContent = live?'결제창을 열고 있어요…':'테스트 주문을 준비하고 있습니다…';
   try {
     const data = Object.fromEntries(new FormData(form));
     const birth=JSON.parse(snapshot);
@@ -293,6 +294,7 @@ form.addEventListener('submit', async event => {
     recordConversion('test_order_created');
     forgetCheckout();
     rememberOrder(order.orderId);
+    try {const focus=sessionStorage.getItem('dalmyeong-reading-focus');sessionStorage.removeItem('dalmyeong-reading-focus');if(focus&&checkoutProduct?.version==='dalmyeong-2-2027')sessionStorage.setItem('dalmyeong-order-focus',JSON.stringify({orderId:order.orderId,focus}));}catch{}
     if(order.paymentAlreadyApproved){
       location.href='/payment-result.html?restore=1';
       return;

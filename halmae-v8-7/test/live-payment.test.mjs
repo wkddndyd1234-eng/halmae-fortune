@@ -368,7 +368,11 @@ test(`페이앱 ${tier}${premium?' 18,900원 20장':''}: ${cancelBeforeApproval?
   const {default:preview}=await import('../netlify/functions/premium-preview.mjs');
   const previewResult=await preview(purchaseRequest({...details,name:'민준'}));
   assert.equal(previewResult.status,200);
-  assert(!(await previewResult.json()).chapters.some(c=>c.sections||c.paragraphs));
+  const publicPreview=await previewResult.json();
+  assert.equal(publicPreview.free.length,1);
+  assert.equal(publicPreview.teasers.length,20);
+  assert.equal(publicPreview.chapters,undefined);
+  assert.equal(publicPreview.preview,undefined);
   process.env.PAYMENT_LIVE_SALES_ENABLED='false';
   try{
    assert.equal((await preview(purchaseRequest({...details,name:'민준'}))).status,200);

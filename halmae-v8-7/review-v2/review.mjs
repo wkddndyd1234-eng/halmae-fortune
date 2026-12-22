@@ -1,4 +1,5 @@
-import {createReading, examples} from './manuscript.mjs';
+import {createConversionReading as createReading, examples} from './conversion-reading.mjs';
+import {topics,topicFor} from './conversion-topics.mjs';
 import {analyticsConsentKey, analyticsUtm, recordFunnel} from '../purchase.js';
 
 import {renderReadingChart,renderElementSummary} from '../reading-chart.js';
@@ -22,6 +23,7 @@ let current = 'hero';
 let reading;
 let birth;
 let chapterIndex = 0;
+let selectedTopic='all';
 let consent = readConsent();
 let observer;
 
@@ -48,8 +50,8 @@ function showOffer() {
  byId('offer-title').focus({preventScroll:true});
 }
 function updateSticky() {
- const secondCard=byId('cards').children[1];
- const visible=current==='result'&&secondCard?.getBoundingClientRect().top<innerHeight*.45&&
+ const offer=byId('offer');
+ const visible=current==='result'&&offer.getBoundingClientRect().top<innerHeight*.75&&
   scrollY>100&&byId('buy').getBoundingClientRect().bottom>innerHeight-64;
  byId('sticky').hidden=!visible;
  document.body.classList.toggle('has-sticky',visible);
@@ -132,6 +134,23 @@ function illustration(key,className){
  image.loading='lazy';
  return image;
 }
+function lockRow(teaser,index){
+ const row=element('div','','locked-teaser');
+ const label=element('span',index>=8?(index-7)+'월':(index+1)+'장','teaser-number');
+ const question=element('p',teaser.question,'teaser-question');
+ const lock=element('span','🔒','teaser-lock');lock.setAttribute('aria-label','잠김');
+ row.append(label,question,lock);
+ return row;
+}
+function chooseTopic(key,scroll=false){
+ selectedTopic=key;
+ for(const b of byId('topic-choices').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.topic===key));
+ const topic=topicFor(key);
+ byId('offer-focus').textContent=topic.intro;
+ byId('offer-title').textContent=key==='all'?'네 운명장부의 남은 이야기':topic.label+'부터 읽어 보렴';
+ byId('preview-content').replaceChildren(...topic.first.map(i=>lockRow(reading.teasers[i],i)));
+ if(scroll)showOffer();
+}
 function renderResult() {
  const {symbol}=reading;
  byId('result-title').textContent=symbol.title;
@@ -140,64 +159,32 @@ function renderResult() {
  byId('symbol-image').src=artUrl(symbol.image);
  byId('symbol-image').alt=symbol.label;
  byId('offer-dedication').textContent=reading.name+'님의 운명장부';
-
- byId('result-dialogue').textContent='허허, 찾았다. '+reading.call+', '+symbol.feature;
- renderElementSummary(byId('review-elements'),reading.chart.elements,{illustrated:true});
+ renderElementSummary(byId('review-elements'),reading.chart.elements,{illustrated:'tiles'});
  renderReadingChart(byId('review-pillars'),null,reading.chart);
+ byId('element-portrait-title').textContent=reading.elementPortrait.title;
+ byId('element-portrait-body').textContent=reading.elementPortrait.body;
  byId('share-symbol-status').textContent='';
- byId('cards').replaceChildren(...reading.free.map((card,index)=>{
-  const node=element('article','','card topic-'+(index+1));
-  const header=element('header','','topic-heading');
-  header.append(element('p',topicIcons[index]+' '+card.label,'tag'),element('h2',card.title));
-  const image=illustration(card.art??topicArt[index],'card-art');
-  const body=element('div','','topic-body');
-  body.append(...card.segments.map(([title,line])=>{
-   const part=element('section','','free-meaning');
-   part.append(element('h3',title),element('p',line));
-   return part;
-  }));
-  const echo=element('div','','reflection');
-  echo.append(element('h3',index===0?'할매 말이 틀렸는지 봐라':'네 얘기 같으면 살짝 체크해 봐'),checklist(card.checks,true));
-  const quote=inlineSpeech(card.closing,'smile');
-  quote.classList.add('topic-closing');
-  if(index===0)node.append(header,inlineSpeech(card.greeting,'welcome'),image,chips(card.keywords.split(' · ')),body,echo,quote);
-  else if(index===1)node.append(header,inlineSpeech(card.greeting,'amused'),image,body,chips(card.keywords.split(' · ')),echo,quote);
-  else if(index===2)node.append(image,header,chips(card.keywords.split(' · ')),inlineSpeech(card.greeting,'amused'),body,echo,quote);
-  else if(index===3)node.append(header,inlineSpeech(card.greeting,'thoughtful'),body,image,chips(card.keywords.split(' · ')),echo,quote);
-  else {
-   const annual=element('div','','annual-breakdown');
-   const signs=['◈','✦','♡','☾','✧','◇','◷'];
-   annual.append(...reading.annualCards.map(({title,body},i)=>{
-    const area=element('section','');
-    area.append(element('h3',signs[i]+' '+title),element('p',body));
-    return area;
-   }));
-   node.append(image,header,inlineSpeech(card.greeting,'thoughtful'),body,chips(card.keywords.split(' · ')),annual,echo,quote);
-  }
-  node.append(element('p',card.unlock,'chapter-hint'));
-  return node;
- }));
+ const card=reading.free[0],node=element('article','','card free-personality');
+ node.append(inlineSpeech(card.greeting,'welcome'),element('h2',card.title));
+ for(const [heading,line] of card.segments){
+  if(heading)node.append(element('h3',heading,'personality-heading'));
+  node.append(element('p',line,'personality-copy'));
+ }
+ node.append(inlineSpeech(card.closing,'smile'));
+ byId('cards').replaceChildren(node);
  byId('reading-note').textContent=reading.notes.join(' ');
  byId('reading-note').hidden=reading.notes.length===0;
- byId('excerpt').textContent=reading.preview;
- byId('offer-chapters').replaceChildren(...reading.chapters.map(chapter=>element('li',chapter.title)));
- const monthButtons=reading.chapters.slice(8).map(({title,glimpse},index)=>{
-  const button=element('button',(index+1)+'월');
-  button.type='button';
-  button.setAttribute('aria-pressed','false');
-  button.setAttribute('aria-label',(index+1)+'월 장 제목 미리보기, 상세 해석 잠김');
-  button.append(element('span','🔒','month-lock'));
-  button.lastChild.setAttribute('aria-hidden','true');
-  button.onclick=()=>{
-   for(const choice of monthButtons)choice.setAttribute('aria-pressed',String(choice===button));
-   byId('month-preview').textContent=title+(glimpse?' — '+glimpse:'')+' · 상세 풀이 잠김';
-  };
-  return button;
- });
- byId('calendar-grid').replaceChildren(...monthButtons);
- monthButtons[0].click();
- byId('offer-title').textContent=reading.call+', 할매 이야기가 좀 재미있었느냐?';
- byId('offer-focus').textContent='지금 들려준 건 네 장부의 첫 이야기란다. 어떤 일에서 네 재주가 돈이 되는지, 누구와 있으면 마음이 놓이는지, 2027년엔 어느 달을 눈여겨볼지. 아직 읽어 줄 이야기가 제법 남았구나.';
+ byId('topic-choices').replaceChildren(...Object.entries(topics).map(([key,topic])=>{
+   const b=element('button','','topic-choice');b.type='button';b.dataset.topic=key;
+   if(key!=='all')b.append(illustration(topic.art,'topic-choice-art'));
+   b.append(element('span',topic.label));b.onclick=()=>chooseTopic(key,true);return b;
+ }));
+ byId('offer-chapters').replaceChildren(...reading.teasers.map((teaser,i)=>{
+   const li=element('li',i>=8?(i-7)+'월 · '+teaser.question:teaser.question);
+   if(teaser.theme)li.append(element('small',' · '+teaser.theme));
+   return li;
+ }));
+ chooseTopic('all');
  show('result');
  document.querySelector('.result-cover').classList.add('opened');
  track('reading_complete');
@@ -216,7 +203,10 @@ async function submitBirth(input) {
  try {
   birthStatus.showModal();
   if(!input.name?.trim()||!['male','female'].includes(input.gender))throw Error('이름과 성별을 확인해 주세요.');
+  const started=performance.now();
   reading=await createReading(input);
+  const remaining=650-(performance.now()-started);
+  if(remaining>0) await new Promise(resolve=>setTimeout(resolve,remaining));
   birth=input;
   if(!liveExperience){order.reset();syncRequired();}
   byId('birth-error').hidden=true;
@@ -297,6 +287,7 @@ async function checkout() {
  if(liveExperience){
   const {saveBirthDraft}=await import('../birth-handoff.js');
   saveBirthDraft(birth);
+  try{sessionStorage.setItem('dalmyeong-reading-focus',selectedTopic);}catch{}
   location.assign('/checkout.html');
   return;
  }
@@ -382,7 +373,7 @@ byId('approve').onclick=()=>{
  byId('book-handoff').textContent='자, '+reading.name+'. 네 장부는 이제 네 손에 있단다. 궁금한 장부터 펼쳐 보렴.';
  byId('book-dedication').textContent=reading.name+' 님을 위한 한 권';
  show('book');
- renderChapter(0,false);
+ renderChapter(topicFor(selectedTopic).chapter,false);
 };
 byId('toc-open').onclick=()=>{byId('toc').open=!byId('toc').open;if(byId('toc').open)byId('toc').querySelector('summary').focus();};
 byId('year-open').onclick=()=>renderChapter(7);

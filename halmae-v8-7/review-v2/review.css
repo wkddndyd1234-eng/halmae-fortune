@@ -323,3 +323,65 @@ body:has(.birth-status[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){
  .brand-opening::before,.brand-opening::after,.brand-opening #start::after,.birth-status[open],.birth-status::before,.birth-status::after{animation:none}
 }
+
+/* Conversion candidate — retain the established visual identity. */
+.free-personality{gap:.95rem;padding:1.05rem;background:linear-gradient(145deg,#392b1d,#2b2117)}
+.free-personality h2{font-size:clamp(1.35rem,5.9vw,1.9rem);line-height:1.4}
+.personality-copy{line-height:1.85;font-size:1rem}
+.focus-panel{display:grid;gap:1rem;padding:1rem}
+.focus-panel h2{font-size:clamp(1.25rem,5.3vw,1.75rem)}
+.topic-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.topic-choice{padding:0;overflow:hidden;display:grid;gap:.4rem;text-align:center;align-content:start;background:#211a12;min-width:0}
+.topic-choice-art{width:100%;aspect-ratio:2.1;object-fit:cover;display:block}
+.topic-choice span{display:block;font-weight:700;padding:.3rem .3rem .65rem}
+.topic-choice[data-topic=all]{grid-column:1/-1;padding:.35rem;background:transparent}
+.topic-choice[data-topic=all] span{padding:.3rem}
+.topic-choice[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.conversion-offer{background:radial-gradient(ellipse at top,#49351f,#2b2015 62%);gap:1rem;padding:1rem}
+.conversion-book{margin:0 auto;display:grid;gap:.35rem;text-align:center;width:min(45%,180px);color:var(--gold);font-size:.9rem}
+.conversion-book img{width:100%;height:auto;object-fit:contain;display:block;border-radius:4px;box-shadow:0 9px 26px #110b05}
+.conversion-offer h2{text-align:center;font-size:clamp(1.35rem,5.5vw,1.8rem)}
+.locked-teasers{display:grid;gap:.4rem}
+.locked-teaser{display:grid;grid-template-columns:2.15rem minmax(0,1fr) 1.25rem;align-items:center;gap:.55rem;padding:.65rem .55rem;background:#211a13;border:1px solid #6b5032;border-radius:8px}
+.teaser-number{font-size:.72rem;color:var(--muted)}
+.teaser-question{font-size:.92rem;line-height:1.5}
+.teaser-lock{font-size:.85rem}
+.conversion-offer .offer-action{text-align:center}
+.teaser-toc{font-size:.9rem}.teaser-toc li{padding:.35rem 0;border-bottom:1px solid #68503366}
+.teaser-toc small{display:block}
+
+.personality-heading{font-size:1.13rem;line-height:1.5;color:#e8c58a;margin:1.1rem 0 .05rem}
+
+/* One horizontal composition: artwork, name, count, comparison bar. */
+.reading-evidence #element-title{font-size:1.35rem;line-height:1.4}
+.reading-evidence .element-summary-values{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.5vw,12px);margin:1.1rem 0 .8rem}
+.reading-evidence .element-summary-item{min-width:0;display:grid;justify-items:center;align-content:start;gap:.3rem;text-align:center}
+.element-tile-art{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border:1px solid var(--element-color);border-radius:7px}
+.element-tile-label{display:flex;align-items:baseline;justify-content:center;white-space:nowrap;gap:.2em;color:var(--ink);font-size:clamp(.82rem,3.2vw,1.05rem);font-weight:700}
+.element-tile-glyph{font-size:.7em;color:var(--element-color)}
+.element-tile-count{font-size:clamp(1.05rem,4.2vw,1.4rem);line-height:1.3;font-variant-numeric:tabular-nums;color:var(--ink)}
+.element-tile-count small{font-size:.62em;margin-left:.1em}
+.reading-evidence .element-summary-item .element-summary-bar{width:90%;height:5px;margin:.18rem 0 .12rem}
+.element-note{font-size:.75rem;text-align:center}
+.element-basis{border-top:1px solid #685033;padding-top:.65rem;margin-top:.9rem}
+.element-basis summary{font-size:.84rem}
+@media(max-width:360px){.reading-evidence{padding:.65rem}.element-tile-art{border-radius:5px}.reading-evidence .element-summary-values{gap:4px}.element-tile-glyph{font-size:.65em}}
+
+.element-portrait{display:grid;gap:.45rem;border-top:1px solid var(--line);padding-top:.95rem;margin-top:.2rem}.element-portrait h3{font-family:var(--serif);font-size:1.16rem;line-height:1.45}.element-portrait p{line-height:1.85;font-size:1rem;color:var(--ink)}
+
+.story-ending{text-align:center;color:var(--gold);font-family:var(--serif);font-size:1.35rem}.focus-bridge{line-height:1.8;color:var(--ink);font-size:.98rem}
+
+/* Storybook captions, independent from reading cards. */
+@font-face{font-family:"Dalmyeong Story";src:url('../art/dalmyeong-story-serif.woff') format('woff');font-display:swap;font-weight:400}
+.preserved-story .story-narrative{padding-top:.8rem}
+.preserved-story .story-copy{background:transparent;border:0;box-shadow:none;text-align:center;max-width:38rem;margin:auto;padding:clamp(1.4rem,4vw,2.6rem) .8rem;font-family:"Dalmyeong Story","Nanum Myeongjo","Batang",serif;font-size:clamp(.95rem,2.2vw,1.2rem);line-height:1.95;word-break:keep-all;color:#eee0c9;text-wrap:pretty}
+.preserved-story .story-copy p{margin:0 auto;max-width:34rem}
+.preserved-story .story-copy p+p{margin-top:.85rem}
+.preserved-story .story-title h2{font-family:inherit;font-weight:400;color:#eac48a;margin:0 0 .85rem;font-size:clamp(1.25rem,3vw,1.75rem)}
+.preserved-story .story-quote,.preserved-story .story-ending{color:#eac48a}
+.preserved-story figure.scene{padding:0;margin:0;border:0;background:transparent;overflow:hidden;border-radius:.3rem}
+.preserved-story .story-ending{font-size:clamp(1.25rem,3vw,1.7rem);font-weight:400}
+.optional-relationship{margin:.65rem 0}
+.optional-relationship summary{cursor:pointer;color:var(--gold);padding:.5rem 0}
+.birth-scene img{width:min(85vw,40svh,25rem);max-height:54svh;height:auto;aspect-ratio:3/4;border-radius:.65rem;object-fit:contain}
+#birth-wait-title{font-family:"Dalmyeong Story","Nanum Myeongjo","Batang",serif;font-weight:400;font-size:clamp(1.15rem,4.5vw,1.65rem);word-break:keep-all}

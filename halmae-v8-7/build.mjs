@@ -109,10 +109,11 @@ if(process.env.PAYMENT_RUNTIME_TIER==='production' &&
   .replace('장부 26편 제공',`장부 ${chapters}장 제공`)
   .replace('<details id="checkout-sample"','<details hidden id="checkout-sample"'));
  const ui=await readFile(new URL('review-v2/review.mjs',import.meta.url),'utf8');
- await writeFile(new URL('review.mjs',review),ui.replace('./manuscript.mjs','./public-reading.mjs').replace('const liveExperience=false;','const liveExperience=true;'));
- for(const file of ['review.css','public-reading.mjs']) await copyFile(new URL('review-v2/'+file,import.meta.url),new URL(file,review));
+ await writeFile(new URL('review.mjs',review),ui.replace('createConversionReading as createReading','createReading').replace('./conversion-reading.mjs','./public-reading.mjs').replace('const liveExperience=false;','const liveExperience=true;'));
+ for(const file of ['review.css','public-reading.mjs','conversion-topics.mjs']) await copyFile(new URL('review-v2/'+file,import.meta.url),new URL(file,review));
  for(const tone of ['welcome','amused','smile','thoughtful']) await copyFile(new URL('art/master-host-'+tone+'.webp',import.meta.url),new URL('art/master-host-'+tone+'.webp',output));
  await copyFile(new URL('art/final-ledger.webp',import.meta.url),new URL('art/final-ledger.webp',output));
+ for(const file of ['dalmyeong-story-serif.woff','dalmyeong-story-font-license.txt']) await copyFile(new URL('art/'+file,import.meta.url),new URL('art/'+file,output));
  const policy=JSON.parse(await readFile(new URL('netlify/lib/policies/dalmyeong-2-2027-v1.json',import.meta.url),'utf8'));
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  for(const kind of ['terms','privacy','refund']){
